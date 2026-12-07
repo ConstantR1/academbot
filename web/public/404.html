@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#1e2a3a">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 – Сыр!</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f5efe0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+      text-align: center;
+    }
+    .container {
+      max-width: 700px;
+      width: 100%;
+    }
+
+    /* === ОБЪЁМНЫЙ СЫР === */
+    .cheese-block {
+      position: relative;
+      background: radial-gradient(circle at 30% 20%, #ffe680, #f5c542 70%, #d9a828);
+      padding: 3rem 2.5rem 4.5rem;
+      border-radius: 30px 30px 10px 10px;
+      box-shadow: 
+        0 20px 40px rgba(0,0,0,0.25),
+        inset 0 -8px 0 #b8860b,
+        inset 0 8px 20px rgba(255, 255, 200, 0.6);
+      border: 4px solid #e0b040;
+      transform: rotate(0.5deg);
+      clip-path: polygon(
+        0% 0%,
+        94% 0%,
+        100% 6%,
+        100% 90%,
+        90% 100%,
+        10% 100%,
+        0% 92%,
+        0% 8%
+      );
+    }
+    .cheese-block::before {
+      content: '';
+      position: absolute;
+      inset: 6px;
+      border-radius: 20px 20px 6px 6px;
+      background: radial-gradient(circle at 40% 30%, #fff3c9, transparent 70%);
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    /* === ДЫРКИ === */
+    .cheese-block .hole {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f5efe0, #d9c8a0 80%);
+      box-shadow: 
+        inset 0 -4px 0 #b89a60,
+        inset 0 4px 8px rgba(0,0,0,0.15),
+        0 2px 4px rgba(0,0,0,0.05);
+      pointer-events: none;
+    }
+    .cheese-block .hole:nth-child(1) { width: 44px; height: 44px; top: 10%; left: 8%; }
+    .cheese-block .hole:nth-child(2) { width: 28px; height: 28px; top: 25%; right: 12%; }
+    .cheese-block .hole:nth-child(3) { width: 54px; height: 54px; bottom: 20%; left: 15%; }
+    .cheese-block .hole:nth-child(4) { width: 32px; height: 32px; bottom: 35%; right: 20%; }
+    .cheese-block .hole:nth-child(5) { width: 22px; height: 22px; top: 60%; left: 40%; }
+    .cheese-block .hole:nth-child(6) { width: 38px; height: 38px; top: 15%; left: 50%; }
+    .cheese-block .hole:nth-child(7) { width: 30px; height: 30px; bottom: 10%; right: 40%; }
+    .cheese-block .hole:nth-child(8) { width: 48px; height: 48px; top: -10px; left: 20%; background: radial-gradient(circle at 30% 30%, #f5efe0, #d9c8a0 80%); }
+    .cheese-block .hole:nth-child(9) { width: 38px; height: 38px; bottom: -10px; right: 15%; background: radial-gradient(circle at 30% 30%, #f5efe0, #d9c8a0 80%); }
+    .cheese-block .hole:nth-child(10) { width: 32px; height: 32px; right: -8px; top: 40%; background: radial-gradient(circle at 30% 30%, #f5efe0, #d9c8a0 80%); }
+    .cheese-block .hole:nth-child(11) { width: 42px; height: 42px; left: -8px; bottom: 30%; background: radial-gradient(circle at 30% 30%, #f5efe0, #d9c8a0 80%); }
+
+    /* === МЫШКА – объёмная === */
+    .mouse-wrapper {
+      position: relative;
+      margin-top: -3rem;
+      margin-bottom: 1rem;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+    }
+    .mouse-svg {
+      width: 130px;
+      height: 130px;
+      animation: mouseJump 2s ease-in-out infinite;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));
+    }
+    @keyframes mouseJump {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-18px) rotate(2deg); }
+    }
+
+    /* === ТЕКСТ === */
+    h1 {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: #2d241a;
+      margin: 0.5rem 0 0.2rem;
+      text-shadow: 2px 2px 0 #f0c850;
+    }
+    p {
+      font-size: 1.2rem;
+      color: #3d3226;
+      margin-bottom: 2rem;
+      opacity: 0.9;
+    }
+
+    /* === КНОПКИ === */
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.7rem 2rem;
+      background: #f5c542;
+      color: #2d241a;
+      text-decoration: none;
+      font-weight: 700;
+      border-radius: 40px;
+      border: 3px solid #d9a828;
+      box-shadow: 0 4px 0 #b8860b, inset 0 2px 0 #fff3c9;
+      transition: all 0.15s;
+      font-size: 1rem;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #b8860b, inset 0 2px 0 #fff3c9;
+      background: #ffd966;
+    }
+    .btn-secondary {
+      background: #e8ddd0;
+      border-color: #cbb8a5;
+      box-shadow: 0 4px 0 #a09080, inset 0 2px 0 #f5ede4;
+    }
+    .btn-secondary:hover {
+      background: #f0e8dc;
+    }
+
+    @media (max-width: 600px) {
+      .cheese-block { padding: 2rem 1.5rem 3.5rem; }
+      .mouse-svg { width: 90px; height: 90px; }
+      h1 { font-size: 2.5rem; }
+      .cheese-block .hole { width: 20px !important; height: 20px !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Мышка -->
+  <div class="mouse-wrapper">
+    <svg class="mouse-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bodyGrad" cx="40%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#d0d0d0" />
+          <stop offset="70%" stop-color="#8a8a8a" />
+          <stop offset="100%" stop-color="#6a6a6a" />
+        </radialGradient>
+        <radialGradient id="earGrad" cx="30%" cy="30%" r="60%">
+          <stop offset="0%" stop-color="#f0c0c0" />
+          <stop offset="100%" stop-color="#d09090" />
+        </radialGradient>
+        <radialGradient id="bellyGrad" cx="50%" cy="50%" r="60%">
+          <stop offset="0%" stop-color="#e8e0d0" />
+          <stop offset="100%" stop-color="#b8b0a0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Хвост -->
+      <path d="M30 85 Q5 90 10 105 Q15 115 35 110" stroke="#8a8a8a" stroke-width="5" fill="none" stroke-linecap="round" />
+
+      <!-- Тело -->
+      <ellipse cx="60" cy="80" rx="32" ry="28" fill="url(#bodyGrad)" />
+      <!-- Живот (светлое пятно) -->
+      <ellipse cx="60" cy="88" rx="22" ry="18" fill="url(#bellyGrad)" opacity="0.7" />
+
+      <!-- Лапки задние -->
+      <ellipse cx="40" cy="102" rx="10" ry="6" fill="#8a8a8a" stroke="#6a6a6a" stroke-width="1.5" />
+      <ellipse cx="80" cy="102" rx="10" ry="6" fill="#8a8a8a" stroke="#6a6a6a" stroke-width="1.5" />
+      <!-- Пальчики -->
+      <circle cx="35" cy="104" r="2.5" fill="#6a6a6a" />
+      <circle cx="45" cy="104" r="2.5" fill="#6a6a6a" />
+      <circle cx="75" cy="104" r="2.5" fill="#6a6a6a" />
+      <circle cx="85" cy="104" r="2.5" fill="#6a6a6a" />
+
+      <!-- Голова -->
+      <ellipse cx="60" cy="58" rx="28" ry="24" fill="url(#bodyGrad)" />
+
+      <!-- Уши -->
+      <ellipse cx="35" cy="42" rx="16" ry="18" fill="url(#earGrad)" stroke="#8a8a8a" stroke-width="1.5" />
+      <ellipse cx="85" cy="42" rx="16" ry="18" fill="url(#earGrad)" stroke="#8a8a8a" stroke-width="1.5" />
+      <!-- Внутренняя часть ушей -->
+      <ellipse cx="35" cy="42" rx="9" ry="11" fill="#f5c0c0" />
+      <ellipse cx="85" cy="42" rx="9" ry="11" fill="#f5c0c0" />
+
+      <!-- Глаза -->
+      <ellipse cx="48" cy="55" rx="6" ry="7" fill="#222" />
+      <ellipse cx="72" cy="55" rx="6" ry="7" fill="#222" />
+      <ellipse cx="50" cy="52" rx="2.5" ry="3" fill="white" />
+      <ellipse cx="74" cy="52" rx="2.5" ry="3" fill="white" />
+
+      <!-- Нос -->
+      <ellipse cx="60" cy="66" rx="6" ry="4" fill="#ff8888" />
+      <ellipse cx="60" cy="65" rx="3" ry="2" fill="#ffaaaa" />
+
+      <!-- Усы -->
+      <line x1="32" y1="62" x2="14" y2="56" stroke="#aaa" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="32" y1="66" x2="12" y2="68" stroke="#aaa" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="88" y1="62" x2="106" y2="56" stroke="#aaa" stroke-width="1.8" stroke-linecap="round" />
+      <line x1="88" y1="66" x2="108" y2="68" stroke="#aaa" stroke-width="1.8" stroke-linecap="round" />
+
+      <!-- Передние лапки -->
+      <ellipse cx="45" cy="76" rx="8" ry="5" fill="#8a8a8a" stroke="#6a6a6a" stroke-width="1.5" />
+      <ellipse cx="75" cy="76" rx="8" ry="5" fill="#8a8a8a" stroke="#6a6a6a" stroke-width="1.5" />
+      <!-- Пальчики передних лап -->
+      <circle cx="41" cy="78" r="2" fill="#6a6a6a" />
+      <circle cx="49" cy="78" r="2" fill="#6a6a6a" />
+      <circle cx="71" cy="78" r="2" fill="#6a6a6a" />
+      <circle cx="79" cy="78" r="2" fill="#6a6a6a" />
+
+      <!-- Маленький кусочек сыра в лапках -->
+      <rect x="56" y="72" width="16" height="12" rx="3" fill="#f5c542" stroke="#d9a828" stroke-width="1.5" transform="rotate(-10 64 78)" />
+      <circle cx="62" cy="76" r="3" fill="#f5efe0" />
+      <circle cx="70" cy="80" r="2.5" fill="#f5efe0" />
+    </svg>
+  </div>
+
+  <!-- Сыр -->
+  <div class="cheese-block">
+    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+    <div class="hole"></div><div class="hole"></div><div class="hole"></div>
+    <div class="hole"></div><div class="hole"></div>
+
+    <h1>404</h1>
+    <p>Страница потерялась…<br>Зато есть сыр! 🧀</p>
+    <div class="buttons">
+      <a href="javascript:history.back()" class="btn btn-secondary">🧀 Назад</a>
+      <a href="/" class="btn">🧀 На главную</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

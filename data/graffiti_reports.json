@@ -1,0 +1,62 @@
+[
+  {
+    "type": "graffiti",
+    "address": "бебебебебебе",
+    "photos": [
+      "AUqVZrmd3Gd358stnhkIH_G6YCqZWTA-TZ04UDufZ05FFswLBNeFOsIwV-7LGgSWMGXz5NQbv5QrE-W7SjpdNNcPxlXmF2DxWFYC"
+    ],
+    "userId": 215496383,
+    "id": 1794968292885,
+    "status": "done",
+    "adminComment": "",
+    "createdAt": "2026-11-18T02:18:12.885Z",
+    "updatedAt": "2026-11-18T08:12:04.065Z"
+  },
+  {
+    "type": "site",
+    "link": "https://web.max.ru/777632644",
+    "reason": "drugs",
+    "reasonText": "Признаки пропаганды наркотиков",
+    "userId": 215496383,
+    "id": 1794968341058,
+    "status": "done",
+    "adminComment": "",
+    "createdAt": "2026-11-18T02:19:01.058Z",
+    "updatedAt": "2026-11-18T02:32:40.013Z"
+  },
+  {
+    "type": "graffiti",
+    "address": "улица пушкина, дом колотушкина на стене",
+    "photos": [
+      "AUqVZrmd3Gd358stnhmIZVMmBiw5nURtkiVcWwAWyOa8lQixdkXO6FMVsMz4Gzt1ullMfTAp4DO0omZZjKczPTQmow4FGjfWQ-yk"
+    ],
+    "userId": 215496383,
+    "id": 1794968724199,
+    "status": "done",
+    "adminComment": "закрашено",
+    "createdAt": "2026-11-18T02:25:24.199Z",
+    "updatedAt": "2026-11-18T02:27:51.336Z"
+  },
+  {
+    "type": "graffiti",
+    "address": "улица пушкина, дом колотушкина на стене",
+    "photos": [
+      {
+        "token": "AUqVZrmd3Gd358stnhlR7ARI2kXupxRSzr8bhmi6QZatihntHfotqQBuqw2pWlFPqgdB-Y1KSuoij7lF1ffjl8BB87RoqmKGK-9Y",
+        "url": "https://i.oneme.ru/i?r=BTGWjORktRiuuNetttkJiSt59qId2EOjgTHrBNg8H2PWI-6tIp5JrTThCbs9xMTjJLU",
+        "photo_id": 55991947455
+      },
+      {
+        "token": "AUqVZrmd3Gd358stnhmWW3pMIJAHsOB-nYmgz8bHmseLmgABOvi_Nsx5ZOdYTyfiUW6LaeJySdlu7S14SfLrAIykcCWrn_wyotxf",
+        "url": "https://i.oneme.ru/i?r=BTGWjORktRiuuNetttkJiSt5LMmYKfhnCOhF2XOMyyaDOu6tIp5JrTThCbs9xMTjJLU",
+        "photo_id": 55991948479
+      }
+    ],
+    "userId": 215496383,
+    "id": 1794969145679,
+    "status": "done",
+    "adminComment": "",
+    "createdAt": "2026-11-18T02:32:25.679Z",
+    "updatedAt": "2026-11-18T02:32:58.200Z"
+  }
+]

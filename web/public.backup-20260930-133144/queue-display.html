@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Окно <span id="winTitle"></span></title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #f2f4f8;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 700px;
+      width: 100%;
+      background: white;
+      border: 1px solid #d0d4dc;
+      border-radius: 4px;
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .window-title {
+      font-size: 2.5rem;
+      font-weight: 600;
+      color: #1e2a3a;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.5rem;
+    }
+    .queue-row {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+    .queue-item {
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: #1e2a3a;
+    }
+    .queue-item .number {
+      font-weight: 600;
+      font-family: 'Courier New', monospace;
+      font-size: 2rem;
+      color: #0a1a2a;
+    }
+    .queue-item .number.empty {
+      color: #8a96a6;
+    }
+    .faculties {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem 1.2rem;
+      margin-top: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e4e8ee;
+    }
+    .faculties .badge {
+      background: #e8ecf2;
+      padding: 0.2rem 0.8rem;
+      border-radius: 2px;
+      font-size: 1rem;
+      color: #1a2a3a;
+      border: 1px solid #d0d4dc;
+    }
+    .faculties .empty {
+      color: #6a7a9a;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 500px) {
+      .window-title { font-size: 2rem; }
+      .queue-item { font-size: 1.2rem; }
+      .queue-item .number { font-size: 1.6rem; }
+      .container { padding: 2rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="window-title">ОКНО <span id="winNumber"></span></div>
+  <div class="queue-row">
+    <div class="queue-item">
+      сейчас — <span class="number" id="currentNumber">—</span>
+    </div>
+    <div class="queue-item">
+      следующий — <span class="number" id="nextNumber">—</span>
+    </div>
+  </div>
+  <div class="faculties" id="facultiesList">
+    <span class="empty">Загрузка...</span>
+  </div>
+</div>
+
+<script>
+  const path = window.location.pathname;
+  const winMatch = path.match(/\/queue-display\/(\d+)/);
+  const WINDOW_ID = winMatch ? parseInt(winMatch[1]) : 1;
+  document.getElementById('winNumber').textContent = WINDOW_ID;
+
+  async function updateQueue() {
+    try {
+      const res = await fetch(`/api/queue/${WINDOW_ID}`);
+      const data = await res.json();
+      const current = data.current || null;
+      const next = data.next || null;
+      document.getElementById('currentNumber').textContent = current || '—';
+      document.getElementById('nextNumber').textContent = next || '—';
+      document.getElementById('currentNumber').className = 'number' + (current ? '' : ' empty');
+      document.getElementById('nextNumber').className = 'number' + (next ? '' : ' empty');
+    } catch (e) {
+      console.error('Ошибка обновления очереди:', e);
+    }
+  }
+
+  async function loadFaculties() {
+    try {
+      const res = await fetch(`/api/window/faculties/${WINDOW_ID}`);
+      const data = await res.json();
+      const faculties = data.faculties || [];
+      const container = document.getElementById('facultiesList');
+      container.innerHTML = '';
+      if (faculties.length === 0) {
+        container.innerHTML = '<span class="empty">Факультеты не настроены</span>';
+        return;
+      }
+      const facultyMap = {
+        '2': 'Экономический',
+        '3': 'Архитектурно-строительный',
+        '4': 'Агробизнеса',
+        '5': 'Ветеринарной медицины и зоотехнии',
+        '6': 'Инженерно-технологический',
+        '7': 'Электроэнергетический',
+        '8': 'Аспирантура'
+      };
+      faculties.forEach(id => {
+        const name = facultyMap[id] || id;
+        const badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.textContent = name;
+        container.appendChild(badge);
+      });
+    } catch (e) {
+      console.error('Ошибка загрузки факультетов:', e);
+      document.getElementById('facultiesList').innerHTML = '<span class="empty">Ошибка загрузки</span>';
+    }
+  }
+
+  updateQueue();
+  loadFaculties();
+  setInterval(updateQueue, 5000);
+  setInterval(loadFaculties, 60000);
+</script>
+</body>
+</html>

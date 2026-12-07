@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Конструктор очереди</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- Библиотека для перетаскивания -->
+  <script src="https://cdn.jsdelivr.net/npm/interactjs/dist/interact.min.js"></script>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #1e1e1e; color: #fff; height: 100vh; display: flex; overflow: hidden; }
+
+    .preview-pane { flex: 1; display: flex; align-items: center; justify-content: center; background: #111; overflow: hidden; position: relative; }
+    
+    /* 1920x1080 холст */
+    .preview-wrapper { width: 1920px; height: 1080px; transform-origin: center center; position: relative; display: flex; box-shadow: 0 0 50px rgba(0,0,0,0.5); overflow: hidden; background-color: var(--hay-bg); }
+
+    :root { --hay-bg: #f6e8bc; --card-bg: #fff; --text-main: #1e293b; --accent-red: #e65100; --accent-green: #2c4b1e; --accent-green-light: #a3c293; --divider: #e2e8f0; }
+
+    /* Фоны в редакторе */
+    .preview-wrapper .bg-left { position: absolute; top: 0; left: 0; width: 70%; height: 100%; background-image: radial-gradient(circle at 10% 20%, rgba(255,255,255,0.4) 0%, transparent 50%); z-index: 1; }
+    .preview-wrapper .bg-right { position: absolute; top: 0; right: 0; width: 30%; height: 100%; background-color: var(--accent-green); border-radius: 40px 0 0 40px; box-shadow: -15px 0 40px rgba(0,0,0,0.15); z-index: 1; }
+
+    /* Блоки */
+    .preview-wrapper .widget { position: absolute; z-index: 10; outline: 2px dashed rgba(255,255,255,0.3); cursor: move; padding: 10px; }
+    .preview-wrapper .widget:hover { outline: 2px dashed #2196f3; background: rgba(33,150,243,0.05); }
+    .preview-wrapper .widget.active { outline: 2px solid #2196f3; }
+
+    .preview-wrapper #block-queue { width: 60%; }
+    .preview-wrapper .header-row { display: flex; align-items: center; font-size: 1.5rem; font-weight: 600; text-transform: uppercase; color: #5c5445; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid var(--divider); }
+    .preview-wrapper .header-row div:first-child { flex: 1; }
+    .preview-wrapper .header-row div:last-child { width: 200px; text-align: right; }
+    .preview-wrapper .queue-list { display: flex; flex-direction: column; gap: 1.2rem; }
+    .preview-wrapper .queue-item { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 1.5rem 2.5rem; border-radius: 20px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border-left: 6px solid var(--accent-green); }
+    .preview-wrapper .client-number { font-size: 5.5rem; font-weight: 900; color: var(--accent-red); line-height: 1; }
+    .preview-wrapper .arrow { flex: 1; text-align: center; font-size: 3rem; color: var(--divider); }
+    .preview-wrapper .window-number { font-size: 5.5rem; font-weight: 800; color: var(--text-main); }
+
+    .preview-wrapper #block-info { width: 25%; }
+    .preview-wrapper .info-title { font-size: 1.2rem; font-weight: 700; color: var(--accent-green-light); margin-bottom: 1rem; text-transform: uppercase; }
+    .preview-wrapper .info-text { font-size: 1.3rem; line-height: 1.6; color: var(--accent-green-light); }
+
+    .preview-wrapper #block-clock { width: 25%; }
+    .preview-wrapper .clock { font-size: 7rem; font-weight: 900; color: #fff; line-height: 1; }
+
+    .preview-wrapper #block-hours { width: 25%; }
+    .preview-wrapper .work-hours { font-size: 1.1rem; color: var(--accent-green-light); font-weight: 500; text-transform: uppercase; }
+
+    #preview-sticker-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+    .preview-sticker { position: absolute; cursor: move; pointer-events: auto; border: 2px dashed transparent; }
+    .preview-sticker:hover { border-color: #ffeb3b; }
+    .preview-sticker.selected { border-color: #2196f3; }
+
+    /* Сайдбар */
+    .sidebar { width: 450px; background: #252526; display: flex; flex-direction: column; border-left: 1px solid #333; }
+    .sidebar-header { padding: 1.5rem; border-bottom: 1px solid #333; display: flex; justify-content: space-between; align-items: center; }
+    .sidebar-header h2 { font-size: 1.2rem; font-weight: 600; }
+    .btn-save { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+    .sidebar-content { padding: 1.5rem; overflow-y: auto; flex: 1; }
+    .section { margin-bottom: 2.5rem; }
+    .section h3 { font-size: 1rem; color: #aaa; margin-bottom: 1rem; text-transform: uppercase; border-bottom: 1px solid #333; padding-bottom: 5px; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.9rem; color: #ccc; margin-bottom: 0.5rem; }
+    .form-group input[type="text"], .form-group textarea { width: 100%; padding: 8px 12px; background: #333; border: 1px solid #444; color: white; border-radius: 4px; }
+    .palette { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+    .color-swatch { width: 30px; height: 30px; border-radius: 4px; cursor: pointer; border: 2px solid #555; }
+    .color-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .color-item { display: flex; align-items: center; gap: 8px; background: #333; padding: 5px 10px; border-radius: 4px; }
+    .color-item input[type="color"] { width: 24px; height: 24px; border: none; background: none; cursor: pointer; padding: 0; }
+    .color-item span { font-size: 0.8rem; color: #ccc; }
+    .sticker-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .sticker-item { display: flex; align-items: center; justify-content: space-between; background: #333; padding: 8px; border-radius: 4px; }
+    .sticker-item img { width: 40px; height: 40px; object-fit: contain; background: #222; border-radius: 4px; }
+    .sticker-item button { background: #f44336; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; }
+    .btn-reset { background: #444; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; width: 100%; margin-top: 10px; }
+    
+    #loginBlock { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #111; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #loginBlock input { padding: 10px; font-size: 1.2rem; border-radius: 6px; border: none; margin-bottom: 10px; text-align: center; }
+    #loginBlock button { padding: 10px 20px; font-size: 1.2rem; border-radius: 6px; border: none; background: #4caf50; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div id="loginBlock">
+    <h2 style="margin-bottom: 20px;">Вход в конструктор</h2>
+    <input type="password" id="passwordInput" placeholder="Пароль">
+    <button onclick="login()">Войти</button>
+    <div id="loginError" style="color: #f44336; margin-top: 10px;"></div>
+  </div>
+
+  <div class="preview-pane" id="previewPane">
+    <div class="preview-wrapper" id="previewWrapper">
+      <div class="bg-left"></div>
+      <div class="bg-right"></div>
+
+      <!-- Блоки с ID для перетаскивания -->
+      <div id="block-queue" class="widget" data-id="queue">
+        <div class="header-row"><div>Клиент</div><div>Окно</div></div>
+        <div class="queue-list" id="prev-queueList">
+          <div class="queue-item"><div class="client-number">A01</div><div class="arrow">→</div><div class="window-number">01</div></div>
+        </div>
+      </div>
+
+      <div id="block-info" class="widget" data-id="info">
+        <div class="info-title" id="prev-infoTitle">Информация</div>
+        <div class="info-text" id="prev-infoText">Загрузка...</div>
+      </div>
+
+      <div id="block-clock" class="widget" data-id="clock">
+        <div class="clock" id="prev-clock">00:00</div>
+      </div>
+
+      <div id="block-hours" class="widget" data-id="hours">
+        <div class="work-hours" id="prev-workHours">Загрузка...</div>
+      </div>
+
+      <div id="preview-sticker-layer"></div>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>Конструктор</h2>
+      <button class="btn-save" onclick="saveConfig()">💾 Сохранить</button>
+    </div>
+    <div class="sidebar-content">
+      
+      <div class="section">
+        <h3>🎨 Цвета</h3>
+        <div class="palette" id="colorPalette"></div>
+        <button class="btn-reset" onclick="resetPalette()">🔄 Сбросить цвета</button>
+        <div class="color-inputs" style="margin-top: 15px;">
+          <div class="color-item"><input type="color" id="c-hayBg" oninput="updatePreviewColors()"><span>Фон</span></div>
+          <div class="color-item"><input type="color" id="c-cardBg" oninput="updatePreviewColors()"><span>Карточки</span></div>
+          <div class="color-item"><input type="color" id="c-textMain" oninput="updatePreviewColors()"><span>Текст</span></div>
+          <div class="color-item"><input type="color" id="c-accentRed" oninput="updatePreviewColors()"><span>Красный</span></div>
+          <div class="color-item"><input type="color" id="c-accentGreen" oninput="updatePreviewColors()"><span>Зеленый</span></div>
+          <div class="color-item"><input type="color" id="c-accentGreenLight" oninput="updatePreviewColors()"><span>Светло-зеленый</span></div>
+          <div class="color-item"><input type="color" id="c-divider" oninput="updatePreviewColors()"><span>Линии</span></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>📝 Тексты</h3>
+        <div class="form-group"><label>Заголовок</label><input type="text" id="t-infoTitle" oninput="updatePreviewTexts()"></div>
+        <div class="form-group"><label>Описание</label><textarea id="t-infoText" oninput="updatePreviewTexts()"></textarea></div>
+        <div class="form-group"><label>Режим работы</label><input type="text" id="t-workHours" oninput="updatePreviewTexts()"></div>
+      </div>
+
+      <div class="section">
+        <h3>🖼️ Стикеры</h3>
+        <div class="form-group"><input type="file" id="stickerUpload" accept="image/*" onchange="uploadSticker(event)" style="color: #ccc;"></div>
+        <div class="sticker-list" id="stickerList"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let adminPassword = '';
+    let currentConfig = null;
+    let previewScale = 1;
+    let selectedStickerId = null;
+    let lastDataString = '';
+
+    function resizePreview() {
+      const pane = document.getElementById('previewPane');
+      const wrapper = document.getElementById('previewWrapper');
+      const scaleX = pane.clientWidth / 1920;
+      const scaleY = pane.clientHeight / 1080;
+      previewScale = Math.min(scaleX, scaleY) * 0.95;
+      wrapper.style.transform = `scale(${previewScale})`;
+    }
+    window.addEventListener('resize', resizePreview);
+    resizePreview();
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('prev-clock').textContent = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    async function fetchLiveQueue() {
+      try {
+        const res = await fetch('/api/queue-all');
+        const responseData = await res.json();
+        const calledList = Array.isArray(responseData) ? responseData : (responseData.called || []);
+        const currentDataString = JSON.stringify(calledList);
+        if (currentDataString === lastDataString) return;
+        lastDataString = currentDataString;
+
+        const listContainer = document.getElementById('prev-queueList');
+        if (calledList.length === 0) {
+          listContainer.innerHTML = '<div class="queue-item"><div class="client-number" style="color:#aaa;font-size:2rem">Пусто</div></div>';
+          return;
+        }
+        let html = '';
+        calledList.forEach((item, index) => {
+          const windowNum = item.window_id.toString().padStart(2, '0');
+          html += `<div class="queue-item"><div class="client-number">${item.number}</div><div class="arrow">→</div><div class="window-number">${windowNum}</div></div>`;
+        });
+        listContainer.innerHTML = html;
+      } catch (e) { console.error(e); }
+    }
+
+    async function login() {
+      const pass = document.getElementById('passwordInput').value;
+      const res = await fetch('/api/display-config');
+      const cfg = await res.json();
+      
+      const saveRes = await fetch('/api/display-config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pass, config: cfg })
+      });
+
+      if (saveRes.ok) {
+        adminPassword = pass;
+        document.getElementById('loginBlock').style.display = 'none';
+        currentConfig = cfg;
+        initEditor();
+      } else {
+        document.getElementById('loginError').textContent = 'Неверный пароль';
+      }
+    }
+
+    function initEditor() {
+      document.getElementById('c-hayBg').value = currentConfig.colors.hayBg;
+      document.getElementById('c-cardBg').value = currentConfig.colors.cardBg;
+      document.getElementById('c-textMain').value = currentConfig.colors.textMain;
+      document.getElementById('c-accentRed').value = currentConfig.colors.accentRed;
+      document.getElementById('c-accentGreen').value = currentConfig.colors.accentGreen;
+      document.getElementById('c-accentGreenLight').value = currentConfig.colors.accentGreenLight;
+      document.getElementById('c-divider').value = currentConfig.colors.divider;
+      
+      document.getElementById('t-infoTitle').value = currentConfig.texts.infoTitle;
+      document.getElementById('t-infoText').value = currentConfig.texts.infoText;
+      document.getElementById('t-workHours').value = currentConfig.texts.workHours;
+
+      renderPalette();
+      renderStickers();
+      updatePreviewColors();
+      updatePreviewTexts();
+
+      // Применяем сохраненные позиции
+      if (!currentConfig.layout) currentConfig.layout = {};
+      for (const [id, pos] of Object.entries(currentConfig.layout)) {
+        const el = document.getElementById(`block-${id}`);
+        if (el) {
+          el.style.left = `${pos.x}%`;
+          el.style.top = `${pos.y}%`;
+        }
+      }
+
+      // Инициализация перетаскивания (interact.js)
+      interact('.widget').draggable({
+        listeners: {
+          move(event) {
+            const target = event.target;
+            const id = target.dataset.id;
+            
+            // Получаем текущие координаты в процентах
+            let currentX = parseFloat(target.style.left) || 0;
+            let currentY = parseFloat(target.style.top) || 0;
+            
+            // Переводим движение мыши в пиксели холста (с учетом масштаба)
+            const deltaX = (event.dx / previewScale) / 1920 * 100;
+            const deltaY = (event.dy / previewScale) / 1080 * 100;
+            
+            // Обновляем позиции
+            currentX += deltaX;
+            currentY += deltaY;
+            
+            // Ограничиваем, чтобы не улетели за экран
+            currentX = Math.max(0, Math.min(90, currentX));
+            currentY = Math.max(0, Math.min(90, currentY));
+            
+            target.style.left = `${currentX}%`;
+            target.style.top = `${currentY}%`;
+            
+            // Сохраняем в конфиг
+            currentConfig.layout[id] = { x: currentX, y: currentY };
+          }
+        }
+      });
+
+      fetchLiveQueue();
+      const eventSource = new EventSource('/api/queue/events/1'); 
+      eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.type === 'config-changed') {
+          fetch('/api/display-config').then(r => r.json()).then(c => {
+             currentConfig = c;
+             initEditor();
+          });
+        } else {
+          fetchLiveQueue();
+        }
+      };
+    }
+
+    function updatePreviewColors() {
+      const root = document.documentElement;
+      root.style.setProperty('--hay-bg', document.getElementById('c-hayBg').value);
+      root.style.setProperty('--card-bg', document.getElementById('c-cardBg').value);
+      root.style.setProperty('--text-main', document.getElementById('c-textMain').value);
+      root.style.setProperty('--accent-red', document.getElementById('c-accentRed').value);
+      root.style.setProperty('--accent-green', document.getElementById('c-accentGreen').value);
+      root.style.setProperty('--accent-green-light', document.getElementById('c-accentGreenLight').value);
+      root.style.setProperty('--divider', document.getElementById('c-divider').value);
+    }
+
+    function updatePreviewTexts() {
+      document.getElementById('prev-infoTitle').textContent = document.getElementById('t-infoTitle').value;
+      document.getElementById('prev-infoText').innerHTML = document.getElementById('t-infoText').value;
+      document.getElementById('prev-workHours').innerHTML = document.getElementById('t-workHours').value;
+    }
+
+    function renderPalette() {
+      const container = document.getElementById('colorPalette');
+      container.innerHTML = '';
+      const palette = currentConfig.defaultPalette || [];
+      palette.forEach(color => {
+        const swatch = document.createElement('div');
+        swatch.className = 'color-swatch';
+        swatch.style.backgroundColor = color;
+        swatch.onclick = () => { document.getElementById('c-hayBg').value = color; updatePreviewColors(); };
+        container.appendChild(swatch);
+      });
+    }
+
+    function resetPalette() {
+      if (!currentConfig.defaultPalette) return;
+      document.getElementById('c-hayBg').value = currentConfig.defaultPalette[0] || '#f6e8bc';
+      document.getElementById('c-cardBg').value = currentConfig.defaultPalette[1] || '#ffffff';
+      document.getElementById('c-textMain').value = currentConfig.defaultPalette[2] || '#1e293b';
+      document.getElementById('c-accentRed').value = '#e65100';
+      document.getElementById('c-accentGreen').value = '#2c4b1e';
+      document.getElementById('c-accentGreenLight').value = '#a3c293';
+      document.getElementById('c-divider').value = '#e2e8f0';
+      updatePreviewColors();
+    }
+
+    function renderStickers() {
+      const layer = document.getElementById('preview-sticker-layer');
+      const list = document.getElementById('stickerList');
+      layer.innerHTML = ''; list.innerHTML = '';
+      if (!currentConfig.stickers) currentConfig.stickers = [];
+
+      currentConfig.stickers.forEach(sticker => {
+        const img = document.createElement('img');
+        img.src = sticker.url;
+        img.className = 'preview-sticker' + (selectedStickerId === sticker.id ? ' selected' : '');
+        img.style.left = `${sticker.x}%`; img.style.top = `${sticker.y}%`; img.style.width = `${sticker.width}px`;
+        img.dataset.id = sticker.id;
+        
+        // Перетаскивание стикеров (без interact.js, на чистом JS, как было)
+        img.onmousedown = (e) => startDrag(e, sticker, img);
+        img.onclick = (e) => { e.stopPropagation(); selectedStickerId = sticker.id; renderStickers(); };
+        layer.appendChild(img);
+
+        const div = document.createElement('div');
+        div.className = 'sticker-item';
+        div.innerHTML = `<img src="${sticker.url}"><button onclick="deleteSticker('${sticker.id}')">Удалить</button>`;
+        list.appendChild(div);
+      });
+    }
+
+    let isDragging = false;
+    let dragStartX, dragStartY, dragSticker, dragElement;
+    function startDrag(e, sticker, element) {
+      e.preventDefault(); isDragging = true; dragSticker = sticker; dragElement = element;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+      selectedStickerId = sticker.id;
+      document.querySelectorAll('.preview-sticker').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      window.addEventListener('mousemove', onDrag);
+      window.addEventListener('mouseup', stopDrag);
+    }
+    function onDrag(e) {
+      if (!isDragging) return;
+      const dx = (e.clientX - dragStartX) / previewScale;
+      const dy = (e.clientY - dragStartY) / previewScale;
+      const dxPercent = (dx / 1920) * 100;
+      const dyPercent = (dy / 1080) * 100;
+      dragSticker.x = Math.max(0, Math.min(100, dragSticker.x + dxPercent));
+      dragSticker.y = Math.max(0, Math.min(100, dragSticker.y + dyPercent));
+      dragElement.style.left = `${dragSticker.x}%`;
+      dragElement.style.top = `${dragSticker.y}%`;
+      dragStartX = e.clientX; dragStartY = e.clientY;
+    }
+    function stopDrag() {
+      isDragging = false;
+      window.removeEventListener('mousemove', onDrag);
+      window.removeEventListener('mouseup', stopDrag);
+    }
+
+    function uploadSticker(event) {
+      const file = event.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        currentConfig.stickers.push({ id: Date.now().toString(), url: e.target.result, x: 40, y: 40, width: 150 });
+        renderStickers();
+      };
+      reader.readAsDataURL(file);
+    }
+    function deleteSticker(id) {
+      currentConfig.stickers = currentConfig.stickers.filter(s => s.id !== id);
+      if (selectedStickerId === id) selectedStickerId = null;
+      renderStickers();
+    }
+
+    async function saveConfig() {
+      const newCfg = {
+        ...currentConfig,
+        colors: {
+          hayBg: document.getElementById('c-hayBg').value,
+          cardBg: document.getElementById('c-cardBg').value,
+          textMain: document.getElementById('c-textMain').value,
+          accentRed: document.getElementById('c-accentRed').value,
+          accentGreen: document.getElementById('c-accentGreen').value,
+          accentGreenLight: document.getElementById('c-accentGreenLight').value,
+          divider: document.getElementById('c-divider').value,
+        },
+        texts: {
+          infoTitle: document.getElementById('t-infoTitle').value,
+          infoText: document.getElementById('t-infoText').value,
+          workHours: document.getElementById('t-workHours').value
+        }
+      };
+
+      const res = await fetch('/api/display-config', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: adminPassword, config: newCfg })
+      });
+
+      if (res.ok) {
+        currentConfig = newCfg;
+        alert('✅ Сохранено и отправлено на экран!');
+      } else {
+        alert('❌ Ошибка сохранения');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Запись</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100vw; height: 100vh; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f2f4f8; color: #1a1a1a;
+    }
+    .screen {
+      width: 100vw; height: 100vh;
+      display: flex; flex-direction: column;
+      padding: 14px 24px 18px;
+    }
+    .title {
+      flex-shrink: 0; text-align: center; font-size: 1.9rem; font-weight: 700;
+      color: #1e2a3a; letter-spacing: 0.2em; text-transform: uppercase;
+      padding-bottom: 8px; margin-bottom: 12px; border-bottom: 2px solid #1e2a3a;
+    }
+    .faculties-wrap { flex: 1; min-height: 0; margin-bottom: 12px; display: flex; }
+    .faculties-list {
+      display: flex; flex-direction: column; gap: 8px;
+      width: 100%; height: 100%;
+    }
+
+    /* === Кнопки-строки === */
+    .fac-btn {
+      flex: 1 1 0; min-height: 0;
+      display: flex; flex-direction: row; align-items: stretch;
+      padding: 0;
+      background: #ffffff;
+      border: 2px solid #d0d4dc;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.25s ease, transform 0.25s ease,
+                  box-shadow 0.25s ease;
+      font-family: inherit; color: #1e2a3a; text-align: left;
+      overflow: hidden;
+      position: relative;
+      --accent: #1e2a3a;
+    }
+    .fac-btn:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+      box-shadow: 0 4px 20px color-mix(in srgb, var(--accent) 25%, transparent);
+    }
+    .fac-btn:active { transform: translateX(0); }
+    .fac-btn.selected {
+      background: #ffffff;
+      border-color: var(--accent);
+      border-width: 3px;
+      color: var(--accent);
+      box-shadow: 0 6px 24px color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .fac-btn.selected .arrow { color: var(--accent); }
+
+    /* === ЛЕВАЯ ЧАСТЬ: иконка + название === */
+    .fac-btn .label-part {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+      padding: 0 20px 0 24px;
+      min-width: 340px;
+      z-index: 3;
+      position: relative;
+    }
+    .fac-btn .icon {
+      font-size: 2rem; line-height: 1; flex-shrink: 0;
+      width: 44px; text-align: center;
+    }
+    .fac-btn .name {
+      font-size: 1.1rem; font-weight: 600; line-height: 1.2;
+      letter-spacing: 0.01em;
+      text-align: left;
+    }
+
+    /* === ПРАВАЯ ЧАСТЬ: анимация + стрелка === */
+    .fac-btn .anim-part {
+      flex: 1 1 auto;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 20px;
+      overflow: hidden;
+    }
+    .fac-btn .anim-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .fac-btn:hover .anim-layer,
+    .fac-btn.selected .anim-layer { opacity: 1; }
+
+    .fac-btn .anim-layer svg { width: 100%; height: 100%; display: block; }
+    .fac-btn .anim-layer svg * { animation-play-state: paused !important; }
+    .fac-btn:hover .anim-layer svg *,
+    .fac-btn.selected .anim-layer svg * { animation-play-state: running !important; }
+
+    .fac-btn .arrow {
+      position: relative;
+      z-index: 3;
+      font-size: 1.4rem;
+      color: #b8c0cc;
+      transition: color 0.2s, transform 0.2s;
+      flex-shrink: 0;
+    }
+    .fac-btn:hover .arrow { color: var(--accent); transform: translateX(6px); }
+
+    /* ============================================================
+       1. ЭКОНОМИКА — ломаная линия графика
+       ============================================================ */
+    @keyframes eco-draw {
+      0%   { stroke-dashoffset: 900; opacity: 1; }
+      65%  { stroke-dashoffset: 0;   opacity: 1; }
+      90%  { stroke-dashoffset: 0;   opacity: 1; }
+      100% { stroke-dashoffset: 0;   opacity: 0; }
+    }
+    @keyframes eco-arrow {
+      0%, 60% { opacity: 0; transform: scale(0.4); }
+      75%     { opacity: 1; transform: scale(1); }
+      90%     { opacity: 1; transform: scale(1); }
+      100%    { opacity: 0; transform: scale(1); }
+    }
+    @keyframes eco-grid-fade {
+      0%, 90% { opacity: 1; }
+      100%    { opacity: 0; }
+    }
+    .eco-grid { animation: eco-grid-fade 2.6s ease-out infinite; }
+    .eco-path {
+      stroke-dasharray: 900;
+      animation: eco-draw 2.6s ease-out infinite;
+    }
+    .eco-arrow {
+      animation: eco-arrow 2.6s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* ============================================================
+       2. АРХИТЕКТОРЫ
+       ============================================================ */
+    @keyframes brick-drop {
+      0%   { transform: translateY(-100px); opacity: 0; }
+      15%  { opacity: 1; }
+      45%  { transform: translateY(0);      opacity: 1; }
+      90%  { transform: translateY(0);      opacity: 1; }
+      100% { transform: translateY(0);      opacity: 0; }
+    }
+    .brick {
+      animation: brick-drop 3s cubic-bezier(.4,0,.3,1) infinite;
+      animation-delay: calc(var(--i) * 0.1s);
+      animation-fill-mode: backwards;
+    }
+
+    /* ============================================================
+       3. АГРОБИЗНЕС — цветы
+       ============================================================ */
+    @keyframes stem-grow {
+      0%   { transform: scaleY(0); opacity: 1; }
+      35%  { transform: scaleY(1); opacity: 1; }
+      90%  { transform: scaleY(1); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 0; }
+    }
+    @keyframes petal-bloom {
+      0%, 25% { transform: scale(0); opacity: 0; }
+      45%     { transform: scale(1); opacity: 1; }
+      90%     { transform: scale(1); opacity: 1; }
+      100%    { transform: scale(1); opacity: 0; }
+    }
+    @keyframes flower-pop {
+      0%, 35% { transform: scale(0); opacity: 0; }
+      55%     { transform: scale(1); opacity: 1; }
+      90%     { transform: scale(1); opacity: 1; }
+      100%    { transform: scale(1); opacity: 0; }
+    }
+    .plant-stem {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: stem-grow 3s ease-out infinite;
+      animation-delay: calc(var(--i) * 0.2s);
+      animation-fill-mode: backwards;
+    }
+    .petal {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: petal-bloom 3s ease-out infinite;
+      animation-delay: calc(var(--i) * 0.2s + 0.3s + var(--p) * 0.06s);
+      animation-fill-mode: backwards;
+    }
+    .flower-center {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: flower-pop 3s ease-out infinite;
+      animation-delay: calc(var(--i) * 0.2s + 0.35s);
+      animation-fill-mode: backwards;
+    }
+
+    /* ============================================================
+       4. ВЕТЕРИНАРЫ — следы горизонтально
+       ============================================================ */
+    @keyframes paw-move {
+      0%   { transform: translateX(-80px); opacity: 0; }
+      12%  { opacity: 1; }
+      88%  { opacity: 1; }
+      100% { transform: translateX(500px); opacity: 0; }
+    }
+    .paw {
+      animation: paw-move 4s linear infinite;
+      animation-delay: calc(var(--i) * 0.8s);
+      animation-fill-mode: backwards;
+    }
+
+    /* ============================================================
+       5. ИНЖЕНЕРЫ — шестерёнки
+       ============================================================ */
+    @keyframes gear-cw  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes gear-ccw { from { transform: rotate(0deg); } to { transform: rotate(-360deg); } }
+    .gear-cw  { animation: gear-cw  6s linear infinite; transform-origin: center; transform-box: fill-box; }
+    .gear-ccw { animation: gear-ccw 6s linear infinite; transform-origin: center; transform-box: fill-box; }
+
+    /* ============================================================
+       6. ЭЛЕКТРИКИ — плазма-шар
+       ============================================================ */
+    @keyframes plasma-glow {
+      0%, 100% { opacity: 0.75; }
+      50%      { opacity: 1; }
+    }
+    @keyframes bolt-flash {
+      0%, 86%, 100% { opacity: 0; }
+      88%           { opacity: 1; }
+      90%           { opacity: 0.3; }
+      92%           { opacity: 1; }
+      94%           { opacity: 0; }
+    }
+    .plasma-ball { animation: plasma-glow 0.9s ease-in-out infinite; }
+    .bolt {
+      animation: bolt-flash 2s ease-out infinite;
+      animation-delay: calc(var(--i) * 0.35s);
+      animation-fill-mode: backwards;
+    }
+
+    /* ============================================================
+       7. АСПИРАНТУРА — матрица
+       ============================================================ */
+    @keyframes matrix-fall {
+      0%   { transform: translateY(-90px); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translateY(80px); opacity: 0; }
+    }
+    .matrix-col {
+      animation: matrix-fall 3.2s linear infinite;
+      animation-delay: calc(var(--i) * 0.4s);
+      animation-fill-mode: backwards;
+    }
+    .matrix-col text {
+      font-family: 'Courier New', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      fill: #6a1b9a;
+      text-anchor: middle;
+    }
+
+    /* === Кнопка "Записаться" === */
+    .submit-wrap { flex-shrink: 0; display: flex; justify-content: center; }
+    .btn-submit {
+      width: 100%; padding: 16px;
+      background: #1e2a3a; border: none; border-radius: 10px;
+      font-size: 1.2rem; font-weight: 700; color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      font-family: inherit; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .btn-submit:hover:not(:disabled) { background: #0f1a2a; }
+    .btn-submit:disabled { background: #b8c0cc; cursor: not-allowed; opacity: 0.6; }
+
+    /* === Модалка === */
+    .modal {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 26, 42, 0.6);
+      justify-content: center; align-items: center; z-index: 1000;
+    }
+    .modal-content {
+      background: #ffffff; padding: 36px 56px; border-radius: 12px;
+      text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 480px;
+    }
+    .modal-content .check-icon {
+      width: 64px; height: 64px; stroke: #0f7b3a; stroke-width: 2.5;
+      fill: none; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 12px;
+    }
+    .modal-content h2 { color: #1e2a3a; font-size: 1.7rem; margin-bottom: 8px; }
+    .modal-content p  { color: #4a5a6a; font-size: 1rem; margin-bottom: 16px; }
+    .client-id-block {
+      background: #f5f6f8; border: 2px dashed #1e2a3a;
+      border-radius: 10px; padding: 14px 20px; margin-bottom: 20px;
+    }
+    .client-id-block .id-label {
+      font-size: 0.85rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: #4a5a6a;
+      margin-bottom: 6px; font-weight: 600;
+    }
+    .client-id-block .id-value {
+      font-family: 'Courier New', monospace;
+      font-size: 3rem; font-weight: 700; color: #1e2a3a;
+      letter-spacing: 0.08em; line-height: 1;
+    }
+    .modal-content button {
+      background: #1e2a3a; color: white; border: none;
+      padding: 12px 48px; border-radius: 6px;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      font-family: inherit; letter-spacing: 0.05em;
+    }
+    .modal-content button:hover { background: #0f1a2a; }
+
+    .toast {
+      display: none; position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%); background: #b13a3a; color: #fff;
+      padding: 14px 28px; border-radius: 6px; font-size: 1rem;
+      font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 2000;
+    }
+  </style>
+</head>
+<body>
+<div class="screen">
+  <h1 class="title">Запись</h1>
+  <div class="faculties-wrap">
+    <div class="faculties-list" id="facultyButtons"></div>
+  </div>
+  <div class="submit-wrap">
+    <button id="submitBtn" class="btn-submit" disabled>Записаться</button>
+  </div>
+</div>
+
+<div class="modal" id="successModal">
+  <div class="modal-content">
+    <svg class="check-icon" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M8 12.5l3 3 5-6"></path>
+    </svg>
+    <h2>Вы записаны!</h2>
+    <p>Пожалуйста, ожидайте вызова в окне</p>
+    <div class="client-id-block">
+      <div class="id-label">Ваш номер</div>
+      <div class="id-value" id="modalClientId">—</div>
+    </div>
+    <button onclick="closeModal()">ОК</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API_BASE = '';
+  const DEFAULT_COURSE = '-';
+  let currentClientId = null;
+  let isProcessing = false;
+  let selectedFaculty = null;
+
+  // =====================================================
+  // СЦЕНЫ SVG (viewBox 0 0 400 60 — правая часть плашки)
+  // =====================================================
+
+  // 1. ЭКОНОМИКА — ломаная линия графика
+  function sceneEconomics() {
+    const gridH = [];
+    for (let y = 12; y < 54; y += 10) {
+      gridH.push(`<line x1="10" y1="${y}" x2="390" y2="${y}"
+                        stroke="#2e7d32" stroke-width="0.6" opacity="0.18"/>`);
+    }
+    const gridV = [];
+    for (let x = 50; x < 390; x += 45) {
+      gridV.push(`<line x1="${x}" y1="6" x2="${x}" y2="54"
+                        stroke="#2e7d32" stroke-width="0.6" opacity="0.18"/>`);
+    }
+    const lineD = "M15 50 L50 44 L85 46 L120 38 L155 42 L190 30 L225 34 L260 22 L295 26 L330 14 L355 16 L375 8";
+    return `
+      <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+        <g class="eco-grid">
+          ${gridH.join('')}
+          ${gridV.join('')}
+          <line x1="10" y1="54" x2="390" y2="54" stroke="#2e7d32" stroke-width="1" opacity="0.45"/>
+          <line x1="10" y1="6"  x2="10"  y2="54" stroke="#2e7d32" stroke-width="1" opacity="0.45"/>
+        </g>
+        <path class="eco-path" d="${lineD}"
+              fill="none" stroke="#c62828" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+        <polygon class="eco-arrow" points="375,8 361,4 365,17" fill="#c62828"/>
+      </svg>
+    `;
+  }
+
+  // 2. АРХИТЕКТОРЫ
+  function sceneArchitecture() {
+    const bricks = [];
+    const cols = 5;
+    const rows = 3;
+    const bw = 68;
+    const bh = 15;
+    const gapX = 4;
+    const gapY = 3;
+    const totalW = cols * bw + (cols - 1) * gapX;
+    const startX = (400 - totalW) / 2;
+    const startY = 54 - rows * bh - (rows - 1) * gapY;
+
+    for (let row = 0; row < rows; row++) {
+      const y = startY + row * (bh + gapY);
+      const shift = row % 2 === 1 ? -(bw + gapX) / 2 : 0;
+      const delayBase = (rows - 1 - row) * cols;
+      for (let col = 0; col < cols; col++) {
+        const x = startX + col * (bw + gapX) + shift;
+        const idx = delayBase + col;
+        bricks.push(`
+          <rect class="brick" style="--i:${idx}" x="${x}" y="${y}"
+                width="${bw}" height="${bh}" rx="1.5"
+                fill="#e65100" stroke="#bf360c" stroke-width="0.8"/>
+        `);
+      }
+    }
+    return `
+      <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+        ${bricks.join('')}
+      </svg>
+    `;
+  }
+
+  // 3. АГРОБИЗНЕС — цветы
+  function sceneAgribusiness() {
+    const xs = [55, 130, 200, 270, 345];
+    const colors = ['#f9a825', '#e91e63', '#8e24aa', '#1e88e5', '#ff5722'];
+    const plants = xs.map((x, i) => {
+      const petals = [];
+      const petalCount = 6;
+      const color = colors[i % colors.length];
+      for (let p = 0; p < petalCount; p++) {
+        const angle = (360 / petalCount) * p;
+        petals.push(`
+          <g transform="rotate(${angle} 0 -42)">
+            <ellipse class="petal" style="--i:${i}; --p:${p}"
+                     cx="0" cy="-49" rx="3.5" ry="6" fill="${color}"/>
+          </g>
+        `);
+      }
+      return `
+        <g transform="translate(${x}, 55)">
+          <line class="plant-stem" style="--i:${i}"
+                x1="0" y1="0" x2="0" y2="-42"
+                stroke="#558b2f" stroke-width="3" stroke-linecap="round"/>
+          ${petals.join('')}
+          <circle class="flower-center" style="--i:${i}"
+                  cx="0" cy="-42" r="2.5" fill="#f57c00"/>
+        </g>
+      `;
+    }).join('');
+    return `
+      <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+        ${plants}
+      </svg>
+    `;
+  }
+
+  // 4. ВЕТЕРИНАРЫ — следы в одну линию
+  function sceneVeterinary() {
+    const paws = [];
+    for (let i = 0; i < 5; i++) {
+      paws.push(`
+        <g class="paw" style="--i:${i}">
+          <g transform="translate(0, 30)">
+            <ellipse cx="0" cy="0" rx="6" ry="5" fill="#c62828"/>
+            <circle cx="8"  cy="-5"  r="2.4" fill="#c62828"/>
+            <circle cx="9"  cy="0"   r="2.4" fill="#c62828"/>
+            <circle cx="8"  cy="5"   r="2.4" fill="#c62828"/>
+            <circle cx="4"  cy="8"   r="2.4" fill="#c62828"/>
+          </g>
+        </g>
+      `);
+    }
+    return `
+      <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+        ${paws.join('')}
+      </svg>
+    `;
+  }
+
+  // 5. ИНЖЕНЕРЫ — шестерёнки
+  function sceneEngineering() {
+    function gear(r, teeth) {
+      let teethLines = '';
+      for (let k = 0; k < teeth; k++) {
+        const a = k * (360 / teeth) * Math.PI / 180;
+        const x1 = Math.cos(a) * r;
+        const y1 = Math.sin(a) * r;
+        const x2 = Math.cos(a) * (r + 4);
+        const y2 = Math.sin(a) * (r + 4);
+        teethLines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                       stroke="#1565c0" stroke-width="2.5" stroke-linecap="round"/>`;
+      }
+      return `
+        <circle r="${r}" fill="none" stroke="#1565c0" stroke-width="2.5"/>
+        <circle r="${r * 0.35}" fill="none" stroke="#1565c0" stroke-width="2.5"/>
+        ${teethLines}
+      `;
+    }
+    return `
+      <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+        <g transform="translate(165,30)">
+          <g class="gear-ccw">${gear(14, 10)}</g>
+        </g>
+        <g transform="translate(200,30)">
+          <g class="gear-cw">${gear(10, 8)}</g>
+        </g>
+        <g transform="translate(235,30)">
+          <g class="gear-ccw">${gear(14, 10)}</g>
+        </g>
+      </svg>
+    `;
+  }
+
+  // 6. ЭЛЕКТРИКИ — плазма-шар
+  function sceneEnergy() {
+    return `
+      <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+        <defs>
+          <radialGradient id="plasmaGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"   stop-color="#f9a825" stop-opacity="0.9"/>
+            <stop offset="45%"  stop-color="#f9a825" stop-opacity="0.45"/>
+            <stop offset="80%"  stop-color="#f9a825" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#f9a825" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle class="plasma-ball" cx="200" cy="30" r="26" fill="url(#plasmaGrad)"/>
+        <circle cx="200" cy="30" r="26" fill="none" stroke="#f9a825" stroke-width="0.7" opacity="0.4"/>
+        <g class="bolt" style="--i:0">
+          <path d="M200 30 L182 20 L188 16 L174 10"
+                stroke="#f9a825" stroke-width="1.8" fill="none"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g class="bolt" style="--i:1">
+          <path d="M200 30 L218 20 L212 16 L226 10"
+                stroke="#f9a825" stroke-width="1.8" fill="none"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g class="bolt" style="--i:2">
+          <path d="M200 30 L192 14 L204 10 L194 4"
+                stroke="#f9a825" stroke-width="1.8" fill="none"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <g class="bolt" style="--i:3">
+          <path d="M200 30 L208 14 L196 10 L206 4"
+                stroke="#f9a825" stroke-width="1.8" fill="none"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <circle cx="200" cy="30" r="3" fill="#f9a825" opacity="0.9"/>
+      </svg>
+    `;
+  }
+
+  // 7. АСПИРАНТУРА — матрица
+  function scenePostgraduate() {
+    const columns = [
+      ['α','β','γ','δ','ε','ζ'],
+      ['∑','∫','∂','π','∞','Δ'],
+      ['अ','आ','इ','ई','उ','ऊ'],
+      ['あ','い','う','え','お','か'],
+      ['書','學','者','に','の','あ'],
+      ['ᚠ','ᚢ','ᚦ','ᚨ','ᚱ','ᚲ'],
+      ['ﬁ','ﬂ','ﬀ','ﬃ','ﬄ','ﬅ'],
+      ['ক','খ','গ','ঘ','ঙ','চ']
+    ];
+    const colWidth = 400 / columns.length;
+    const cols = columns.map((chars, i) => {
+      const x = colWidth * i + colWidth / 2;
+      const textLines = chars.map((ch, k) =>
+        `<text x="0" y="${k * 16 - 8}">${ch}</text>`
+      ).join('');
+      return `
+        <g transform="translate(${x}, 0)">
+          <g class="matrix-col" style="--i:${i}">
+            ${textLines}
+          </g>
+        </g>
+      `;
+    }).join('');
+    return `
+      <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+        <defs>
+          <clipPath id="matrixClip"><rect x="0" y="0" width="400" height="60"/></clipPath>
+        </defs>
+        <g clip-path="url(#matrixClip)">${cols}</g>
+      </svg>
+    `;
+  }
+
+  const SCENES = {
+    '2': sceneEconomics,
+    '3': sceneArchitecture,
+    '4': sceneAgribusiness,
+    '5': sceneVeterinary,
+    '6': sceneEngineering,
+    '7': sceneEnergy,
+    '8': scenePostgraduate
+  };
+
+  const FACULTIES = [
+    { id: '2', name: 'Экономический',             color: '#2e7d32', emoji: '📊' },
+    { id: '3', name: 'Архитектурно-строительный', color: '#e65100', emoji: '🏗️' },
+    { id: '4', name: 'Агробизнеса',               color: '#558b2f', emoji: '🌾' },
+    { id: '5', name: 'Ветеринарной медицины',     color: '#c62828', emoji: '🐾' },
+    { id: '6', name: 'Инженерно-технологический', color: '#1565c0', emoji: '⚙️' },
+    { id: '7', name: 'Электроэнергетический',     color: '#f9a825', emoji: '⚡' },
+    { id: '8', name: 'Аспирантура',               color: '#6a1b9a', emoji: '🎓' }
+  ];
+
+  async function fetchClientId() {
+    const res = await fetch(`${API_BASE}/api/get-next-id`);
+    const data = await res.json();
+    return data.id;
+  }
+  async function ensureClientId() {
+    if (!currentClientId) currentClientId = await fetchClientId();
+    return currentClientId;
+  }
+
+  function renderFacultyButtons() {
+    const container = document.getElementById('facultyButtons');
+    container.innerHTML = '';
+    FACULTIES.forEach(f => {
+      const btn = document.createElement('button');
+      btn.className = 'fac-btn';
+      btn.dataset.faculty = f.id;
+      btn.style.setProperty('--accent', f.color);
+      btn.innerHTML = `
+        <div class="label-part">
+          <div class="icon">${f.emoji}</div>
+          <div class="name">${f.name}</div>
+        </div>
+        <div class="anim-part">
+          <div class="anim-layer">${SCENES[f.id]()}</div>
+          <div class="arrow">→</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => selectFaculty(f.id, btn));
+      container.appendChild(btn);
+    });
+  }
+
+  function selectFaculty(id, btn) {
+    if (isProcessing) return;
+    document.querySelectorAll('.fac-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedFaculty = id;
+    document.getElementById('submitBtn').disabled = false;
+  }
+
+  async function submit() {
+    if (isProcessing || !selectedFaculty) return;
+    isProcessing = true;
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Отправка...';
+    try {
+      const clientId = await ensureClientId();
+      const payload = {
+        clientId: clientId,
+        faculty: selectedFaculty,
+        course: DEFAULT_COURSE,
+        time: '',
+        reason: 'Консультация'
+      };
+      const res = await fetch(`${API_BASE}/api/appointment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) showSuccessModal(clientId);
+      else {
+        showToast(data.error || 'Ошибка записи');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Записаться';
+      }
+    } catch (e) {
+      showToast('Ошибка соединения');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Записаться';
+    } finally {
+      isProcessing = false;
+    }
+  }
+
+  function showSuccessModal(clientId) {
+    document.getElementById('modalClientId').textContent = clientId;
+    document.getElementById('successModal').style.display = 'flex';
+  }
+  function closeModal() {
+    document.getElementById('successModal').style.display = 'none';
+    currentClientId = null;
+    selectedFaculty = null;
+    document.querySelectorAll('.fac-btn').forEach(b => b.classList.remove('selected'));
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Записаться';
+    ensureClientId();
+  }
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 4000);
+  }
+
+  async function init() {
+    renderFacultyButtons();
+    document.getElementById('submitBtn').addEventListener('click', submit);
+    await ensureClientId();
+  }
+  init();
+</script>
+</body>
+</html>

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#1e2a3a">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Управление справками — Цифровой портрет студента</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f4f9;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .app-container { max-width: 1200px; width: 100%; }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 16px 28px;
+            box-shadow: 0 8px 32px rgba(0, 20, 50, 0.08);
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .header-brand { display: flex; align-items: center; gap: 14px; }
+        .header-brand .logo {
+            width: 44px; height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2b3a8f, #1d2b6b);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 22px; font-weight: 600;
+            box-shadow: 0 4px 12px rgba(43, 58, 143, 0.3);
+        }
+        .brand-text { display: flex; flex-direction: column; }
+        .brand-title { font-weight: 600; font-size: 18px; color: #0a1a3a; letter-spacing: -0.3px; line-height: 1.2; }
+        .brand-subtitle { font-size: 13px; color: #4a5a7a; letter-spacing: 0.2px; }
+        .header-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .key-status { font-size: 13px; font-weight: 500; }
+        .key-status.ok { color: #0f7b3a; }
+        .key-status.fail { color: #b13a3a; }
+        .btn {
+            padding: 8px 18px; border: none; border-radius: 40px;
+            font-weight: 500; font-size: 13px; cursor: pointer;
+            transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px;
+            background: white; color: #1a2a4a; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .btn-primary { background: linear-gradient(135deg, #2b3a8f, #1d2b6b); color: white; box-shadow: 0 4px 14px rgba(43,58,143,0.25); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(43,58,143,0.35); }
+        .btn-outline { background: transparent; border: 1px solid #c0c8d8; }
+        .btn-outline:hover { background: rgba(43,58,143,0.05); border-color: #2b3a8f; }
+        .btn-success { background: linear-gradient(135deg, #0f7b3a, #0a5a2a); color: white; box-shadow: 0 4px 14px rgba(15,123,58,0.25); }
+        .btn-success:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15,123,58,0.35); }
+        .btn-warning { background: linear-gradient(135deg, #b86b0a, #8a4f08); color: white; box-shadow: 0 4px 14px rgba(184,107,10,0.25); }
+        .btn-warning:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(184,107,10,0.35); }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+        .section-card {
+            background: white; border-radius: 24px; padding: 24px 28px;
+            margin-bottom: 28px; box-shadow: 0 8px 32px rgba(0,20,50,0.06);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .section-title { font-size: 20px; font-weight: 600; color: #0a1a3a; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+        .section-title .badge { background: #eef2f9; padding: 2px 12px; border-radius: 40px; font-size: 13px; font-weight: 500; color: #2b3a8f; }
+        .toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .document-list { display: flex; flex-direction: column; gap: 12px; }
+        .document-item {
+            background: #f8faff; border-radius: 16px; padding: 16px 20px;
+            border: 1px solid #e8edf6;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            transition: all 0.15s ease;
+        }
+        .document-item:hover { border-color: #c8d4e8; background: #f5f9ff; }
+        .doc-info { display: flex; flex-wrap: wrap; gap: 8px 20px; flex: 1; min-width: 200px; }
+        .doc-name { font-weight: 600; color: #0a1a3a; }
+        .doc-reason { color: #2a3a5a; font-size: 14px; }
+        .doc-date { color: #6a7a9a; font-size: 13px; }
+        .doc-status { font-weight: 500; font-size: 13px; padding: 2px 14px; border-radius: 40px; background: #eef2f9; }
+        .doc-status.accepted { background: #fff3e0; color: #b86b0a; }
+        .doc-status.processing { background: #e3edff; color: #2b3a8f; }
+        .doc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        table th { text-align: left; padding: 12px 12px 12px 0; font-weight: 600; color: #2a3a5a; border-bottom: 2px solid #e8edf6; }
+        table td { padding: 12px 12px 12px 0; border-bottom: 1px solid #eef2f9; color: #1a2a4a; }
+        table tr:last-child td { border-bottom: none; }
+        .empty-state { color: #6a7a9a; font-size: 14px; padding: 20px 0; text-align: center; }
+        .message { padding: 12px 18px; border-radius: 12px; margin: 8px 0 16px; font-size: 14px; display: none; }
+        .message.error { background: #ffe8e8; color: #b13a3a; display: block; }
+        .message.success { background: #e4f5e8; color: #0f7b3a; display: block; }
+        @media (max-width: 768px) {
+            .glass-header { flex-direction: column; align-items: stretch; gap: 14px; }
+            .header-controls { justify-content: stretch; }
+            .document-item { flex-direction: column; align-items: stretch; }
+            .doc-actions { justify-content: flex-start; }
+        }
+        @media (max-width: 480px) {
+            .brand-title { font-size: 15px; }
+            .brand-subtitle { font-size: 11px; }
+            .section-card { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <header class="glass-header">
+        <div class="header-brand">
+            <div class="logo">📄</div>
+            <div class="brand-text">
+                <span class="brand-title">Управление справками</span>
+                <span class="brand-subtitle">Деканат · Цифровой портрет студента</span>
+            </div>
+        </div>
+        <div class="header-controls">
+            <span class="key-status" id="keyStatus">⏳ Загрузка ключа...</span>
+        </div>
+    </header>
+
+    <div id="message" class="message"></div>
+
+    <div class="section-card">
+        <div class="toolbar">
+            <button class="btn btn-primary" onclick="loadAll()">🔄 Обновить всё</button>
+            <button class="btn btn-outline" onclick="loadActive()">📋 Активные</button>
+            <button class="btn btn-outline" onclick="loadIssued()">📊 Выданные</button>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            📋 Активные справки
+            <span class="badge" id="activeCount">0</span>
+        </div>
+        <div id="activeList" class="document-list">
+            <div class="empty-state">⏳ Загрузка...</div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title">
+            📊 Выданные справки
+            <span class="badge" id="issuedCount">0</span>
+        </div>
+        <div id="issuedTable" class="table-wrap">
+            <div class="empty-state">⏳ Загрузка...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== Состояние =====
+    let apiKey = '';
+
+    // ===== DOM-элементы =====
+    const keyStatus = document.getElementById('keyStatus');
+    const messageEl = document.getElementById('message');
+    const activeList = document.getElementById('activeList');
+    const issuedTable = document.getElementById('issuedTable');
+    const activeCount = document.getElementById('activeCount');
+    const issuedCount = document.getElementById('issuedCount');
+
+    // ===== Получение ключа с сервера =====
+    async function loadApiKey() {
+        try {
+            const resp = await fetch('/api/test-config');
+            if (!resp.ok) throw new Error('Не удалось получить ключ');
+            const data = await resp.json();
+            apiKey = data.apiKey || '';
+            if (apiKey) {
+                keyStatus.textContent = '✅ Ключ загружен';
+                keyStatus.className = 'key-status ok';
+                // Автоматически загружаем данные
+                await loadAll();
+            } else {
+                keyStatus.textContent = '❌ Ключ не найден на сервере';
+                keyStatus.className = 'key-status fail';
+                showMessage('API-ключ не задан на сервере', 'error');
+            }
+        } catch (e) {
+            keyStatus.textContent = '❌ Ошибка загрузки ключа';
+            keyStatus.className = 'key-status fail';
+            showMessage('Ошибка загрузки ключа: ' + e.message, 'error');
+        }
+    }
+
+    // ===== Показ сообщения =====
+    function showMessage(text, type) {
+        messageEl.textContent = text;
+        messageEl.className = 'message ' + type;
+        setTimeout(() => {
+            messageEl.className = 'message';
+            messageEl.textContent = '';
+        }, 4000);
+    }
+
+    // ===== Fetch с ключом =====
+    async function fetchApi(endpoint, options = {}) {
+        if (!apiKey) {
+            showMessage('API-ключ не загружен', 'error');
+            throw new Error('API ключ не загружен');
+        }
+        const url = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+        const resp = await fetch(url, {
+            ...options,
+            headers: {
+                'X-API-Key': apiKey,
+                'Content-Type': 'application/json',
+                ...(options.headers || {})
+            }
+        });
+        if (!resp.ok) {
+            const errText = await resp.text();
+            throw new Error(`Ошибка ${resp.status}: ${errText}`);
+        }
+        return resp.json();
+    }
+
+    // ===== Загрузка активных =====
+    async function loadActive() {
+        activeList.innerHTML = '<div class="empty-state">⏳ Загрузка…</div>';
+        try {
+            const data = await fetchApi('/api/documents/active');
+            renderActive(data);
+        } catch (e) {
+            activeList.innerHTML = `<div class="empty-state" style="color:#b13a3a;">❌ ${e.message}</div>`;
+            showMessage(e.message, 'error');
+        }
+    }
+
+    function renderActive(documents) {
+        if (!documents || documents.length === 0) {
+            activeList.innerHTML = '<div class="empty-state">📭 Нет активных справок.</div>';
+            activeCount.textContent = '0';
+            return;
+        }
+        activeCount.textContent = documents.length;
+        activeList.innerHTML = documents.map(doc => {
+            const statusClass = doc.status === 'принято' ? 'accepted' : 'processing';
+            return `
+                <div class="document-item" data-id="${doc.id}">
+                    <div class="doc-info">
+                        <span class="doc-name">${doc.user_name}</span>
+                        <span class="doc-reason">${doc.reason}</span>
+                        <span class="doc-date">📅 ${doc.date}</span>
+                        <span class="doc-status ${statusClass}">${doc.status}</span>
+                        <span style="font-size:12px; color:#8a9aba;">ID: ${doc.user_id || '—'}</span>
+                    </div>
+                    <div class="doc-actions">
+                        ${doc.status === 'принято' ? `<button class="btn btn-warning btn-sm" onclick="updateStatus(${doc.id}, 'в обработке')">⚙️ В обработку</button>` : ''}
+                        <button class="btn btn-success btn-sm" onclick="updateStatus(${doc.id}, 'готово')">✅ Готово</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // ===== Загрузка выданных =====
+    async function loadIssued() {
+        issuedTable.innerHTML = '<div class="empty-state">⏳ Загрузка…</div>';
+        try {
+            const data = await fetchApi('/api/documents/issued');
+            renderIssued(data);
+        } catch (e) {
+            issuedTable.innerHTML = `<div class="empty-state" style="color:#b13a3a;">❌ ${e.message}</div>`;
+            showMessage(e.message, 'error');
+        }
+    }
+
+    function renderIssued(documents) {
+        if (!documents || documents.length === 0) {
+            issuedTable.innerHTML = '<div class="empty-state">📭 Нет выданных справок.</div>';
+            issuedCount.textContent = '0';
+            return;
+        }
+        issuedCount.textContent = documents.length;
+        let html = `
+            <table>
+                <thead>
+                    <tr><th>ФИО</th><th>Тип документа</th><th>Дата заказа</th><th>Дата выдачи</th></tr>
+                </thead>
+                <tbody>
+        `;
+        documents.forEach(doc => {
+            const issued = doc.date_issued ? new Date(doc.date_issued).toLocaleString('ru-RU') : '—';
+            html += `
+                <tr>
+                    <td><strong>${doc.user_name}</strong></td>
+                    <td>${doc.reason}</td>
+                    <td>${doc.date}</td>
+                    <td>${issued}</td>
+                </tr>
+            `;
+        });
+        html += '</tbody></table>';
+        issuedTable.innerHTML = html;
+    }
+
+    // ===== Обновление статуса =====
+    async function updateStatus(id, newStatus) {
+        if (!confirm(`Изменить статус справки #${id} на «${newStatus}»?`)) return;
+        try {
+            const result = await fetchApi(`/api/documents/${id}/status`, {
+                method: 'PUT',
+                body: JSON.stringify({ status: newStatus })
+            });
+            showMessage(`✅ ${result.message}`, 'success');
+            await loadAll();
+        } catch (e) {
+            showMessage(`❌ ${e.message}`, 'error');
+        }
+    }
+
+    // ===== Загрузка всего =====
+    async function loadAll() {
+        await Promise.all([loadActive(), loadIssued()]);
+    }
+
+    // Делаем функции глобальными для onclick
+    window.loadAll = loadAll;
+    window.loadActive = loadActive;
+    window.loadIssued = loadIssued;
+    window.updateStatus = updateStatus;
+
+    // ===== Инициализация =====
+    window.onload = loadApiKey;
+</script>
+</body>
+</html>

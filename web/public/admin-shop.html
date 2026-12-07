@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админка Магазина</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rye&family=Roboto+Slab:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-wood: #1a110a;
+      --bg-parchment: #d4c4a8;
+      --bg-parchment-dark: #b8a88a;
+      --green-dark: #142f14;
+      --gold: #d4af37;
+      --red: #9e2a2b;
+      --ink: #111;
+    }
+    * { box-sizing: border-box; font-family: 'Roboto Slab', serif; }
+    body {
+      background-color: var(--bg-wood);
+      background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.15) 0px, rgba(0,0,0,0.15) 2px, transparent 2px, transparent 6px);
+      color: var(--ink);
+      padding: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+    h1, h2, h3, .rpg-font { font-family: 'Rye', cursive; font-weight: normal; }
+    
+    .card {
+      background: var(--bg-parchment);
+      border: 4px solid var(--ink);
+      border-radius: 4px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 6px 6px 0 rgba(0,0,0,0.6);
+    }
+    .card h2 {
+      color: var(--green-dark);
+      border-bottom: 2px dashed var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .form-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    input, select, textarea {
+      padding: 8px 10px;
+      border: 2px solid var(--ink);
+      background: #fff;
+      font-family: 'Roboto Slab', serif;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--red); }
+    input[type="color"] { padding: 0; width: 40px; height: 36px; cursor: pointer; border: 2px solid var(--ink); }
+    
+    button {
+      background: var(--gold);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 8px 16px;
+      font-family: 'Rye', cursive;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: 0.1s;
+    }
+    button:active { transform: translate(2px, 2px); box-shadow: none; }
+    button.danger { background: var(--red); color: #fff; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fff; border: 2px solid var(--ink); }
+    th, td { padding: 10px; text-align: left; border-bottom: 2px solid var(--ink); border-right: 2px solid var(--ink); vertical-align: middle; }
+    th { background: var(--bg-parchment-dark); font-family: 'Rye', cursive; font-weight: normal; }
+    td:last-child, th:last-child { border-right: none; }
+    tr:last-child td { border-bottom: none; }
+    
+    .msg { padding: 10px; margin-bottom: 15px; display: none; font-weight: 600; border: 2px solid; }
+    .msg.ok { background: #d4edda; color: #155724; border-color: #155724; display: block; }
+    .msg.err { background: #f8d7da; color: #721c24; border-color: #721c24; display: block; }
+    
+    #loginBlock { max-width: 400px; margin: 100px auto; text-align: center; }
+    #loginBlock input { width: 100%; margin-bottom: 15px; text-align: center; font-size: 18px; }
+    #mainApp { display: none; }
+
+    .constructor-tabs { display: flex; gap: 5px; margin-bottom: 15px; border-bottom: 2px solid var(--ink); padding-bottom: 5px; }
+    .constructor-tab { background: var(--bg-parchment-dark); border: 2px solid var(--ink); border-bottom: none; padding: 8px 15px; cursor: pointer; font-family: 'Rye', cursive; }
+    .constructor-tab.active { background: var(--gold); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .preview-box {
+      background: var(--bg-parchment-dark);
+      border: 2px solid var(--ink);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      margin-top: 10px;
+    }
+
+    .avatar-preview {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: #2c4b1e; color: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Rye', cursive; font-size: 28px;
+      border: 2px solid var(--ink);
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="%23d4af37"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>');
+      background-size: 50%;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .prefix-preview {
+      font-family: 'Roboto Slab', serif; font-size: 14px; font-weight: 700;
+      padding: 2px 8px; border: 2px solid currentColor; border-radius: 4px;
+      text-transform: uppercase; display: inline-block;
+    }
+    
+    .item-icon-preview {
+      width: 48px; height: 48px; object-fit: contain; background: #fff; border: 2px solid var(--ink); padding: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginBlock" class="card">
+    <h2 class="rpg-font" style="text-align:center; border:none;">Вход в Лавку</h2>
+    <input type="password" id="pass" placeholder="Пароль деканата">
+    <button onclick="login()" style="width: 100%;">Войти</button>
+    <div id="loginMsg" class="msg err" style="text-align:center; margin-top:15px;"></div>
+  </div>
+
+  <div id="mainApp">
+    <h1 class="rpg-font" style="color: var(--gold); text-shadow: 2px 2px 0 #000; text-align:center; margin-bottom: 20px;">Управление Лавкой</h1>
+    <div id="msg" class="msg"></div>
+
+    <div class="card">
+      <h2>Начислить / Забрать АК</h2>
+      <div class="form-row">
+        <input type="number" id="awardUserId" placeholder="User ID (MAX)" style="flex:1;">
+        <input type="number" id="awardAmount" placeholder="Сумма (+100 или -50)" style="flex:1;">
+        <input type="text" id="awardReason" placeholder="Причина (необязательно)" style="flex:2;">
+        <button onclick="awardCoins()">Выдать</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Создать предмет</h2>
+      
+      <div class="constructor-tabs">
+        <div class="constructor-tab active" onclick="switchTab('standard', this)">Обычный / Картинка</div>
+        <div class="constructor-tab" onclick="switchTab('prefix', this)">Конструктор Префикса</div>
+        <div class="constructor-tab" onclick="switchTab('frame', this)">Конструктор Рамки</div>
+      </div>
+
+      <div class="form-row">
+        <input type="text" id="itemId" placeholder="ID (лат. без пробелов)" style="flex:1;">
+        <input type="text" id="itemName" placeholder="Название" style="flex:1;">
+        <input type="number" id="itemPrice" placeholder="Цена (АК)" style="width:100px;">
+        <input type="number" id="itemMax" placeholder="Лимит на юзера" style="width:140px;">
+        <input type="text" id="itemDesc" placeholder="Описание" style="flex:2;">
+      </div>
+
+      <!-- ВКЛАДКА: ОБЫЧНЫЙ ПРЕДМЕТ / КАРТИНКА -->
+      <div id="tab-standard" class="tab-pane active">
+        <div class="form-row">
+          <select id="stdCategory">
+            <option value="merch">Мерч</option>
+            <option value="mrs_points">Баллы МРС</option>
+            <option value="walk_ticket">Билет</option>
+            <option value="paid_hour">Платный час</option>
+            <option value="other">Другое</option>
+          </select>
+          <input type="text" id="stdImageUrl" placeholder="URL картинки (https://...)" style="flex:1;">
+          <span style="align-self:center; font-size:12px;">или</span>
+          <input type="file" id="stdImageFile" accept="image/*" onchange="handleImageUpload(event)" style="font-size:12px; padding:5px;">
+        </div>
+        <div class="preview-box" id="stdPreviewContainer">
+          <div style="font-size:12px; color:#555;">Предпросмотр иконки:</div>
+          <img id="stdImagePreview" class="item-icon-preview" src="" style="display:none; margin-top:10px;">
+          <div id="stdNoImage" style="margin-top:10px; font-family:'Rye';">📦 (Нет картинки)</div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА: КОНСТРУКТОР ПРЕФИКСА -->
+      <div id="tab-prefix" class="tab-pane">
+        <div class="form-row">
+          <input type="text" id="prefixText" placeholder="Текст (например PRO)" value="PRO" oninput="updatePrefixPreview()" style="flex:1;">
+          <input type="color" id="prefixColor" value="#ff0000" oninput="updatePrefixPreview()">
+        </div>
+        <div class="preview-box">
+          <div style="font-size:12px; color:#555; margin-bottom:10px;">Как это будет выглядеть:</div>
+          <div id="prefixPreview" class="prefix-preview" style="color: #ff0000;">PRO</div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА: КОНСТРУКТОР РАМКИ -->
+      <div id="tab-frame" class="tab-pane">
+        <div class="form-row">
+          <label style="align-self:center; font-size:14px;">Цвет:</label>
+          <input type="color" id="frameColor" value="#ffd700" oninput="updateFramePreview()">
+          <label style="align-self:center; font-size:14px;">Свечение:</label>
+          <input type="color" id="frameGlow" value="#ffd700" oninput="updateFramePreview()">
+          <label style="align-self:center; font-size:14px;">Толщина:</label>
+          <input type="number" id="frameWidth" value="3" min="1" max="10" oninput="updateFramePreview()" style="width:60px;">
+        </div>
+        <div class="preview-box">
+          <div style="font-size:12px; color:#555; margin-bottom:10px;">Как это будет выглядеть:</div>
+          <div id="framePreview" class="avatar-preview"></div>
+        </div>
+      </div>
+
+      <div style="margin-top: 15px; text-align: right;">
+        <button onclick="saveNewItem()" style="font-size: 16px; padding: 10px 20px;">Добавить в магазин</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Текущие предметы</h2>
+      <table>
+        <thead>
+          <tr><th>Иконка</th><th>ID</th><th>Название</th><th>Цена (АК)</th><th>Действие</th></tr>
+        </thead>
+        <tbody id="itemsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let password = '';
+    let uploadedBase64 = null;
+    let currentConstructorTab = 'standard'; // Глобальная переменная для надежности
+
+    function showMsg(text, isError = false) {
+      const m = document.getElementById('msg');
+      m.textContent = text;
+      m.className = 'msg ' + (isError ? 'err' : 'ok');
+      setTimeout(() => m.className = 'msg', 3000);
+    }
+
+    async function login() {
+      password = document.getElementById('pass').value;
+      const res = await fetch('/api/admin/shop', { headers: { 'X-Admin-Pass': password } });
+      if (res.ok) {
+        document.getElementById('loginBlock').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        loadItems();
+      } else {
+        const msg = document.getElementById('loginMsg');
+        msg.textContent = 'Неверный пароль';
+        msg.style.display = 'block';
+      }
+    }
+
+    function switchTab(tabId, element) {
+      currentConstructorTab = tabId; // Запоминаем ID вкладки
+      
+      document.querySelectorAll('.constructor-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      
+      element.classList.add('active');
+      document.getElementById('tab-' + tabId).classList.add('active');
+    }
+
+    function updatePrefixPreview() {
+      const text = document.getElementById('prefixText').value || 'PREFIX';
+      const color = document.getElementById('prefixColor').value;
+      const el = document.getElementById('prefixPreview');
+      el.textContent = text;
+      el.style.color = color;
+    }
+
+    function updateFramePreview() {
+      const color = document.getElementById('frameColor').value;
+      const glow = document.getElementById('frameGlow').value;
+      const width = document.getElementById('frameWidth').value;
+      
+      const el = document.getElementById('framePreview');
+      el.style.border = `${width}px solid ${color}`;
+      el.style.boxShadow = `0 0 15px ${glow}`;
+    }
+
+    updatePrefixPreview();
+    updateFramePreview();
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        uploadedBase64 = ev.target.result;
+        const img = document.getElementById('stdImagePreview');
+        img.src = uploadedBase64;
+        img.style.display = 'block';
+        document.getElementById('stdNoImage').style.display = 'none';
+        document.getElementById('stdImageUrl').value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('stdImageUrl').addEventListener('input', (e) => {
+      const url = e.target.value;
+      const img = document.getElementById('stdImagePreview');
+      if (url) {
+        img.src = url;
+        img.style.display = 'block';
+        document.getElementById('stdNoImage').style.display = 'none';
+        uploadedBase64 = null;
+      } else {
+        img.style.display = 'none';
+        document.getElementById('stdNoImage').style.display = 'block';
+      }
+    });
+
+    async function saveNewItem() {
+      const id = document.getElementById('itemId').value.trim();
+      const name = document.getElementById('itemName').value.trim();
+      const price = parseInt(document.getElementById('itemPrice').value);
+      const max = parseInt(document.getElementById('itemMax').value) || 0;
+      const desc = document.getElementById('itemDesc').value.trim();
+      
+      if (!id || !name || isNaN(price)) return showMsg('Заполните ID, Название и Цену', true);
+
+      let category, icon, image_url = null, metadata = null;
+
+      // Используем надежную переменную currentConstructorTab вместо текста
+      if (currentConstructorTab === 'prefix') {
+        category = 'prefix';
+        icon = '✨';
+        metadata = {
+          text: document.getElementById('prefixText').value,
+          color: document.getElementById('prefixColor').value
+        };
+      } else if (currentConstructorTab === 'frame') {
+        category = 'frame';
+        icon = '🖼️';
+        metadata = {
+          border: `${document.getElementById('frameWidth').value}px solid ${document.getElementById('frameColor').value}`,
+          shadow: `0 0 15px ${document.getElementById('frameGlow').value}`
+        };
+      } else {
+        category = document.getElementById('stdCategory').value;
+        icon = '📦';
+        image_url = uploadedBase64 || document.getElementById('stdImageUrl').value.trim() || null;
+      }
+
+      const data = { id, name, price, desc, category, icon, max_per_user: max, image_url, metadata };
+
+      const res = await fetch('/api/admin/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        showMsg('Предмет создан!');
+        document.getElementById('itemId').value = '';
+        document.getElementById('itemName').value = '';
+        document.getElementById('itemPrice').value = '';
+        document.getElementById('itemDesc').value = '';
+        uploadedBase64 = null;
+        document.getElementById('stdImagePreview').style.display = 'none';
+        document.getElementById('stdNoImage').style.display = 'block';
+        document.getElementById('stdImageUrl').value = '';
+        loadItems();
+      } else {
+        showMsg('Ошибка создания', true);
+      }
+    }
+
+    async function loadItems() {
+      const res = await fetch('/api/admin/shop', { headers: { 'X-Admin-Pass': password } });
+      const items = await res.json();
+      document.getElementById('itemsTable').innerHTML = items.map(i => {
+        let preview = i.image_url 
+          ? `<img src="${i.image_url}" style="width:32px; height:32px; object-fit:contain;">` 
+          : (i.category === 'prefix' && i.metadata ? `<span style="color:${JSON.parse(i.metadata).color}">${JSON.parse(i.metadata).text}</span>` 
+          : (i.category === 'frame' && i.metadata ? `<div style="width:24px;height:24px;border-radius:50%;border:${JSON.parse(i.metadata).border};box-shadow:${JSON.parse(i.metadata).shadow};margin:0 auto;"></div>` 
+          : `<span style="font-size:20px;">${i.icon}</span>`));
+
+        return `
+        <tr>
+          <td style="text-align:center;">${preview}</td>
+          <td><code>${i.id}</code></td>
+          <td>${i.name} <br><small style="color:#666;">${i.category}</small></td>
+          <td><input type="number" value="${i.price}" onchange="updatePrice('${i.id}', this.value)" style="width:80px;"></td>
+          <td><button class="danger" onclick="deleteItem('${i.id}')">Удалить</button></td>
+        </tr>
+      `}).join('');
+    }
+
+    async function updatePrice(id, price) {
+      await fetch('/api/admin/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify({ id, price: parseInt(price) })
+      });
+      showMsg('Цена обновлена');
+    }
+
+    async function deleteItem(id) {
+      if (!confirm('Удалить?')) return;
+      await fetch('/api/admin/shop/' + id, {
+        method: 'DELETE',
+        headers: { 'X-Admin-Pass': password }
+      });
+      loadItems();
+    }
+
+    async function awardCoins() {
+      const userId = document.getElementById('awardUserId').value;
+      const amount = document.getElementById('awardAmount').value;
+      const reason = document.getElementById('awardReason').value;
+      const res = await fetch('/api/admin/award', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify({ userId, amount, reason })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        showMsg(`Успешно! Новый баланс: ${d.newBalance} АК`);
+      } else showMsg('Ошибка', true);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Деканат – Окно <span id="winTitle"></span></title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f2f4f8;
+      color: #1a1a1a;
+      padding: 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .container { max-width: 1200px; width: 100%; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #d0d4dc;
+    }
+    .header h1 { font-size: 1.8rem; font-weight: 600; color: #1e2a3a; }
+    .nav-tabs {
+      display: flex;
+      gap: 0.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #d0d4dc;
+      padding-bottom: 0.25rem;
+    }
+    .nav-tabs a {
+      display: inline-block;
+      padding: 0.5rem 1.2rem;
+      text-decoration: none;
+      color: #2a3a4a;
+      font-weight: 500;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: #e8ecf2;
+      border-radius: 4px 4px 0 0;
+      transition: background 0.15s;
+      margin-right: 2px;
+    }
+    .nav-tabs a:hover { background: #d5dbe5; }
+    .nav-tabs a.active {
+      background: #ffffff;
+      border-color: #d0d4dc;
+      color: #0a1a2a;
+      font-weight: 600;
+    }
+    .card {
+      background: white;
+      border: 1px solid #d0d4dc;
+      border-radius: 4px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .card h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; color: #1e2a3a; }
+    .queue-panel {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem 3rem;
+      align-items: center;
+    }
+    .queue-item { min-width: 120px; }
+    .queue-item .label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; color: #4a5a6a; border-bottom: 1px solid #e0e4ea; padding-bottom: 2px; margin-bottom: 4px; }
+    .queue-item .number { font-size: 2.2rem; font-weight: 600; font-family: 'Courier New', monospace; color: #1e2a3a; line-height: 1.2; }
+    .queue-actions { display: flex; gap: 0.5rem; margin-left: auto; flex-wrap: wrap; }
+    .btn {
+      background: #e8ecf2; border: 1px solid #b0b8c4; padding: 0.3rem 1.2rem; border-radius: 4px;
+      font-size: 0.95rem; font-weight: 500; cursor: pointer; transition: 0.15s; color: #1a2a3a;
+    }
+    .btn:hover { background: #d5dbe5; border-color: #8a96a6; }
+    .btn-primary { background: #1e2a3a; border-color: #1e2a3a; color: white; }
+    .btn-primary:hover { background: #0f1a2a; }
+    .btn-warning { background: #b8860b; border-color: #b8860b; color: white; }
+    .btn-warning:hover { background: #9a6e0a; }
+    .btn-danger { background: #b13a3a; border-color: #b13a3a; color: white; }
+    .btn-danger:hover { background: #8a2a2a; }
+    .faculties-grid {
+      display: flex; flex-wrap: wrap; gap: 0.8rem 1.5rem; margin: 0.8rem 0 1rem 0;
+    }
+    .faculties-grid label { display: flex; align-items: center; gap: 0.3rem; font-size: 0.95rem; cursor: pointer; }
+    .faculties-grid input[type="checkbox"] { width: 16px; height: 16px; accent-color: #1e2a3a; }
+    .save-result { margin-top: 0.5rem; font-weight: 500; color: #0f7b3a; }
+    .save-result.error { color: #b13a3a; }
+    .doc-item {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      padding: 0.6rem 0.8rem; border-bottom: 1px solid #e4e8ee;
+    }
+    .doc-item:last-child { border-bottom: none; }
+    .doc-item .info { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; align-items: center; font-size: 0.95rem; }
+    .doc-item .info .status { font-weight: 600; padding: 0.05rem 0.6rem; border-radius: 2px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; background: #e4e8ee; color: #2a3a4a; }
+    .doc-item .info .status.processing { background: #fff3e0; color: #b86b0a; }
+    .doc-item .info .status.ready { background: #e4f5e8; color: #0f7b3a; }
+    .doc-item .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+    .table-wrap { overflow-x: auto; }
+    .table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    .table-wrap th, .table-wrap td { padding: 0.5rem 0.5rem 0.5rem 0; text-align: left; border-bottom: 1px solid #e4e8ee; }
+    .table-wrap th { font-weight: 600; color: #1e2a3a; border-bottom-width: 2px; border-color: #d0d4dc; }
+    .table-wrap tr:last-child td { border-bottom: none; }
+    .empty { color: #6a7a9a; padding: 1rem 0; text-align: center; }
+    .login-panel {
+      background: #ffffff; padding: 1.5rem 2rem; border: 1px solid #d0d4dc; border-radius: 4px;
+      margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem;
+    }
+    .login-panel input[type="password"] { padding: 0.4rem 0.8rem; border: 1px solid #b0b8c4; border-radius: 4px; font-size: 1rem; background: #ffffff; min-width: 200px; }
+    .login-panel input:focus { outline: 1px solid #1e2a3a; border-color: #1e2a3a; }
+    .login-panel .error { color: #b13a3a; font-weight: 500; margin-left: 1rem; }
+    .hidden { display: none !important; }
+    @media (max-width: 768px) {
+      .queue-panel { flex-direction: column; align-items: stretch; }
+      .queue-actions { margin-left: 0; justify-content: center; }
+      .login-panel { flex-direction: column; align-items: stretch; }
+      .login-panel input[type="password"] { min-width: auto; }
+      .doc-item { flex-direction: column; align-items: stretch; }
+      .doc-item .actions { margin-top: 0.4rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Деканат – Окно <span id="winTitle"></span></h1>
+  </div>
+  <div class="nav-tabs" id="navRow">
+    <a href="/dean-window/1" data-win="1">Окно 1</a>
+    <a href="/dean-window/2" data-win="2">Окно 2</a>
+    <a href="/dean-window/3" data-win="3">Окно 3</a>
+  </div>
+
+  <div id="authPanel" class="login-panel">
+    <label for="deanPassword">Пароль:</label>
+    <input type="password" id="deanPassword" placeholder="Введите пароль">
+    <button id="loginBtn" class="btn">Войти</button>
+    <span id="authError" class="error"></span>
+  </div>
+
+  <div id="dataPanel" class="hidden">
+    <div class="card">
+      <h2>Управление очередью</h2>
+      <div class="queue-panel">
+        <div class="queue-item">
+          <div class="label">Сейчас на приёме</div>
+          <div class="number" id="currentNumber">—</div>
+        </div>
+        <div class="queue-item">
+          <div class="label">Следующий</div>
+          <div class="number" id="nextNumber">—</div>
+        </div>
+        <div class="queue-actions">
+          <button class="btn btn-warning" id="callNextBtn">➡️ Вызвать</button>
+          <button class="btn btn-danger" id="resetQueueBtn">↺ Сброс</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Настройка факультетов для этого окна</h2>
+      <div class="faculties-grid" id="facultiesList"></div>
+      <button class="btn" id="saveFacultiesBtn">Сохранить</button>
+      <div id="saveResult" class="save-result"></div>
+    </div>
+
+    <!-- ===== НОВЫЙ БЛОК: ЗАПИСИ НА СЕГОДНЯ ===== -->
+    <div class="card">
+      <h2>Записи на сегодня <span id="todayCount" style="font-weight:400; font-size:0.9rem; color:#4a5a6a;"></span></h2>
+      <div id="todayAppointments"><div class="empty">Загрузка...</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Активные справки <span id="activeCount" style="font-weight:400; font-size:0.9rem; color:#4a5a6a;"></span></h2>
+      <div id="activeDocs"><div class="empty">Загрузка...</div></div>
+    </div>
+    <div class="card">
+      <h2>Выданные справки <span id="issuedCount" style="font-weight:400; font-size:0.9rem; color:#4a5a6a;"></span></h2>
+      <div class="table-wrap" id="issuedTable"><div class="empty">Загрузка...</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const path = window.location.pathname;
+  const winMatch = path.match(/\/dean-window\/(\d+)/);
+  const WINDOW_ID = winMatch ? parseInt(winMatch[1]) : 1;
+  document.getElementById('winTitle').textContent = WINDOW_ID;
+  document.querySelectorAll('.nav-tabs a').forEach(a => {
+    if (parseInt(a.dataset.win) === WINDOW_ID) a.classList.add('active');
+  });
+
+  let isAdmin = false;
+  let apiKey = '';
+  const passwordKey = 'deanPassword';
+
+  // ===== ОЧЕРЕДЬ =====
+  async function updateQueueDisplay() {
+    try {
+      const res = await fetch(`/api/queue/${WINDOW_ID}`);
+      const data = await res.json();
+      document.getElementById('currentNumber').innerText = data.current || '—';
+      document.getElementById('nextNumber').innerText = data.next || '—';
+    } catch (e) { console.error('Ошибка обновления очереди:', e); }
+  }
+
+  async function callNext() {
+    if (!isAdmin) return;
+    const password = sessionStorage.getItem(passwordKey);
+    try {
+      const res = await fetch(`/api/queue/next/${WINDOW_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        updateQueueDisplay();
+      } else {
+        alert(data.error || 'Ошибка вызова');
+      }
+    } catch (e) { alert('Ошибка соединения'); }
+  }
+
+  async function resetQueue() {
+    if (!confirm('Сбросить очередь для этого окна?')) return;
+    const password = sessionStorage.getItem(passwordKey);
+    try {
+      const res = await fetch(`/api/queue/reset/${WINDOW_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password })
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        updateQueueDisplay();
+      } else {
+        alert(data.error || 'Ошибка сброса');
+      }
+    } catch (e) { alert('Ошибка соединения'); }
+  }
+
+  // ===== ФАКУЛЬТЕТЫ =====
+  async function loadFacultiesConfig() {
+    const res = await fetch(`/api/window/faculties/${WINDOW_ID}`);
+    const data = await res.json();
+    return data.faculties || [];
+  }
+
+  async function renderFacultiesList() {
+    const currentFaculties = await loadFacultiesConfig();
+    const allFaculties = [
+      { id: '2', name: 'Экономический' },
+      { id: '3', name: 'Архитектурно-строительный' },
+      { id: '4', name: 'Агробизнеса' },
+      { id: '5', name: 'Ветеринарной медицины и зоотехнии' },
+      { id: '6', name: 'Инженерно-технологический' },
+      { id: '7', name: 'Электроэнергетический' },
+      { id: '8', name: 'Аспирантура' }
+    ];
+    const container = document.getElementById('facultiesList');
+    container.innerHTML = '';
+    allFaculties.forEach(f => {
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.value = f.id;
+      cb.checked = currentFaculties.includes(f.id);
+      label.appendChild(cb);
+      label.appendChild(document.createTextNode(f.name));
+      container.appendChild(label);
+    });
+  }
+
+  async function saveFaculties() {
+    if (!isAdmin) return;
+    const container = document.getElementById('facultiesList');
+    const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+    const selected = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.value);
+    const password = sessionStorage.getItem(passwordKey);
+    try {
+      const res = await fetch(`/api/window/faculties/${WINDOW_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, faculties: selected })
+      });
+      const data = await res.json();
+      const resultDiv = document.getElementById('saveResult');
+      if (res.ok) {
+        resultDiv.textContent = '✅ Настройки сохранены';
+        resultDiv.className = 'save-result';
+        setTimeout(() => resultDiv.textContent = '', 2500);
+      } else {
+        resultDiv.textContent = '❌ ' + (data.error || 'Ошибка');
+        resultDiv.className = 'save-result error';
+      }
+    } catch (e) { alert('Ошибка соединения'); }
+  }
+
+  // ===== ЗАПИСИ НА СЕГОДНЯ =====
+  async function loadTodayAppointments() {
+    try {
+      const res = await fetch(`/api/today-appointments/${WINDOW_ID}`);
+      if (!res.ok) throw new Error('Ошибка загрузки');
+      const data = await res.json();
+      renderTodayAppointments(data);
+    } catch (e) {
+      document.getElementById('todayAppointments').innerHTML = `<div class="empty">❌ ${e.message}</div>`;
+    }
+  }
+
+  function renderTodayAppointments(appointments) {
+    const container = document.getElementById('todayAppointments');
+    const countEl = document.getElementById('todayCount');
+    if (!appointments || appointments.length === 0) {
+      container.innerHTML = '<div class="empty">Нет записей на сегодня.</div>';
+      if (countEl) countEl.textContent = '(0)';
+      return;
+    }
+    if (countEl) countEl.textContent = `(${appointments.length})`;
+    let html = `<table style="width:100%; border-collapse:collapse; font-size:0.95rem;">
+      <thead><tr style="border-bottom:2px solid #d0d4dc;">
+        <th style="text-align:left; padding:0.5rem 0;">Время</th>
+        <th style="text-align:left; padding:0.5rem 0;">ФИО</th>
+        <th style="text-align:left; padding:0.5rem 0;">Причина</th>
+        <th style="text-align:left; padding:0.5rem 0;">Статус</th>
+      </tr></thead><tbody>`;
+    appointments.forEach(a => {
+      const status = a.status || 'ожидание';
+      html += `<tr style="border-bottom:1px solid #eef2f9;">
+        <td>${a.time || '—'}</td>
+        <td><strong>${a.user_name}</strong></td>
+        <td>${a.reason || '—'}</td>
+        <td>${status}</td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  // ===== СПРАВКИ =====
+  async function loadApiKey() {
+    try {
+      const resp = await fetch('/api/test-config');
+      const data = await resp.json();
+      apiKey = data.apiKey || '';
+    } catch (e) { console.error('Ошибка загрузки ключа:', e); }
+  }
+
+  async function fetchWithKey(endpoint, options = {}) {
+    if (!apiKey) throw new Error('API ключ не загружен');
+    const resp = await fetch(endpoint, {
+      ...options,
+      headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json', ...(options.headers || {}) }
+    });
+    if (!resp.ok) { const err = await resp.text(); throw new Error(`Ошибка ${resp.status}: ${err}`); }
+    return resp.json();
+  }
+
+  async function loadActiveDocuments() {
+    try {
+      const data = await fetchWithKey('/api/documents/active');
+      renderActiveDocuments(data);
+    } catch (e) {
+      document.getElementById('activeDocs').innerHTML = `<div class="empty">❌ ${e.message}</div>`;
+    }
+  }
+
+  function renderActiveDocuments(docs) {
+    const container = document.getElementById('activeDocs');
+    const countEl = document.getElementById('activeCount');
+    if (!docs || docs.length === 0) {
+      container.innerHTML = '<div class="empty">Нет активных справок.</div>';
+      if (countEl) countEl.textContent = '(0)';
+      return;
+    }
+    if (countEl) countEl.textContent = `(${docs.length})`;
+    container.innerHTML = docs.map(doc => {
+      const statusClass = doc.status === 'принято' ? 'processing' : 'ready';
+      return `
+        <div class="doc-item" data-id="${doc.id}">
+          <div class="info">
+            <span><strong>${doc.user_name}</strong></span>
+            <span>${doc.reason}</span>
+            <span>📅 ${doc.date}</span>
+            <span class="status ${statusClass}">${doc.status}</span>
+            <span style="font-size:0.8rem; color:#6a7a9a;">ID: ${doc.user_id || '—'}</span>
+          </div>
+          <div class="actions">
+            ${doc.status === 'принято' ? `<button class="btn btn-sm" onclick="updateStatus(${doc.id}, 'в обработке')">⚙️ В обработку</button>` : ''}
+            <button class="btn btn-primary btn-sm" onclick="updateStatus(${doc.id}, 'готово')">✅ Готово</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function loadIssuedDocuments() {
+    try {
+      const data = await fetchWithKey('/api/documents/issued');
+      renderIssuedDocuments(data);
+    } catch (e) {
+      document.getElementById('issuedTable').innerHTML = `<div class="empty">❌ ${e.message}</div>`;
+    }
+  }
+
+  function renderIssuedDocuments(docs) {
+    const container = document.getElementById('issuedTable');
+    const countEl = document.getElementById('issuedCount');
+    if (!docs || docs.length === 0) {
+      container.innerHTML = '<div class="empty">Нет выданных справок.</div>';
+      if (countEl) countEl.textContent = '(0)';
+      return;
+    }
+    if (countEl) countEl.textContent = `(${docs.length})`;
+    let html = `<table>
+      <thead><tr><th>ФИО</th><th>Тип документа</th><th>Дата заказа</th><th>Дата выдачи</th></tr></thead><tbody>`;
+    docs.forEach(doc => {
+      const issued = doc.date_issued ? new Date(doc.date_issued).toLocaleString('ru-RU') : '—';
+      html += `<tr><td><strong>${doc.user_name}</strong></td><td>${doc.reason}</td><td>${doc.date}</td><td>${issued}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  }
+
+  window.updateStatus = async function(id, newStatus) {
+    if (!confirm(`Изменить статус справки #${id} на «${newStatus}»?`)) return;
+    try {
+      await fetchWithKey(`/api/documents/${id}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({ status: newStatus })
+      });
+      await loadActiveDocuments();
+      await loadIssuedDocuments();
+    } catch (e) { alert('Ошибка: ' + e.message); }
+  };
+
+  // ===== АВТОРИЗАЦИЯ =====
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const password = document.getElementById('deanPassword').value;
+    const errorEl = document.getElementById('authError');
+    try {
+      const testRes = await fetch(`/api/queue/next/${WINDOW_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, test: true })
+      });
+      if (testRes.status === 401) {
+        errorEl.textContent = 'Неверный пароль';
+        return;
+      }
+      if (!testRes.ok) {
+        errorEl.textContent = 'Ошибка авторизации';
+        return;
+      }
+      isAdmin = true;
+      sessionStorage.setItem(passwordKey, password);
+      document.getElementById('authPanel').classList.add('hidden');
+      document.getElementById('dataPanel').classList.remove('hidden');
+
+      await loadApiKey();
+      await renderFacultiesList();
+      await updateQueueDisplay();
+      await loadTodayAppointments();
+      await loadActiveDocuments();
+      await loadIssuedDocuments();
+
+      document.getElementById('callNextBtn').addEventListener('click', callNext);
+      document.getElementById('resetQueueBtn').addEventListener('click', resetQueue);
+      document.getElementById('saveFacultiesBtn').addEventListener('click', saveFaculties);
+
+      setInterval(updateQueueDisplay, 5000);
+      setInterval(loadTodayAppointments, 30000);
+      setInterval(() => { loadActiveDocuments(); loadIssuedDocuments(); }, 30000);
+    } catch (err) {
+      errorEl.textContent = 'Ошибка соединения';
+    }
+  });
+
+  const saved = sessionStorage.getItem(passwordKey);
+  if (saved) {
+    document.getElementById('deanPassword').value = saved;
+    document.getElementById('loginBtn').click();
+  }
+</script>
+</body>
+</html>

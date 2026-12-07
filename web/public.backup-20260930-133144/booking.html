@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Запись в деканат</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f2f4f8;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.5rem;
+    }
+    .container {
+      max-width: 460px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #d0d4dc;
+      border-radius: 4px;
+      padding: 2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+    h1 {
+      font-size: 1.6rem;
+      font-weight: 600;
+      color: #1e2a3a;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      color: #4a5a6a;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #e4e8ee;
+      padding-bottom: 0.8rem;
+    }
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+      color: #1a2a3a;
+      font-size: 0.9rem;
+    }
+    select {
+      width: 100%;
+      padding: 0.5rem 0.8rem;
+      border: 1px solid #b8c0cc;
+      border-radius: 4px;
+      font-size: 1rem;
+      background: #ffffff;
+      font-family: inherit;
+      color: #1a1a1a;
+      appearance: auto;
+    }
+    select:focus {
+      outline: 1px solid #1e2a3a;
+      border-color: #1e2a3a;
+    }
+    .btn {
+      width: 100%;
+      padding: 0.7rem;
+      background: #e8ecf2;
+      border: 1px solid #b0b8c4;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1a2a3a;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      font-family: inherit;
+    }
+    .btn:hover {
+      background: #d5dbe5;
+      border-color: #8a96a6;
+    }
+    .btn-primary {
+      background: #1e2a3a;
+      border-color: #1e2a3a;
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #0f1a2a;
+      border-color: #0f1a2a;
+    }
+    .message-area {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-weight: 500;
+      padding: 0.5rem;
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+    .message-area.success {
+      background: #e4f5e8;
+      color: #0f7b3a;
+    }
+    .message-area.error {
+      background: #ffe8e8;
+      color: #b13a3a;
+    }
+    .user-id-badge {
+      background: #f5f6f8;
+      border: 1px solid #d0d4dc;
+      border-radius: 4px;
+      padding: 0.5rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+    .user-id-badge strong {
+      font-family: 'Courier New', monospace;
+      font-weight: 600;
+      color: #1e2a3a;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: #ffffff;
+      padding: 2rem;
+      max-width: 400px;
+      border: 1px solid #d0d4dc;
+      border-radius: 4px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+    .modal-content h2 {
+      color: #1e2a3a;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    .modal-content .big-id {
+      font-size: 3rem;
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      color: #1e2a3a;
+      background: #f5f6f8;
+      padding: 0.5rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+    }
+    .modal-content button {
+      background: #e8ecf2;
+      border: 1px solid #b0b8c4;
+      padding: 0.4rem 1.5rem;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .modal-content button:hover {
+      background: #d5dbe5;
+    }
+    @media (max-width: 500px) {
+      .container { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Запись в деканат</h1>
+  <div class="sub">Живая очередь — подойдите в окно, когда вас вызовут</div>
+
+  <div class="user-id-badge">
+    <span>Ваш идентификатор:</span>
+    <strong id="clientIdDisplay">Загрузка...</strong>
+  </div>
+
+  <div class="form-group">
+    <label for="facultySelect">Факультет</label>
+    <select id="facultySelect">
+      <option value="">-- Выберите факультет --</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="courseSelect">Курс</label>
+    <select id="courseSelect">
+      <option value="">-- Выберите курс --</option>
+    </select>
+  </div>
+
+  <button id="bookBtn" class="btn btn-primary">Записаться</button>
+  <div id="bookingMessage" class="message-area"></div>
+</div>
+
+<div id="modal" class="modal">
+  <div class="modal-content">
+    <h2>✅ Вы записаны!</h2>
+    <p>Ваш идентификатор:</p>
+    <div class="big-id" id="modalClientId"></div>
+    <p style="margin: 0.5rem 0 1rem; font-size: 0.9rem;">Страница обновится через 10 секунд</p>
+    <button id="modalCloseBtn">Закрыть</button>
+  </div>
+</div>
+
+<script>
+  const API_BASE = '';
+  let currentClientId = null;
+
+  async function fetchClientId() {
+    const res = await fetch(`${API_BASE}/api/get-next-id`);
+    const data = await res.json();
+    return data.id;
+  }
+
+  async function loadClientId() {
+    currentClientId = await fetchClientId();
+    document.getElementById('clientIdDisplay').textContent = currentClientId;
+  }
+
+  async function loadFaculties() {
+    const res = await fetch(`${API_BASE}/api/faculties`);
+    const faculties = await res.json();
+    const select = document.getElementById('facultySelect');
+    select.innerHTML = '<option value="">-- Выберите факультет --</option>';
+    faculties.forEach(f => {
+      const option = document.createElement('option');
+      option.value = f.id;
+      option.textContent = f.name;
+      select.appendChild(option);
+    });
+  }
+
+  async function loadCourses() {
+    const res = await fetch(`${API_BASE}/api/courses`);
+    const courses = await res.json();
+    const select = document.getElementById('courseSelect');
+    select.innerHTML = '<option value="">-- Выберите курс --</option>';
+    courses.forEach(c => {
+      const option = document.createElement('option');
+      option.value = c;
+      option.textContent = `${c} курс`;
+      select.appendChild(option);
+    });
+  }
+
+  function showMessage(msg, type) {
+    const div = document.getElementById('bookingMessage');
+    div.textContent = msg;
+    div.className = 'message-area ' + type;
+    setTimeout(() => {
+      div.textContent = '';
+      div.className = 'message-area';
+    }, 5000);
+  }
+
+  function showModal(clientId) {
+    const modal = document.getElementById('modal');
+    document.getElementById('modalClientId').textContent = clientId;
+    modal.style.display = 'flex';
+    setTimeout(() => {
+      modal.style.display = 'none';
+      location.reload();
+    }, 10000);
+  }
+
+  document.getElementById('modalCloseBtn').addEventListener('click', () => {
+    document.getElementById('modal').style.display = 'none';
+    location.reload();
+  });
+
+  document.getElementById('bookBtn').addEventListener('click', async () => {
+    const faculty = document.getElementById('facultySelect').value;
+    const course = document.getElementById('courseSelect').value;
+
+    if (!faculty || !course) {
+      alert('Заполните все поля');
+      return;
+    }
+
+    if (!currentClientId) await loadClientId();
+
+    const payload = {
+      clientId: currentClientId,
+      faculty,
+      course,
+      time: '',
+      reason: 'Консультация'
+    };
+
+    try {
+      const res = await fetch(`${API_BASE}/api/appointment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showModal(currentClientId);
+      } else {
+        showMessage(`❌ ${data.error || 'Ошибка'}`, 'error');
+      }
+    } catch (e) {
+      showMessage('❌ Ошибка соединения', 'error');
+    }
+  });
+
+  async function init() {
+    await loadFaculties();
+    await loadCourses();
+    await loadClientId();
+  }
+  init();
+</script>
+</body>
+</html>

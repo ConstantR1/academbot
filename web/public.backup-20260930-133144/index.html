@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> • КГСХА • </title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #d8dce2;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 3rem 1.5rem;
+    }
+    .container {
+      max-width: 740px;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #9ea6b2;
+      padding: 2.5rem 3rem 3rem;
+    }
+
+    .header {
+      border-bottom: 2px solid #111;
+      padding-bottom: 0.8rem;
+      margin-bottom: 2rem;
+    }
+    .header .kicker {
+      font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #444;
+      margin-bottom: 0.4rem;
+    }
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #111;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+    .header .sub {
+      color: #555;
+      font-size: 0.95rem;
+      margin-top: 0.3rem;
+    }
+
+    .list {
+      border-top: 1px solid #d0d4dc;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.2rem;
+      padding: 1.1rem 0;
+      border-bottom: 1px solid #d0d4dc;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 2rem;
+      font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #111;
+      padding-top: 0.05rem;
+    }
+    .step-num::after {
+      content: '.';
+    }
+    .step-content {
+      flex: 1;
+    }
+    .step-content .title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: #111;
+      margin-bottom: 0.15rem;
+    }
+    .step-content .desc {
+      font-size: 0.94rem;
+      color: #333;
+      line-height: 1.55;
+    }
+    .step-content .desc code {
+      background: #eef0f3;
+      padding: 0.05rem 0.35rem;
+      border-radius: 2px;
+      font-size: 0.88rem;
+      color: #111;
+      font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
+      border: 1px solid #d0d4dc;
+    }
+
+    .btn-wrap {
+      margin-top: 2.2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #d0d4dc;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.8rem;
+      background: #1a2a3a;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.95rem;
+      border: 1px solid #1a2a3a;
+      border-radius: 0;
+      transition: background 0.12s;
+    }
+    .btn:hover {
+      background: #0a1520;
+    }
+
+    .footer-note {
+      margin-top: 1.8rem;
+      font-size: 0.82rem;
+      color: #555;
+      padding-top: 1rem;
+      border-top: 1px solid #d0d4dc;
+    }
+    .footer-note a {
+      color: #1a2a3a;
+      text-decoration: underline;
+    }
+    .footer-note a:hover {
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1.5rem 0.8rem; }
+      .container { padding: 1.5rem 1.2rem 2rem; }
+      .header h1 { font-size: 1.5rem; }
+      .step { gap: 0.8rem; padding: 0.9rem 0; }
+      .step-num { width: 1.6rem; font-size: 1rem; }
+      .btn { padding: 0.55rem 1.3rem; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="kicker"></div>
+    <h1>Как пользоваться ботом</h1>
+    <div class="sub">Инструкция для студентов академии</div>
+  </div>
+
+  <div class="list">
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="title">Откройте бота</div>
+        <div class="desc">Найдите в приложении MAX бота <code>@info_kgsxa_bot</code> или нажмите на кнопку внизу страницы.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="title">Авторизуйтесь</div>
+        <div class="desc">Введите команду <code>/auth</code> и укажите логин и пароль от личного кабинета деканата.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="title">Проверьте профиль</div>
+        <div class="desc">Команда <code>/profile</code> покажет ваши данные. Если группа не определилась автоматически, выберите её вручную через меню.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="title">Запись в деканат</div>
+        <div class="desc">Используйте кнопку «Запись в деканат» в меню — выберите факультет, курс и причину обращения.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="title">Дополнительные возможности</div>
+        <div class="desc">В боте доступны расписание занятий, просмотр электронной очереди, заказ справок и мини-приложение для быстрой записи.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="btn-wrap">
+    <a href="https://max.ru/info_kgsxa_bot" class="btn">Открыть бота в MAX</a>
+  </div>
+
+  
+
+</div>
+</body>
+</html>

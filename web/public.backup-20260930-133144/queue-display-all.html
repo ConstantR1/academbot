@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Очередь – Деканат</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f2f4f8;
+      color: #1a1a1a;
+      overflow: hidden;
+    }
+
+    .board {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+    .column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 2.5rem 1.5rem 1.5rem;
+      border-right: 2px solid #d0d4dc;
+      position: relative;
+    }
+    .column:last-child {
+      border-right: none;
+    }
+
+    .win-title {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #1e2a3a;
+      letter-spacing: 0.02em;
+      padding-bottom: 1.2rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 3px solid #1e2a3a;
+    }
+
+    .queue-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      flex-shrink: 0;
+    }
+    .queue-item {
+      width: 100%;
+      text-align: center;
+    }
+    .queue-item .label {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #4a5a6a;
+      margin-bottom: 0.4rem;
+      font-weight: 500;
+    }
+    .queue-item .number {
+      font-family: 'Courier New', monospace;
+      font-weight: 700;
+      color: #0a1a2a;
+      line-height: 1.1;
+      word-break: break-word;
+    }
+    .queue-item.current .number {
+      font-size: 5rem;
+    }
+    .queue-item.next .number {
+      font-size: 3.5rem;
+      color: #4a5a6a;
+    }
+    .queue-item .number.empty {
+      color: #8a96a6;
+      font-size: 2.5rem;
+    }
+
+    .faculties {
+      flex: 1;
+      padding-top: 1.5rem;
+      border-top: 1px solid #d0d4dc;
+      overflow-y: auto;
+      margin-bottom: 1rem;
+    }
+    .faculties .label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4a5a6a;
+      margin-bottom: 0.8rem;
+      text-align: center;
+      font-weight: 500;
+    }
+    .faculties-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .faculty-badge {
+      background: #e8ecf2;
+      border: 1px solid #b8c0cc;
+      border-radius: 4px;
+      padding: 0.3rem 1rem;
+      font-size: 0.95rem;
+      color: #1a2a3a;
+      text-align: center;
+      width: 100%;
+      max-width: 280px;
+    }
+    .faculties .empty {
+      color: #8a96a6;
+      font-size: 0.9rem;
+      text-align: center;
+      padding: 0.5rem;
+    }
+
+    /* === Нижний блок === */
+    .bottom-block {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 1.5rem;
+      border-top: 1px solid #d0d4dc;
+    }
+
+    /* Текстовые подписи */
+    .qr-side {
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #1e2a3a;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .qr-side .arrow {
+      display: block;
+      font-size: 2rem;
+      margin-top: 0.3rem;
+      color: #4a5a6a;
+    }
+
+    /* QR-код */
+    .qr-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .qr-code {
+      width: 220px;
+      height: 220px;
+      padding: 8px;
+      background: #fff;
+      border: 2px solid #1e2a3a;
+      border-radius: 6px;
+      display: block;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .qr-caption {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #1e2a3a;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+    .qr-subcaption {
+      font-size: 0.8rem;
+      color: #4a5a6a;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    /* === Адаптив === */
+    @media (max-width: 1100px) {
+      .qr-code { width: 180px; height: 180px; }
+      .qr-side { font-size: 1.1rem; }
+    }
+    @media (max-width: 900px) {
+      .column { padding: 1.2rem 0.6rem 0.8rem; }
+      .win-title { font-size: 1.4rem; padding-bottom: 0.6rem; margin-bottom: 0.8rem; }
+      .queue-item.current .number { font-size: 2.6rem; }
+      .queue-item.next .number { font-size: 1.8rem; }
+      .queue-item .label { font-size: 0.75rem; }
+      .faculty-badge { font-size: 0.75rem; padding: 0.2rem 0.5rem; }
+      .qr-code { width: 120px; height: 120px; padding: 5px; }
+      .qr-side { font-size: 0.85rem; }
+      .qr-side .arrow { font-size: 1.3rem; }
+      .qr-caption { font-size: 0.7rem; }
+      .qr-subcaption { font-size: 0.65rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <!-- ОКНО 1 -->
+    <div class="column" data-window="1">
+      <div class="win-title">ОКНО 1</div>
+      <div class="queue-row">
+        <div class="queue-item current">
+          <div class="label">Сейчас</div>
+          <div class="number" id="current-1">—</div>
+        </div>
+        <div class="queue-item next">
+          <div class="label">Следующий</div>
+          <div class="number" id="next-1">—</div>
+        </div>
+      </div>
+      <div class="faculties">
+        <div class="label">Принимаемые факультеты</div>
+        <div class="faculties-list" id="faculties-1">
+          <div class="empty">Загрузка…</div>
+        </div>
+      </div>
+      <div class="bottom-block">
+        <div class="qr-side">
+          ЗАПИСАТЬСЯ<br>В ДЕКАНАТ
+          <span class="arrow">→</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ОКНО 2 – с QR -->
+    <div class="column" data-window="2">
+      <div class="win-title">ОКНО 2</div>
+      <div class="queue-row">
+        <div class="queue-item current">
+          <div class="label">Сейчас</div>
+          <div class="number" id="current-2">—</div>
+        </div>
+        <div class="queue-item next">
+          <div class="label">Следующий</div>
+          <div class="number" id="next-2">—</div>
+        </div>
+      </div>
+      <div class="faculties">
+        <div class="label">Принимаемые факультеты</div>
+        <div class="faculties-list" id="faculties-2">
+          <div class="empty">Загрузка…</div>
+        </div>
+      </div>
+      <div class="bottom-block">
+        <div class="qr-wrapper">
+          <img 
+            src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=https%3A%2F%2Fmax.ru%2Finfo_kgsxa_bot%3Fstart%3Dauth&color=1e2a3a&bgcolor=ffffff&margin=10"
+            alt="QR-код для перехода в бота"
+            class="qr-code"
+          />
+          <div class="qr-caption">Наведите камеру</div>
+          <div class="qr-subcaption">запись и справки онлайн</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ОКНО 3 -->
+    <div class="column" data-window="3">
+      <div class="win-title">ОКНО 3</div>
+      <div class="queue-row">
+        <div class="queue-item current">
+          <div class="label">Сейчас</div>
+          <div class="number" id="current-3">—</div>
+        </div>
+        <div class="queue-item next">
+          <div class="label">Следующий</div>
+          <div class="number" id="next-3">—</div>
+        </div>
+      </div>
+      <div class="faculties">
+        <div class="label">Принимаемые факультеты</div>
+        <div class="faculties-list" id="faculties-3">
+          <div class="empty">Загрузка…</div>
+        </div>
+      </div>
+      <div class="bottom-block">
+        <div class="qr-side">
+          ЗАКАЗАТЬ<br>СПРАВКИ ОНЛАЙН
+          <span class="arrow">←</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FACULTY_MAP = {
+      '2': 'Экономический',
+      '3': 'Архитектурно-строительный',
+      '4': 'Агробизнеса',
+      '5': 'Ветеринарной медицины и зоотехнии',
+      '6': 'Инженерно-технологический',
+      '7': 'Электроэнергетический',
+      '8': 'Аспирантура'
+    };
+
+    async function updateQueue(windowId) {
+      try {
+        const res = await fetch(`/api/queue/${windowId}`);
+        const data = await res.json();
+        const currentEl = document.getElementById(`current-${windowId}`);
+        const nextEl = document.getElementById(`next-${windowId}`);
+        const current = data.current || null;
+        const next = data.next || null;
+        currentEl.textContent = current || '—';
+        nextEl.textContent = next || '—';
+        currentEl.className = 'number' + (current ? '' : ' empty');
+        nextEl.className = 'number' + (next ? '' : ' empty');
+      } catch (e) {
+        console.error(`Ошибка обновления очереди окна ${windowId}:`, e);
+      }
+    }
+
+    async function loadFaculties(windowId) {
+      try {
+        const res = await fetch(`/api/window/faculties/${windowId}`);
+        const data = await res.json();
+        const faculties = data.faculties || [];
+        const container = document.getElementById(`faculties-${windowId}`);
+        container.innerHTML = '';
+        if (faculties.length === 0) {
+          container.innerHTML = '<div class="empty">Не настроены</div>';
+          return;
+        }
+        faculties.forEach(id => {
+          const badge = document.createElement('div');
+          badge.className = 'faculty-badge';
+          badge.textContent = FACULTY_MAP[id] || id;
+          container.appendChild(badge);
+        });
+      } catch (e) {
+        console.error(`Ошибка загрузки факультетов окна ${windowId}:`, e);
+        document.getElementById(`faculties-${windowId}`).innerHTML =
+          '<div class="empty">Ошибка загрузки</div>';
+      }
+    }
+
+    function updateAll() {
+      [1, 2, 3].forEach(id => updateQueue(id));
+    }
+
+    function loadAllFaculties() {
+      [1, 2, 3].forEach(id => loadFaculties(id));
+    }
+
+    updateAll();
+    loadAllFaculties();
+
+    setInterval(updateAll, 5000);
+    setInterval(loadAllFaculties, 60000);
+  </script>
+</body>
+</html>

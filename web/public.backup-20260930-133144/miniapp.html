@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>КГСХА • Мини-приложение</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <script src="https://dev.max.ru/webapps/bridge.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: linear-gradient(145deg, #0a1f0a 0%, #0d2b0d 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; color: #fff; }
+    .app { width: 100%; max-width: 460px; background: rgba(255,255,255,0.08); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border-radius: 44px; box-shadow: 0 30px 50px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1); overflow: hidden; border: 1px solid rgba(255,255,255,0.15); }
+    .tabs { display: flex; background: rgba(0,0,0,0.25); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .tab { flex: 1; text-align: center; padding: 18px 12px; font-weight: 600; font-size: 15px; color: rgba(255,255,255,0.55); transition: 0.25s; cursor: pointer; border-bottom: 3px solid transparent; background: none; border: none; outline: none; }
+    .tab.active { color: #a3e635; border-bottom-color: #a3e635; background: rgba(163,230,53,0.08); }
+    .content { padding: 28px 22px 30px; display: none; }
+    .content.active { display: block; animation: fadeSlide 0.4s ease; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .form-group { margin-bottom: 20px; }
+    label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.6); }
+    select, input, button { width: 100%; padding: 14px 18px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.2); background: rgba(20,25,20,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; font-size: 16px; font-family: inherit; font-weight: 500; outline: none; transition: 0.25s; }
+    select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3e635' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; background-size: 18px; padding-right: 48px; }
+    select option { background: #1a2a1a; color: #fff; }
+    select:focus, input:focus { border-color: #a3e635; background: rgba(30,40,30,0.95); box-shadow: 0 0 25px rgba(163,230,53,0.25); }
+    input[type="date"] { color-scheme: dark; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.8; }
+    input:disabled, select:disabled { opacity: 0.6; background: rgba(20,25,20,0.5); }
+    button { background: linear-gradient(135deg, #65a30d, #4d7c0f); border: none; font-weight: 700; letter-spacing: 0.5px; color: #fff; box-shadow: 0 12px 25px -8px rgba(101,163,13,0.5); cursor: pointer; margin-top: 8px; transition: 0.3s; }
+    .card { background: rgba(255,255,255,0.06); backdrop-filter: blur(12px); border-radius: 28px; padding: 22px 20px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 16px; }
+    .day-selector { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 8px; }
+    .day-btn { padding: 10px 16px; border-radius: 20px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.8); font-weight: 600; white-space: nowrap; cursor: pointer; transition: 0.2s; }
+    .day-btn.active { background: #a3e635; color: #0a1f0a; border-color: #a3e635; }
+    .pair { background: rgba(255,255,255,0.05); border-left: 4px solid #a3e635; border-radius: 18px; padding: 14px 18px; margin-bottom: 12px; backdrop-filter: blur(5px); }
+    .pair-time { font-weight: 800; font-size: 17px; color: #a3e635; margin-bottom: 5px; }
+    .pair-name { font-weight: 600; font-size: 16px; }
+    .pair-teacher { font-size: 14px; opacity: 0.7; margin-top: 4px; }
+    .news-link { display: inline-block; margin-top: 18px; background: rgba(163,230,53,0.1); border: 1px solid #a3e635; color: #a3e635; padding: 14px 28px; border-radius: 40px; font-weight: 700; text-decoration: none; text-align: center; }
+    .message { margin-top: 12px; font-weight: 600; padding: 12px 18px; border-radius: 18px; }
+    .message.success { background: rgba(163,230,53,0.15); color: #a3e635; }
+    .message.error { background: rgba(255,100,100,0.15); color: #ff6b6b; }
+    .loader { text-align: center; padding: 30px; }
+    .spinner { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.2); border-top-color: #a3e635; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 15px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .user-info { background: rgba(163,230,53,0.1); border-radius: 18px; padding: 12px 18px; margin-bottom: 20px; font-size: 14px; }
+    .inline-id { display: flex; gap: 10px; }
+    .inline-id input { flex: 1; }
+    .reset-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; color: white; margin-left: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Блок ввода ID (показывается только если ничего не сработало) -->
+    <div id="manualIdBlock" style="display:none;" class="content active">
+      <div class="form-group">
+        <label>Введите ваш User ID (из профиля бота)</label>
+        <div class="inline-id">
+          <input type="number" id="manualUserId" placeholder="215496383">
+          <button onclick="loginManual()" style="width:auto; margin-top:0;">Войти</button>
+        </div>
+        <div id="manualMsg" class="message error" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <!-- Основной интерфейс (скрыт до загрузки профиля) -->
+    <div id="mainUI" style="display: none;">
+      <div class="tabs">
+        <button class="tab active" data-tab="schedule">📅 Расписание</button>
+        <button class="tab" data-tab="booking">📝 Запись</button>
+        <button class="tab" data-tab="news">📰 Новости</button>
+      </div>
+
+      <!-- РАСПИСАНИЕ -->
+      <div id="schedule" class="content active">
+        <div id="scheduleLoader" class="loader"><div class="spinner"></div><div>Загружаем расписание...</div></div>
+        <div id="scheduleContainer" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap;">
+            <h3 id="scheduleGroupName" style="font-weight:700;"></h3>
+            <button class="reset-btn" onclick="loadMySchedule()">🔄</button>
+          </div>
+          <div id="daySelector" class="day-selector"></div>
+          <div id="daySchedule"></div>
+        </div>
+        <div id="scheduleError" class="message error" style="display:none;"></div>
+      </div>
+
+      <!-- ЗАПИСЬ -->
+      <div id="booking" class="content">
+        <div id="userInfo" class="user-info" style="display:none;"></div>
+
+        <div class="form-group">
+          <label>Причина обращения</label>
+          <select id="reasonSelect" onchange="onReasonChange()">
+            <option value="">Выберите причину</option>
+            <option value="Консультация">Консультация</option>
+            <option value="Заказ документа">Заказ документа</option>
+          </select>
+        </div>
+
+        <div id="documentBlock" class="hidden">
+          <div class="form-group">
+            <label>Тип документа</label>
+            <select id="docTypeSelect">
+              <option value="">Выберите документ</option>
+              <option value="Справка об обучении">Справка об обучении</option>
+              <option value="Расширенная справка об обучении">Расширенная справка об обучении</option>
+              <option value="Заявление на материальную стипендию">Заявление на материальную стипендию</option>
+              <option value="Заявление на социальную стипендию">Заявление на социальную стипендию</option>
+            </select>
+          </div>
+          <button id="docBookBtn">Заказать</button>
+        </div>
+
+        <div id="consultBlock" class="hidden">
+          <div class="form-group">
+            <label>Дата</label>
+            <input type="date" id="dateInput">
+          </div>
+          <div class="form-group">
+            <label>Время</label>
+            <select id="timeSelect"><option value="">Сначала выберите дату</option></select>
+          </div>
+          <button id="consultBookBtn">Записаться</button>
+        </div>
+
+        <div id="bookingMessage"></div>
+      </div>
+
+      <!-- НОВОСТИ -->
+      <div id="news" class="content">
+        <div class="card" style="text-align:center;">
+          <h2 style="font-weight:700; margin-bottom:10px; font-size:22px;">🌾 Новости КГСХА</h2>
+          <p style="opacity:0.8; margin-bottom:20px;">Будьте в курсе всех событий академии</p>
+          <a href="https://kgsxa.ru/news" target="_blank" class="news-link">Читать новости →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api/miniapp';
+    let tgUser = null;
+    let userProfile = null;
+
+    // Попытка автоматического получения user_id через Max.WebApp
+    async function tryAutoLogin() {
+      if (!window.Max?.WebApp) {
+        console.log('Max.WebApp не найден');
+        return null;
+      }
+      try {
+        const maxApp = window.Max.WebApp;
+        const initData = await new Promise((resolve, reject) => {
+          if (maxApp.initDataUnsafe?.user) return resolve(maxApp.initDataUnsafe);
+          maxApp.ready(() => {
+            if (maxApp.initDataUnsafe?.user) resolve(maxApp.initDataUnsafe);
+            else reject(new Error('user not in initData'));
+          });
+          setTimeout(() => reject(new Error('timeout')), 5000);
+        });
+        const userId = initData.user.id;
+        console.log('Автоопределение user_id:', userId);
+        return userId;
+      } catch (e) {
+        console.log('Автоопределение не сработало:', e.message);
+      }
+      return null;
+    }
+
+    function getIdFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('user_id');
+    }
+
+    function getSavedUserId() {
+      return localStorage.getItem('miniapp_user_id');
+    }
+    function saveUserId(id) {
+      localStorage.setItem('miniapp_user_id', id);
+    }
+
+    function showManualIdPrompt() {
+      document.getElementById('manualIdBlock').style.display = 'block';
+      document.getElementById('mainUI').style.display = 'none';
+    }
+
+    window.loginManual = async function() {
+      const userId = document.getElementById('manualUserId').value.trim();
+      if (!userId) {
+        document.getElementById('manualMsg').textContent = 'Введите ID';
+        return;
+      }
+      const id = parseInt(userId);
+      saveUserId(id);
+      tgUser = { id };
+      document.getElementById('manualIdBlock').style.display = 'none';
+      document.getElementById('mainUI').style.display = 'block';
+      await loadUserProfile(id);
+    };
+
+    // Загрузка профиля
+    async function loadUserProfile(userId) {
+      try {
+        console.log('Загрузка профиля для userId:', userId);
+        const res = await fetch(`${API}/user-profile?user_id=${userId}`);
+        const data = await res.json();
+        console.log('Профиль загружен:', data);
+        userProfile = data;
+
+        // Отображаем пользователя
+        const infoDiv = document.getElementById('userInfo');
+        infoDiv.style.display = 'block';
+        const groupText = userProfile.group || 'не выбрана';
+        const facultyName = getFacultyName(userProfile.faculty_id);
+        const facultyText = facultyName ? `Факультет: ${facultyName}` : '';
+        const courseText = userProfile.course ? `Курс: ${userProfile.course}` : '';
+        infoDiv.innerHTML = `👤 ${userProfile.full_name || 'Имя не указано'} | Группа: ${groupText} ${courseText ? '| ' + courseText : ''} ${facultyText ? '| ' + facultyText : ''}`;
+
+        if (userProfile.group) {
+          await loadMySchedule();
+        } else {
+          document.getElementById('scheduleLoader').innerHTML = '<p class="error">❌ Группа не указана. Установите группу в профиле бота.</p>';
+        }
+      } catch (e) {
+        console.error('Ошибка загрузки профиля:', e);
+        document.getElementById('scheduleLoader').innerHTML = '<p class="error">Не удалось загрузить профиль</p>';
+      }
+    }
+
+    function getFacultyName(facultyId) {
+      const faculties = {
+        '2': 'Экономический',
+        '3': 'Архитектурно-строительный',
+        '4': 'Агробизнеса',
+        '5': 'Ветеринарной медицины и зоотехнии',
+        '6': 'Инженерно-технологический',
+        '7': 'Электроэнергетический',
+        '8': 'Аспирантура'
+      };
+      return faculties[facultyId] || '';
+    }
+
+    // Обработчик смены причины
+    function onReasonChange() {
+      const reason = document.getElementById('reasonSelect').value;
+      document.getElementById('documentBlock').classList.add('hidden');
+      document.getElementById('consultBlock').classList.add('hidden');
+
+      if (reason === 'Заказ документа') {
+        document.getElementById('documentBlock').classList.remove('hidden');
+      } else if (reason === 'Консультация') {
+        document.getElementById('consultBlock').classList.remove('hidden');
+      }
+    }
+
+    // Заказ документа
+    document.getElementById('docBookBtn').addEventListener('click', async () => {
+      if (!userProfile) return alert('Профиль не загружен');
+      const docType = document.getElementById('docTypeSelect').value;
+      if (!docType) return alert('Выберите тип документа');
+
+      const userName = userProfile.full_name || 'Не указано';
+      const faculty = userProfile.faculty_id;
+      const course = userProfile.course;
+      if (!faculty || !course) return alert('Не удалось определить факультет и курс.');
+
+      const reason = `Заказ документа: ${docType}`;
+      const today = new Date().toISOString().slice(0, 10);
+      const [year, month, day] = today.split('-');
+      const formattedDate = `${day}.${month}.${year}`;
+
+      const res = await fetch(`${API}/appointment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: userName, faculty, course, date: formattedDate, time: '', reason })
+      });
+      const data = await res.json();
+      const msg = document.getElementById('bookingMessage');
+      if (res.ok) {
+        msg.innerHTML = '<div class="message success">✅ Заказ документа оформлен!</div>';
+        document.getElementById('docTypeSelect').value = '';
+        onReasonChange();
+      } else {
+        msg.innerHTML = `<div class="message error">❌ ${data.error || 'Ошибка'}</div>`;
+      }
+      setTimeout(() => msg.innerHTML = '', 4000);
+    });
+
+    // Консультация
+    document.getElementById('consultBookBtn').addEventListener('click', async () => {
+      if (!userProfile) return alert('Профиль не загружен');
+      const date = document.getElementById('dateInput').value;
+      const time = document.getElementById('timeSelect').value;
+      if (!date || !time) return alert('Заполните дату и время');
+
+      const userName = userProfile.full_name || 'Не указано';
+      const faculty = userProfile.faculty_id;
+      const course = userProfile.course;
+      if (!faculty || !course) return alert('Не удалось определить факультет и курс.');
+
+      const [year, month, day] = date.split('-');
+      const formattedDate = `${day}.${month}.${year}`;
+
+      const res = await fetch(`${API}/appointment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ clientId: userName, faculty, course, date: formattedDate, time, reason: 'Консультация' })
+      });
+      const data = await res.json();
+      const msg = document.getElementById('bookingMessage');
+      if (res.ok) {
+        msg.innerHTML = '<div class="message success">✅ Запись создана!</div>';
+        document.getElementById('dateInput').value = '';
+        document.getElementById('timeSelect').innerHTML = '<option value="">Сначала выберите дату</option>';
+        onReasonChange();
+      } else {
+        msg.innerHTML = `<div class="message error">❌ ${data.error || 'Ошибка'}</div>`;
+      }
+      setTimeout(() => msg.innerHTML = '', 4000);
+    });
+
+    // Обновление слотов при выборе даты
+    document.getElementById('dateInput').addEventListener('change', async () => {
+      const date = document.getElementById('dateInput').value;
+      if (!date) return;
+      const [year, month, day] = date.split('-');
+      const formatted = `${day}.${month}.${year}`;
+      const res = await fetch(`${API}/slots?date=${formatted}`);
+      const slots = await res.json();
+      const select = document.getElementById('timeSelect');
+      select.innerHTML = '<option value="">Выберите время</option>';
+      slots.forEach(time => {
+        const opt = document.createElement('option');
+        opt.value = time;
+        opt.textContent = time;
+        select.appendChild(opt);
+      });
+    });
+
+    // ========== Расписание ==========
+    async function loadMySchedule() {
+      const loader = document.getElementById('scheduleLoader');
+      const container = document.getElementById('scheduleContainer');
+      const errorDiv = document.getElementById('scheduleError');
+
+      loader.style.display = 'block';
+      container.style.display = 'none';
+      errorDiv.style.display = 'none';
+
+      if (!userProfile?.group) {
+        loader.innerHTML = '<p class="error">Группа не указана</p>';
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API}/weekly-schedule?group=${userProfile.group}`);
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || `Ошибка сервера (${res.status})`);
+        }
+        const data = await res.json();
+        if (!data.days || data.days.length === 0) {
+          errorDiv.innerText = 'Расписание не найдено';
+          errorDiv.style.display = 'block';
+          loader.style.display = 'none';
+          return;
+        }
+
+        document.getElementById('scheduleGroupName').textContent = '📅 ' + userProfile.group;
+        renderSchedule(data.days);
+        loader.style.display = 'none';
+        container.style.display = 'block';
+      } catch (e) {
+        console.error(e);
+        errorDiv.innerText = `Ошибка загрузки: ${e.message}`;
+        errorDiv.style.display = 'block';
+        loader.style.display = 'none';
+      }
+    }
+
+    function renderSchedule(days) {
+      const daySelector = document.getElementById('daySelector');
+      const daySchedule = document.getElementById('daySchedule');
+      daySelector.innerHTML = '';
+      daySchedule.innerHTML = '';
+
+      days.forEach((day, index) => {
+        const btn = document.createElement('div');
+        btn.className = 'day-btn' + (index === 0 ? ' active' : '');
+        btn.textContent = day.day;
+        btn.onclick = () => {
+          document.querySelectorAll('.day-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          showDay(day);
+        };
+        daySelector.appendChild(btn);
+      });
+
+      if (days.length > 0) showDay(days[0]);
+    }
+
+    function showDay(day) {
+      const container = document.getElementById('daySchedule');
+      container.innerHTML = '';
+      if (day.pairs.length === 0) {
+        container.innerHTML = '<p style="opacity:0.7;">Нет пар</p>';
+        return;
+      }
+      day.pairs.forEach(pair => {
+        const div = document.createElement('div');
+        div.className = 'pair';
+        div.innerHTML = `<div class="pair-time">${pair.time}</div><div class="pair-name">${pair.subject}</div>${pair.teacher ? `<div class="pair-teacher">👨‍🏫 ${pair.teacher}</div>` : ''}`;
+        container.appendChild(div);
+      });
+    }
+
+    // Табы
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+        document.getElementById(tab.dataset.tab).classList.add('active');
+        if (tab.dataset.tab === 'booking') {
+          document.getElementById('reasonSelect').value = '';
+          onReasonChange();
+        }
+        if (tab.dataset.tab === 'schedule' && userProfile) loadMySchedule();
+      });
+    });
+
+    // Старт
+    (async () => {
+      // 1. Проверяем URL
+      const urlId = getIdFromURL();
+      if (urlId) {
+        const id = parseInt(urlId);
+        saveUserId(id);
+        tgUser = { id };
+        document.getElementById('mainUI').style.display = 'block';
+        document.getElementById('manualIdBlock').style.display = 'none';
+        await loadUserProfile(id);
+        return;
+      }
+
+      // 2. Проверяем localStorage
+      const savedId = getSavedUserId();
+      if (savedId) {
+        const id = parseInt(savedId);
+        tgUser = { id };
+        document.getElementById('mainUI').style.display = 'block';
+        document.getElementById('manualIdBlock').style.display = 'none';
+        await loadUserProfile(id);
+        return;
+      }
+
+      // 3. Пробуем Max.WebApp
+      const autoId = await tryAutoLogin();
+      if (autoId) {
+        saveUserId(autoId);
+        tgUser = { id: autoId };
+        document.getElementById('mainUI').style.display = 'block';
+        document.getElementById('manualIdBlock').style.display = 'none';
+        await loadUserProfile(autoId);
+        return;
+      }
+
+      // 4. Ничего не помогло – ручной ввод
+      showManualIdPrompt();
+    })();
+  </script>
+</body>
+</html>
