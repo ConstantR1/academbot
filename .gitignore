@@ -6,4 +6,5 @@ data/*.sqlite
 data/*.db
 uploads/
 *.pem
-*.key
+*.keydata.db
+*.db
