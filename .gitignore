@@ -1,10 +1,33 @@
+# Зависимости
 node_modules/
+
+# Секреты
 .env
+.env.*
+
+# Базы данных
+*.db
+*.sqlite
+*.sqlite3
+data/
+src/data/
+
+# Python
+__pycache__/
+*.pyc
+ai-service/get-pip.py
+
+# Логи и временные
 *.log
 .DS_Store
-data/*.sqlite
-data/*.db
+Thumbs.db
+*.bak
+*.backup*
+
+# Загрузки и сертификаты
 uploads/
 *.pem
-*.keydata.db
-*.db
+*.key
+
+# Бэкапы
+web/public.backup*
