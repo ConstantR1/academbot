@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Электронная очередь</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --hay-bg: #f6e8bc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --accent-red: #e65100;
+      --accent-green: #2c4b1e;
+      --accent-green-light: #a3c293;
+      --divider: #e2e8f0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    /* Делаем фон черным для экрана (чтобы поля вокруг холста не бросались в глаза) */
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background-color: #000; 
+      height: 100vh; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      overflow: hidden; 
+      position: relative; 
+    }
+
+    /* Холст 1920x1080, который масштабируется под экран */
+    .display-wrapper {
+      width: 1920px;
+      height: 1080px;
+      position: absolute;
+      background-color: var(--hay-bg);
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(0,0,0,0.5);
+      transform-origin: center center;
+    }
+
+    /* Слой для стикеров */
+    #sticker-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; }
+    .sticker-img { position: absolute; pointer-events: none; object-fit: contain; }
+
+    /* ===== ОВЕРЛЕЙ "ОБЕД" ===== */
+    #lunch-overlay {
+      position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: var(--hay-bg); z-index: 9999;
+      display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    #lunch-overlay h1 { font-size: 12rem; font-weight: 900; color: var(--accent-green); text-transform: uppercase; letter-spacing: 5px; line-height: 1; margin-bottom: 2rem; }
+    #lunch-overlay p { font-size: 4rem; font-weight: 600; color: var(--accent-red); text-transform: uppercase; }
+
+    /* ===== ФОНОВЫЕ ПОДЛОЖКИ (как в редакторе) ===== */
+    .bg-left { position: absolute; top: 0; left: 0; width: 70%; height: 100%; background-image: radial-gradient(circle at 10% 20%, rgba(255,255,255,0.4) 0%, transparent 50%); z-index: 1; }
+    .bg-right { position: absolute; top: 0; right: 0; width: 30%; height: 100%; background-color: var(--accent-green); border-radius: 40px 0 0 40px; box-shadow: -15px 0 40px rgba(0,0,0,0.15); z-index: 1; }
+
+    /* ===== БЛОКИ (как в редакторе) ===== */
+    .widget { position: absolute; z-index: 10; }
+    
+    /* 1. Очередь */
+    #block-queue { width: 60%; }
+    .header-row { display: flex; align-items: center; font-size: 1.5rem; font-weight: 600; text-transform: uppercase; color: #5c5445; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid var(--divider); }
+    .header-row div:first-child { flex: 1; }
+    .header-row div:last-child { width: 200px; text-align: right; }
+    .queue-list { display: flex; flex-direction: column; gap: 1.2rem; overflow-y: auto; max-height: 750px; padding-right: 10px; }
+    .queue-list::-webkit-scrollbar { display: none; }
+    .queue-item { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 1.5rem 2.5rem; border-radius: 20px; box-shadow: 0 8px 25px rgba(150, 130, 80, 0.15); border-left: 6px solid var(--accent-green); animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(-15px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .client-number { font-size: 5.5rem; font-weight: 900; color: var(--accent-red); line-height: 1; letter-spacing: -0.02em; }
+    .arrow { flex: 1; text-align: center; font-size: 3rem; color: var(--divider); font-weight: 300; margin: 0 1rem; }
+    .window-number { font-size: 5.5rem; font-weight: 800; color: var(--text-main); line-height: 1; }
+    .empty-state { font-size: 1.5rem; font-weight: 600; color: #8c7e66; text-align: center; margin-top: 4rem; padding: 3rem; border: 2px dashed rgba(0,0,0,0.1); border-radius: 20px; opacity: 0.8; }
+
+    /* 2. Инфо-блок */
+    #block-info { width: 25%; }
+    .info-title { font-size: 1.2rem; font-weight: 700; color: var(--accent-green-light); margin-bottom: 1rem; text-transform: uppercase; }
+    .info-text { font-size: 1.3rem; line-height: 1.6; color: #e2e8f0; }
+
+    /* 3. Часы */
+    #block-clock { width: 25%; }
+    .clock { font-size: 7rem; font-weight: 900; color: #ffffff; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+
+    /* 4. Режим работы */
+    #block-hours { width: 25%; }
+    .work-hours { font-size: 1.1rem; color: var(--accent-green-light); font-weight: 500; line-height: 1.5; text-transform: uppercase; letter-spacing: 1px; }
+  </style>
+</head>
+<body>
+
+  <div class="display-wrapper" id="displayWrapper">
+    <!-- Оверлей "ОБЕД" -->
+    <div id="lunch-overlay">
+      <h1>ОБЕД</h1>
+      <p>Приходите позже</p>
+    </div>
+
+    <!-- Слой для стикеров -->
+    <div id="sticker-layer"></div>
+
+    <!-- Фоны -->
+    <div class="bg-left"></div>
+    <div class="bg-right"></div>
+
+    <!-- БЛОКИ (с ID для позиционирования) -->
+    <div id="block-queue" class="widget">
+      <div class="header-row">
+        <div>Клиент</div>
+        <div>Окно</div>
+      </div>
+      <div class="queue-list" id="queueList">
+        <div class="empty-state">Ожидание вызовов...</div>
+      </div>
+    </div>
+
+    <div id="block-info" class="widget">
+      <div class="info-title" id="display-infoTitle">Информация</div>
+      <div class="info-text" id="display-infoText">Загрузка...</div>
+    </div>
+
+    <div id="block-clock" class="widget">
+      <div class="clock" id="clock">00:00</div>
+    </div>
+
+    <div id="block-hours" class="widget">
+      <div class="work-hours" id="display-workHours">Загрузка...</div>
+    </div>
+  </div>
+
+  <script>
+    let displayConfig = null;
+    let lastDataString = ''; 
+    let lastCalledNumber = null; 
+    let isFirstLoad = true;
+    let ruVoice = null;
+
+    // ===== МАСШТАБИРОВАНИЕ ХОЛСТА =====
+    function resizeDisplay() {
+      const wrapper = document.getElementById('displayWrapper');
+      const scaleX = window.innerWidth / 1920;
+      const scaleY = window.innerHeight / 1080;
+      const scale = Math.min(scaleX, scaleY);
+      wrapper.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', resizeDisplay);
+    resizeDisplay();
+
+    // ===== ОЗВУЧКА =====
+    function loadVoices() {
+      ruVoice = window.speechSynthesis.getVoices().find(v => v.lang.includes('ru')) || window.speechSynthesis.getVoices()[0];
+    }
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    function announce(number, windowId) {
+      if (!displayConfig || !displayConfig.features?.enableTts) return;
+      const winStr = windowId.toString().padStart(2, '0');
+      const numStr = number.replace(/([А-ЯЁ])(\d+)/, '$1 $2'); 
+      const msg = new SpeechSynthesisUtterance(`Клиент ${numStr}, подойдите к окну ${winStr}`);
+      msg.lang = 'ru-RU'; msg.rate = 0.9;
+      if (ruVoice) msg.voice = ruVoice;
+      window.speechSynthesis.cancel(); 
+      window.speechSynthesis.speak(msg);
+    }
+
+    // ===== ЧАСЫ =====
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('clock').textContent = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+    }
+    setInterval(updateTime, 1000); updateTime();
+
+    // ===== ЗАГРУЗКА КОНФИГА (ЦВЕТА, ТЕКСТ, СТИКЕРЫ, ПОЗИЦИИ) =====
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/display-config');
+        displayConfig = await res.json();
+        const root = document.documentElement;
+
+        // 1. ПРИМЕНЯЕМ ЦВЕТА (конвертируем camelCase в kebab-case)
+        for (const [key, value] of Object.entries(displayConfig.colors || {})) {
+          const cssKey = key.replace(/([A-Z])/g, "-$1").toLowerCase(); // hayBg -> hay-bg
+          root.style.setProperty(`--${cssKey}`, value);
+        }
+
+        // 2. ПРИМЕНЯЕМ ТЕКСТЫ
+        if (displayConfig.texts) {
+          document.getElementById('display-infoTitle').textContent = displayConfig.texts.infoTitle || '';
+          document.getElementById('display-infoText').innerHTML = displayConfig.texts.infoText || '';
+          document.getElementById('display-workHours').innerHTML = displayConfig.texts.workHours || '';
+        }
+
+        // 3. ПРИМЕНЯЕМ ПОЗИЦИИ БЛОКОВ (Layout)
+        if (displayConfig.layout) {
+          const blocks = { queue: 'block-queue', info: 'block-info', clock: 'block-clock', hours: 'block-hours' };
+          for (const [key, id] of Object.entries(blocks)) {
+            const el = document.getElementById(id);
+            if (el && displayConfig.layout[key]) {
+              el.style.left = `${displayConfig.layout[key].x}%`;
+              el.style.top = `${displayConfig.layout[key].y}%`;
+            }
+          }
+        }
+
+        // 4. РИСУЕМ СТИКЕРЫ
+        renderStickers();
+
+      } catch (e) { console.error('Ошибка конфига:', e); }
+    }
+
+    function renderStickers() {
+      const layer = document.getElementById('sticker-layer');
+      layer.innerHTML = '';
+      if (!displayConfig.stickers) return;
+      displayConfig.stickers.forEach(sticker => {
+        const img = document.createElement('img');
+        img.src = sticker.url;
+        img.className = 'sticker-img';
+        img.style.left = `${sticker.x}%`;
+        img.style.top = `${sticker.y}%`;
+        img.style.width = `${sticker.width}px`;
+        layer.appendChild(img);
+      });
+    }
+
+    // ===== ЗАГРУЗКА ОЧЕРЕДИ =====
+    async function fetchQueue() {
+      try {
+        const res = await fetch('/api/queue-all');
+        if (!res.ok) throw new Error('Ошибка сервера');
+        
+        const data = await res.json();
+        
+        // Проверка на обед
+        const lunchOverlay = document.getElementById('lunch-overlay');
+        if (data.isLunch) {
+          lunchOverlay.style.display = 'flex';
+          return; 
+        } else {
+          lunchOverlay.style.display = 'none';
+        }
+
+        const calledList = data.called || [];
+        const currentDataString = JSON.stringify(calledList);
+        if (currentDataString === lastDataString) return;
+        lastDataString = currentDataString;
+
+        const listContainer = document.getElementById('queueList');
+        
+        if (calledList.length === 0) {
+          listContainer.innerHTML = '<div class="empty-state">Ожидание вызовов...</div>';
+          lastCalledNumber = null;
+          return;
+        }
+
+        const newestCall = calledList[0];
+        if (newestCall && newestCall.number !== lastCalledNumber) {
+          lastCalledNumber = newestCall.number;
+          if (!isFirstLoad) announce(newestCall.number, newestCall.window_id);
+        }
+        isFirstLoad = false;
+
+        let html = '';
+        calledList.forEach((item) => {
+          const windowNum = item.window_id.toString().padStart(2, '0');
+          html += `<div class="queue-item"><div class="client-number">${item.number}</div><div class="arrow">→</div><div class="window-number">${windowNum}</div></div>`;
+        });
+        listContainer.innerHTML = html;
+      } catch (e) { console.error('Ошибка очереди:', e); }
+    }
+
+    loadConfig().then(() => fetchQueue());
+
+    // ===== SSE =====
+    const eventSource = new EventSource('/api/queue/events/1'); 
+    eventSource.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.type === 'config-changed') {
+        console.log('Конфиг обновлён! Перерисовываем...');
+        loadConfig();
+      } else {
+        fetchQueue();
+      }
+    };
+    
+    // Проверка обеда каждые 5 секунд
+    setInterval(fetchQueue, 5000);
+  </script>
+</body>
+</html>

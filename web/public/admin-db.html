@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>БД — АкадемКоины</title>
+  <style>
+    :root {
+      --bg: #061612; --panel: #0d2b22; --card: #12352b; --text: #e8faf3;
+      --muted: #7db8a4; --gold: #c49c48; --accent: #2dd4a8; --border: #1a4a3c; --danger: #ef6b6b;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    h1 { color: var(--gold); font-size: 22px; margin: 0 0 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    input, select, textarea, button {
+      font: inherit; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--text); padding: 8px 10px;
+    }
+    button { background: var(--accent); color: #041a14; font-weight: 700; border: none; cursor: pointer; }
+    button.ghost { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); color: #fff; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .row > * { flex: 1; min-width: 120px; }
+    .msg { font-size: 13px; margin: 8px 0; min-height: 18px; }
+    .msg.ok { color: var(--accent); }
+    .msg.err { color: var(--danger); }
+    .tables { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tables button { flex: 0 0 auto; font-size: 12px; padding: 6px 10px; background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+    .tables button.active { background: var(--accent-soft, rgba(45,212,168,.2)); color: var(--accent); border-color: var(--accent); }
+    .scroll { overflow: auto; max-height: 55vh; border: 1px solid var(--border); border-radius: 10px; }
+    table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    th { position: sticky; top: 0; background: var(--panel); color: var(--gold); z-index: 1; }
+    tr:hover td { background: rgba(45,212,168,.06); }
+    td.editable { cursor: pointer; }
+    .pager { display: flex; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; color: var(--muted); }
+    textarea.sql { width: 100%; min-height: 80px; font-family: ui-monospace, monospace; font-size: 13px; }
+    .hint { font-size: 12px; color: var(--muted); margin: 6px 0; }
+    #loginBox input { max-width: 280px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🛠 Редактор БД</h1>
+    <div class="hint">Тот же пароль, что и у админ-магазина. SELECT через SQL · правки строк через форму.</div>
+
+    <div class="card" id="loginBox">
+      <div class="row">
+        <input type="password" id="pass" placeholder="Пароль админа">
+        <button type="button" onclick="login()" style="flex:0 0 auto;">Войти</button>
+      </div>
+      <div class="msg" id="loginMsg"></div>
+    </div>
+
+    <div id="app" class="hidden">
+      <div class="card">
+        <div class="row">
+          <input type="search" id="search" placeholder="Поиск в таблице...">
+          <button type="button" class="ghost" onclick="reloadTable()" style="flex:0 0 auto;">Обновить</button>
+        </div>
+        <div class="tables" id="tables"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <strong id="tableTitle">Таблица</strong>
+          <span class="hint" id="tableMeta"></span>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead id="thead"></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button type="button" class="ghost" onclick="page(-1)">←</button>
+          <span id="pageInfo">—</span>
+          <button type="button" class="ghost" onclick="page(1)">→</button>
+          <button type="button" class="ghost" onclick="showInsert()" style="margin-left:auto;">+ Строка</button>
+        </div>
+        <div class="msg" id="msg"></div>
+      </div>
+
+      <div class="card hidden" id="editCard">
+        <strong id="editTitle">Редактирование</strong>
+        <div id="editForm"></div>
+        <div class="row" style="margin-top:10px;">
+          <button type="button" onclick="saveEdit()">Сохранить</button>
+          <button type="button" class="danger" id="btnDelete" onclick="deleteRow()">Удалить</button>
+          <button type="button" class="ghost" onclick="hideEdit()">Отмена</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>SQL (только SELECT / PRAGMA / WITH)</strong>
+        <textarea class="sql" id="sql">SELECT name FROM sqlite_master WHERE type='table';</textarea>
+        <div class="row" style="margin-top:8px;">
+          <button type="button" onclick="runSql()" style="flex:0 0 auto;">Выполнить</button>
+        </div>
+        <div class="scroll" style="margin-top:8px;max-height:30vh;">
+          <table>
+            <thead id="sqlHead"></thead>
+            <tbody id="sqlBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let password = '';
+    let currentTable = '';
+    let columns = [];
+    let pkCol = null;
+    let offset = 0;
+    const limit = 50;
+    let total = 0;
+    let editMode = null; // { pk, pkValue, values }
+
+    function headers() {
+      return { 'Content-Type': 'application/json', 'X-Admin-Pass': password };
+    }
+    function showMsg(text, err) {
+      const m = document.getElementById('msg');
+      m.textContent = text || '';
+      m.className = 'msg ' + (err ? 'err' : 'ok');
+    }
+
+    async function login() {
+      password = document.getElementById('pass').value;
+      const res = await fetch('/api/admin/db/tables', { headers: headers() });
+      if (!res.ok) {
+        document.getElementById('loginMsg').textContent = 'Неверный пароль или нет доступа';
+        document.getElementById('loginMsg').className = 'msg err';
+        return;
+      }
+      const tables = await res.json();
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      const box = document.getElementById('tables');
+      box.innerHTML = tables.map(t =>
+        `<button type="button" data-t="${t}" onclick="selectTable('${t}')">${t}</button>`
+      ).join('');
+      if (tables.includes('users')) selectTable('users');
+      else if (tables[0]) selectTable(tables[0]);
+    }
+
+    async function selectTable(name) {
+      currentTable = name;
+      offset = 0;
+      document.querySelectorAll('.tables button').forEach(b => {
+        b.classList.toggle('active', b.dataset.t === name);
+      });
+      hideEdit();
+      await reloadTable();
+    }
+
+    async function reloadTable() {
+      if (!currentTable) return;
+      const q = document.getElementById('search').value.trim();
+      const url = `/api/admin/db/table/${encodeURIComponent(currentTable)}?limit=${limit}&offset=${offset}&q=${encodeURIComponent(q)}`;
+      const res = await fetch(url, { headers: headers() });
+      const data = await res.json();
+      if (!res.ok) return showMsg(data.error || 'Ошибка', true);
+      columns = data.columns || [];
+      total = data.total || 0;
+      pkCol = (columns.find(c => c.pk === 1) || columns[0] || {}).name;
+      document.getElementById('tableTitle').textContent = currentTable;
+      document.getElementById('tableMeta').textContent = `${total} строк · pk: ${pkCol || '—'}`;
+      document.getElementById('pageInfo').textContent = `${offset + 1}–${Math.min(offset + limit, total)} / ${total}`;
+      document.getElementById('thead').innerHTML = '<tr>' + columns.map(c =>
+        `<th title="${c.type || ''}">${c.name}${c.pk ? ' 🔑' : ''}</th>`
+      ).join('') + '<th></th></tr>';
+      document.getElementById('tbody').innerHTML = (data.rows || []).map((row, idx) => {
+        const pkVal = row[pkCol];
+        return '<tr>' + columns.map(c => {
+          let v = row[c.name];
+          if (v === null || v === undefined) v = '';
+          const s = String(v);
+          return `<td class="editable" title="${s.replace(/"/g,'&quot;')}">${s.length > 80 ? s.slice(0,80)+'…' : s}</td>`;
+        }).join('') + `<td><button type="button" class="ghost" style="padding:4px 8px;font-size:11px;" data-i="${idx}">✏️</button></td></tr>`;
+      }).join('');
+      window._rows = data.rows || [];
+      document.querySelectorAll('#tbody button[data-i]').forEach(b => {
+        b.onclick = () => openEdit(window._rows[+b.dataset.i], false);
+      });
+      showMsg('');
+    }
+
+    function page(dir) {
+      const next = offset + dir * limit;
+      if (next < 0 || next >= total) return;
+      offset = next;
+      reloadTable();
+    }
+
+    function openEdit(row, isInsert) {
+      editMode = isInsert
+        ? { insert: true, values: {} }
+        : { pk: pkCol, pkValue: row[pkCol], values: { ...row } };
+      document.getElementById('editCard').classList.remove('hidden');
+      document.getElementById('editTitle').textContent = isInsert ? 'Новая строка · ' + currentTable : 'Редактирование · ' + currentTable;
+      document.getElementById('btnDelete').style.display = isInsert ? 'none' : '';
+      document.getElementById('editForm').innerHTML = columns.map(c => {
+        const val = isInsert ? '' : (row[c.name] ?? '');
+        const ro = (!isInsert && c.name === pkCol) ? 'readonly' : '';
+        return `<div class="row"><label style="flex:0 0 140px;font-size:12px;color:var(--muted);">${c.name}</label>
+          <input data-col="${c.name}" value="${String(val).replace(/"/g,'&quot;')}" ${ro}></div>`;
+      }).join('');
+      document.getElementById('editCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function showInsert() {
+      if (!columns.length) return;
+      openEdit({}, true);
+    }
+
+    function hideEdit() {
+      document.getElementById('editCard').classList.add('hidden');
+      editMode = null;
+    }
+
+    function collectForm() {
+      const values = {};
+      document.querySelectorAll('#editForm input[data-col]').forEach(inp => {
+        values[inp.dataset.col] = inp.value;
+      });
+      return values;
+    }
+
+    async function saveEdit() {
+      if (!editMode) return;
+      const values = collectForm();
+      if (editMode.insert) {
+        const res = await fetch('/api/admin/db/insert', {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ table: currentTable, values })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) return showMsg(j.error || 'Ошибка insert', true);
+        showMsg('Строка добавлена');
+      } else {
+        const res = await fetch('/api/admin/db/update', {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ table: currentTable, pk: editMode.pk, pkValue: editMode.pkValue, values })
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) return showMsg(j.error || 'Ошибка update', true);
+        showMsg('Сохранено');
+      }
+      hideEdit();
+      reloadTable();
+    }
+
+    async function deleteRow() {
+      if (!editMode || editMode.insert) return;
+      if (!confirm('Удалить строку ' + editMode.pk + '=' + editMode.pkValue + '?')) return;
+      const res = await fetch('/api/admin/db/delete', {
+        method: 'POST', headers: headers(),
+        body: JSON.stringify({ table: currentTable, pk: editMode.pk, pkValue: editMode.pkValue })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) return showMsg(j.error || 'Ошибка delete', true);
+      showMsg('Удалено');
+      hideEdit();
+      reloadTable();
+    }
+
+    async function runSql() {
+      const sql = document.getElementById('sql').value;
+      const res = await fetch('/api/admin/db/query', {
+        method: 'POST', headers: headers(),
+        body: JSON.stringify({ sql })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) return showMsg(j.error || 'SQL ошибка', true);
+      const cols = j.columns || [];
+      document.getElementById('sqlHead').innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+      document.getElementById('sqlBody').innerHTML = (j.rows || []).map(r =>
+        '<tr>' + cols.map(c => `<td title="${String(r[c]??'').replace(/"/g,'&quot;')}">${String(r[c]??'').slice(0,100)}</td>`).join('') + '</tr>'
+      ).join('') || '<tr><td>пусто</td></tr>';
+      showMsg('OK · ' + (j.rows?.length || 0) + ' строк');
+    }
+
+    document.getElementById('search').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { offset = 0; reloadTable(); }
+    });
+    document.getElementById('pass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') login();
+    });
+  </script>
+</body>
+</html>

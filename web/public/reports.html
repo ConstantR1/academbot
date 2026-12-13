@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Жалобы и ошибки</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f2f4f8;
+      color: #1a1a1a;
+      padding: 2rem;
+      display: flex;
+      justify-content: center;
+    }
+    .container { max-width: 1000px; width: 100%; }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid #d0d4dc;
+    }
+    h1 { font-size: 1.8rem; color: #1e2a3a; }
+    .login-panel {
+      background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid #d0d4dc;
+      display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem;
+    }
+    .login-panel input { padding: 0.5rem 1rem; border-radius: 4px; border: 1px solid #b0b8c4; font-size: 1rem; flex: 1; max-width: 300px; }
+    .btn {
+      background: #1e2a3a; color: white; border: none; padding: 0.5rem 1.5rem;
+      border-radius: 4px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn:hover { background: #0f1a2a; }
+    
+    .report-card {
+      background: white; border-radius: 8px; padding: 1.5rem;
+      margin-bottom: 1rem; border-left: 4px solid #b8860b;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .report-card.replied { border-left-color: #0f7b3a; opacity: 0.7; }
+    
+    .report-header { display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 0.9rem; color: #4a5a6a; }
+    .report-text { font-size: 1.1rem; color: #1a2a3a; margin-bottom: 1rem; line-height: 1.5; background: #f8f9fb; padding: 1rem; border-radius: 6px; }
+    
+    .reply-form { display: flex; gap: 10px; margin-top: 1rem; }
+    .reply-form input { flex: 1; padding: 0.6rem 1rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
+    .reply-form button { background: #2c4b1e; }
+    
+    .status-badge { padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
+    .status-badge.new { background: #fff3e0; color: #b86b0a; }
+    .status-badge.replied { background: #e4f5e8; color: #0f7b3a; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🐛 Сообщения об ошибках</h1>
+    <a href="/dean-window/1" class="btn" style="text-decoration:none;">← Назад в деканат</a>
+  </div>
+
+  <div id="authPanel" class="login-panel">
+    <input type="password" id="password" placeholder="Пароль администратора">
+    <button class="btn" onclick="login()">Войти</button>
+    <span id="error" style="color:red;"></span>
+  </div>
+
+  <div id="reportsList" style="display:none;">
+    <!-- Сюда будут загружаться карточки -->
+  </div>
+</div>
+
+<script>
+  let apiKey = '';
+
+  async function loadApiKey() {
+    const res = await fetch('/api/test-config');
+    const data = await res.json();
+    apiKey = data.apiKey;
+  }
+
+  async function login() {
+    const pass = document.getElementById('password').value;
+    const err = document.getElementById('error');
+    
+    // Проверяем пароль (используем эндпоинт проверки пароля редактора)
+    const res = await fetch('/api/queue-config/verify', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pass })
+    });
+
+    if (res.ok) {
+      sessionStorage.setItem('dean_pass', pass);
+      document.getElementById('authPanel').style.display = 'none';
+      document.getElementById('reportsList').style.display = 'block';
+      await loadApiKey();
+      loadReports();
+    } else {
+      err.textContent = 'Неверный пароль';
+    }
+  }
+
+  async function loadReports() {
+    const res = await fetch('/api/reports', {
+      headers: { 'X-API-Key': apiKey }
+    });
+    const reports = await res.json();
+    const container = document.getElementById('reportsList');
+    container.innerHTML = '';
+
+    if (reports.length === 0) {
+      container.innerHTML = '<p style="text-align:center; color:#666;">Нет сообщений об ошибках.</p>';
+      return;
+    }
+
+    reports.forEach(rep => {
+      const isReplied = rep.status === 'replied';
+      const date = new Date(rep.created_at).toLocaleString('ru-RU');
+      
+      const div = document.createElement('div');
+      div.className = `report-card ${isReplied ? 'replied' : ''}`;
+      div.innerHTML = `
+        <div class="report-header">
+          <div>
+            <strong>Студент:</strong> ${rep.full_name || 'Неизвестный'} 
+            (${rep.user_group || 'нет группы'}) | 
+            <strong>Дата:</strong> ${date}
+          </div>
+          <div>
+            <span class="status-badge ${isReplied ? 'replied' : 'new'}">
+              ${isReplied ? '✅ Отвечено' : '🆕 Новое'}
+            </span>
+          </div>
+        </div>
+        <div class="report-text">${rep.report_text}</div>
+        ${isReplied ? `
+          <div style="color:#0f7b3a; font-weight:500;">
+            <strong>Ваш ответ:</strong> ${rep.reply_text}
+          </div>
+        ` : `
+          <div class="reply-form">
+            <input type="text" id="reply-input-${rep.id}" placeholder="Введите ответ студенту...">
+            <button class="btn" onclick="sendReply(${rep.id})">Отправить</button>
+          </div>
+        `}
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  async function sendReply(id) {
+    const input = document.getElementById(`reply-input-${id}`);
+    const text = input.value.trim();
+    if (!text) return alert('Введите текст ответа');
+
+    const btn = input.nextElementSibling;
+    btn.disabled = true;
+    btn.textContent = 'Отправка...';
+
+    const res = await fetch(`/api/reports/${id}/reply`, {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-API-Key': apiKey
+      },
+      body: JSON.stringify({ replyText: text })
+    });
+
+    if (res.ok) {
+      loadReports(); // Перезагружаем список
+    } else {
+      alert('Ошибка при отправке. Проверьте подключение бота.');
+      btn.disabled = false;
+      btn.textContent = 'Отправить';
+    }
+  }
+
+  // Автовход, если пароль сохранен
+  const savedPass = sessionStorage.getItem('dean_pass');
+  if (savedPass) {
+    document.getElementById('password').value = savedPass;
+    login();
+  }
+</script>
+</body>
+</html>

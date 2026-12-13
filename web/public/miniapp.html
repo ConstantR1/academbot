@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <title>АкадемКоины</title>
+  <script src="https://st.max.ru/js/max-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #061612;
+      --panel-bg: #0d2b22;
+      --card-bg: #12352b;
+      --text-main: #e8faf3;
+      --text-muted: #7db8a4;
+      --gold: #2dd4a8;
+      --red: #ef6b6b;
+      --border-color: #1a4a3c;
+      --accent: #2dd4a8;
+      --accent-soft: rgba(45, 212, 168, 0.15);
+      --accent-glow: rgba(45, 212, 168, 0.35);
+      --gold-medal: #f5c542;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: radial-gradient(ellipse at 20% 0%, rgba(45,212,168,0.12) 0%, transparent 50%), radial-gradient(ellipse at 80% 100%, rgba(45,212,168,0.08) 0%, transparent 45%);
+      color: var(--text-main);
+      display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; min-height: 100vh;
+      box-shadow: 0 0 50px rgba(0,0,0,0.9);
+    }
+    h1, h2, h3, .rpg-font { font-family: 'Comfortaa', cursive; font-weight: 700; }
+
+    /* ===== HEADER ===== */
+    .app-header {
+      background: var(--panel-bg); border-bottom: 2px solid var(--gold);
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+    }
+    .app-title { font-size: 20px; color: var(--gold); text-shadow: 1px 1px 2px #000; }
+    .balance-chip {
+      display: flex; align-items: center; gap: 8px; background: var(--bg-dark);
+      border: 1px solid var(--gold); padding: 4px 10px; border-radius: 12px;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.5); font-family: 'Comfortaa', cursive;
+      font-size: 16px; font-weight: 700; color: var(--gold);
+    }
+    .balance-chip svg { width: 18px; height: 18px; }
+
+    /* ===== MAIN CONTENT ===== */
+    .main-content {
+      flex: 1; background: var(--panel-bg); margin: 12px; border: 1px solid var(--border-color);
+      border-radius: 14px; padding: 20px 16px 100px;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 10px 25px rgba(0,0,0,0.6);
+      position: relative; overflow-y: auto;
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fade 0.3s ease; }
+    @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title {
+      font-size: 18px; color: var(--gold); margin-bottom: 20px; text-align: center;
+      border-bottom: 1px dashed var(--border-color); padding-bottom: 10px;
+    }
+
+    /* ===== SHOP ===== */
+    .category-header {
+      display: flex; align-items: center; gap: 8px; margin: 20px 0 10px 4px;
+      font-family: 'Comfortaa', cursive; font-size: 16px; color: var(--gold);
+    }
+    .category-header svg { width: 20px; height: 20px; fill: currentColor; }
+
+    .item-card {
+      background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .item-icon-svg {
+      width: 50px; height: 50px; background: var(--bg-dark); border: 1px solid var(--border-color);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .item-icon-svg svg { width: 28px; height: 28px; fill: var(--gold); }
+    .item-icon-svg img { width: 100%; height: 100%; object-fit: contain; }
+
+    .shop-frame-preview { width: 40px; height: 40px; border-radius: 50%; padding: 2px; background: #fff; display: flex; align-items: center; justify-content: center; }
+    .shop-frame-preview-inner { width: 100%; height: 100%; border-radius: 50%; background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', cursive; font-size: 12px; color: #fff; }
+    .shop-prefix-preview { font-size: 11px; font-weight: 800; padding: 2px 6px; border: 1px solid currentColor; border-radius: 10px; text-transform: uppercase; display: inline-block; }
+
+    .item-info { flex: 1; min-width: 0; }
+    .item-name { font-family: 'Comfortaa', cursive; font-size: 14px; color: var(--text-main); margin-bottom: 2px; }
+    .item-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; line-height: 1.2; }
+    .item-limits { font-size: 10px; color: #d35400; font-weight: 700; margin-bottom: 4px; }
+    .item-price { font-weight: 700; font-size: 14px; color: var(--gold); display: flex; align-items: center; gap: 4px; }
+    .item-price svg { width: 14px; height: 14px; }
+
+    .item-buy {
+      background: var(--gold); color: var(--bg-dark); border: none; padding: 8px 14px;
+      border-radius: 10px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px;
+      cursor: pointer; box-shadow: 0 3px 0 #8a6b2a; transition: 0.1s; white-space: nowrap;
+    }
+    .item-buy:active { transform: translateY(3px); box-shadow: none; }
+    .item-buy:disabled { background: var(--border-color); box-shadow: 0 3px 0 var(--bg-dark); cursor: not-allowed; transform: none; opacity: 0.7; color: var(--text-muted); }
+    .badge-limit { background: var(--red); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+
+    /* ===== PROFILE ===== */
+    .profile-card {
+      background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px;
+      padding: 20px; display: flex; gap: 20px; align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3); margin-bottom: 20px;
+    }
+    /* Кнопка редактирования аватарки */
+    .avatar-wrapper { width: 85px; height: 85px; border-radius: 50%; padding: 3px; background: var(--bg-dark); border: 1px solid var(--border-color); flex-shrink: 0; position: relative; transition: border 0.3s, box-shadow 0.3s; }
+    .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--panel-bg); display: flex; align-items: center; justify-content: center; color: var(--gold); font-family: 'Comfortaa', cursive; font-size: 28px; font-weight: 700; background-size: cover; background-position: center; }
+    .avatar-edit-btn { position: absolute; bottom: -2px; right: -2px; background: var(--gold); border: 2px solid var(--bg-dark); border-radius: 50%; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; }
+
+    .profile-info { flex: 1; }
+    .profile-name span[class^="nick-s-"] {
+      display: inline;
+    }
+    .clan-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 800; padding: 3px 8px;
+      border-radius: 999px; margin-top: 4px;
+      background: rgba(45,212,168,0.12); border: 1px solid rgba(45,212,168,0.35);
+      color: var(--gold, #2dd4a8); letter-spacing: 0.3px;
+    }
+    .clan-badge.leprechaun { color: #4ade80; border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.1); }
+    .clan-badge.golem { color: #a8a29e; border-color: rgba(168,162,158,0.45); background: rgba(168,162,158,0.12); }
+    .clan-badge.elf { color: #86efac; border-color: rgba(134,239,172,0.4); background: rgba(134,239,172,0.1); }
+    .clan-badge.werewolf { color: #fb923c; border-color: rgba(251,146,60,0.45); background: rgba(251,146,60,0.1); }
+    .clan-badge.dwarf { color: #fbbf24; border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.1); }
+    .clan-badge.elemental { color: #38bdf8; border-color: rgba(56,189,248,0.45); background: rgba(56,189,248,0.1); }
+    .clan-badge.lich { color: #c084fc; border-color: rgba(192,132,252,0.45); background: rgba(192,132,252,0.12); }
+    .lb-clan { font-size: 10px; font-weight: 700; color: var(--text-muted); margin-left: 4px; }
+    .profile-name { font-family: 'Comfortaa', cursive; font-size: 18px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-main); }
+    .profile-group { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; font-weight: 600; }
+    .balance-big { display: inline-flex; align-items: center; gap: 8px; font-family: 'Comfortaa', cursive; font-weight: 700; font-size: 20px; color: var(--gold); background: var(--bg-dark); padding: 6px 12px; border-radius: 12px; border: 1px solid var(--border-color); }
+    .balance-big svg { width: 20px; height: 20px; }
+
+    /* Активность и Достижения */
+    .activity-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+    .activity-icon { font-size: 32px; }
+    .activity-info h3 { font-size: 14px; color: var(--text-muted); margin-bottom: 2px; }
+    .activity-info p { font-size: 16px; font-weight: 800; color: var(--gold); }
+
+    .achievements-grid { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+    .achieve-item { flex-shrink: 0; width: 70px; text-align: center; }
+    .achieve-icon { width: 60px; height: 60px; border-radius: 50%; background: var(--bg-dark); border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 6px; }
+    .achieve-name { font-size: 10px; font-weight: 700; color: var(--text-main); line-height: 1.1; }
+
+    /* Инвентарь */
+
+    .inventory-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 10px; margin-bottom: 20px;
+    }
+    .inv-item {
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 14px; padding: 12px 8px 10px;
+      text-align: center;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 148px;
+    }
+    .inv-visual {
+      width: 100%; height: 56px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-bottom: 6px;
+    }
+    .inv-name {
+      font-size: 11px; font-weight: 700; color: var(--text-main);
+      line-height: 1.2; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 8px; width: 100%;
+      overflow: hidden;
+    }
+    .inv-action {
+      width: 100%; padding: 7px 6px; margin-top: auto;
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 11px;
+      background: var(--gold); color: var(--bg-dark);
+      border: none; border-radius: 10px; cursor: pointer;
+      flex-shrink: 0;
+    }
+    .inv-action.equipped {
+      background: var(--border-color); color: var(--text-muted);
+    }
+    .inv-nick-preview {
+      font-size: 12px; font-weight: 800; line-height: 1.1;
+    }
+
+    .inv-icon-svg { width: 36px; height: 36px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; }
+    .inv-icon-svg svg { width: 100%; height: 100%; fill: var(--gold); }
+    .inv-icon-svg img { width: 100%; height: 100%; object-fit: contain; }
+
+    /* История покупок */
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; }
+    .history-left { display: flex; align-items: center; gap: 10px; }
+    .history-icon { font-size: 20px; }
+    .history-name { font-size: 13px; font-weight: 700; color: var(--text-main); }
+    .history-date { font-size: 11px; color: var(--text-muted); }
+    .history-price { font-family: 'Comfortaa', cursive; font-weight: 700; color: var(--red); display: flex; align-items: center; gap: 4px; }
+
+    /* ===== BATTLE ===== */
+    .construction-container { background: var(--bg-dark); border: 2px dashed var(--gold); border-radius: 14px; padding: 60px 20px; text-align: center; position: relative; overflow: hidden; margin-top: 20px; }
+    .construction-tape { position: absolute; top: 20px; left: -20px; right: -20px; background: repeating-linear-gradient(45deg, #f1c40f, #f1c40f 20px, #111 20px, #111 40px); height: 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.5); transform: rotate(-3deg); z-index: 1; }
+    .construction-tape.bottom { top: auto; bottom: 20px; transform: rotate(3deg); }
+    .construction-text { font-family: 'Comfortaa', cursive; font-size: 26px; color: var(--gold); text-shadow: 2px 2px 0 #000; margin: 20px 0; position: relative; z-index: 2; }
+    .construction-sub { font-size: 14px; color: var(--text-muted); position: relative; z-index: 2; }
+
+    /* ===== LEADERBOARD ===== */
+    .lb-row { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+    .lb-row.me { border-color: var(--gold); background: var(--panel-bg); }
+    .lb-left { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .lb-rank { font-family: 'Comfortaa', cursive; font-weight: 700; font-size: 16px; width: 20px; text-align: center; color: var(--gold); }
+    .lb-avatar-wrapper { width: 44px; height: 44px; border-radius: 50%; padding: 2px; background: var(--bg-dark); border: 1px solid var(--border-color); flex-shrink: 0; }
+    .lb-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--panel-bg); color: var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Comfortaa', cursive; font-weight: 700; font-size: 14px; background-size: cover; background-position: center; }
+    .lb-right { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+    .lb-top-line { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
+    .lb-name {
+      font-family: 'Comfortaa', cursive; font-weight: 700; font-size: 13px;
+      color: inherit; line-height: 1.3;
+      white-space: normal; word-break: break-word; overflow: visible;
+    }
+    .lb-top-line {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      flex: 1; min-width: 0;
+    }
+    .lb-group { font-size: 11px; color: var(--text-muted); }
+    .lb-group { font-size: 10px; color: var(--bg-dark); background: var(--text-muted); padding: 2px 6px; border-radius: 10px; font-weight: 700; }
+    .lb-bottom-line { display: flex; align-items: center; }
+    .lb-coins { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; color: var(--gold); display: flex; align-items: center; gap: 4px; }
+    .lb-coins svg { width: 14px; height: 14px; }
+
+    /* ===== HELP ===== */
+    .help-card { background: var(--card-bg); border: 1px solid var(--border-color); border-left: 4px solid var(--gold); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .help-card h3 { color: var(--gold); font-size: 15px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .help-card h3 svg { width: 20px; height: 20px; fill: var(--gold); }
+    .help-card p { font-size: 13px; color: var(--text-main); line-height: 1.5; margin-bottom: 8px; }
+    .help-card p strong { color: var(--gold); }
+    .help-card .error-text { color: #ff8888; font-size: 12px; background: rgba(184, 57, 57, 0.1); padding: 8px; border-radius: 10px; border: 1px dashed var(--red); margin-top: 8px; }
+
+    /* ===== BOTTOM NAV ===== */
+    .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; background: var(--panel-bg); border-top: 2px solid var(--gold); display: flex; z-index: 100; box-shadow: 0 -5px 20px rgba(0,0,0,0.5); }
+    .nav-btn { flex: 1; background: none; border: none; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted); font-family: 'Comfortaa', cursive; font-weight: 700; font-size: 10px; cursor: pointer; transition: 0.2s; }
+    .nav-btn.active { color: var(--gold); background: rgba(196,156,72,0.1); }
+    .nav-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* ===== MODAL & TOAST ===== */
+    .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: var(--gold); color: var(--bg-dark); padding: 10px 20px; font-family: 'Comfortaa', cursive; font-weight: 700; font-size: 14px; z-index: 1000; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; z-index: 2000; backdrop-filter: blur(3px); }
+    .modal-overlay.active { display: flex; }
+    .modal { background: var(--panel-bg); border: 2px solid var(--border-color); border-radius: 14px; padding: 24px; max-width: 320px; width: 90%; text-align: center; box-shadow: 0 15px 30px rgba(0,0,0,0.8); }
+    .modal-title { font-family: 'Comfortaa', cursive; font-weight: 700; font-size: 18px; margin-bottom: 8px; color: var(--text-main); }
+    .modal-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; font-weight: 600; }
+    .modal-price { font-family: 'Comfortaa', cursive; font-weight: 700; font-size: 24px; color: var(--gold); margin-bottom: 20px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .modal-price svg { width: 22px; height: 22px; }
+    .modal-buttons { display: flex; gap: 12px; }
+    .modal-btn { flex: 1; padding: 10px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.3); transition: 0.1s; }
+    .modal-btn:active { transform: translateY(3px); box-shadow: none; }
+    .modal-btn-cancel { background: var(--border-color); color: var(--text-main); }
+    .modal-btn-confirm { background: var(--gold); color: var(--bg-dark); }
+    .prefix-badge { font-family: 'Nunito', sans-serif; font-size: 10px; font-weight: 800; padding: 1px 6px; border: 1px solid currentColor; border-radius: 10px; text-transform: uppercase; }
+    .error-screen { color: var(--red); font-family: 'Comfortaa', cursive; font-size: 16px; text-align: center; padding: 40px 10px; line-height: 1.5; }
+  
+    .nick-gradient {
+      background: linear-gradient(90deg, #2dd4a8, #5b8def, #c084fc, #2dd4a8);
+      background-size: 200% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; color: transparent;
+      animation: nickShine 3s linear infinite; font-weight: 800;
+    }
+    @keyframes nickShine { to { background-position: 200% center; } }
+    .frame-animated { animation: framePulse 2.4s ease-in-out infinite; }
+    @keyframes framePulse { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.25)} }
+    .lb-podium { display:flex; align-items:flex-end; justify-content:center; gap:10px; margin-bottom:20px; }
+    .lb-podium-slot { display:flex; flex-direction:column; align-items:center; width:30%; }
+    .lb-podium-slot.first { width:34%; order:2; }
+    .lb-podium-slot.second { order:1; }
+    .lb-podium-slot.third { order:3; }
+    .lb-crown { font-size:22px; margin-bottom:4px; }
+    .lb-podium-avatar-wrap { border-radius:50%; padding:3px; background:var(--border-color); margin-bottom:8px; position:relative; overflow:visible; }
+
+    /* префикс над аватаркой, не на лице */
+    
+    .lb-podium-slot > .lb-prefix-float {
+      position: static;
+      transform: none;
+      display: inline-block;
+      margin: 0 auto 4px;
+      top: auto; left: auto;
+    }
+    .lb-avatar-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .lb-avatar-stack > .lb-prefix-float {
+      position: static;
+      transform: none;
+      margin-bottom: 4px;
+      top: auto; left: auto;
+    }
+
+    .lb-prefix-float {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      text-transform: uppercase;
+      white-space: nowrap;
+      background: #061612;
+      line-height: 1;
+      max-width: 64px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+    }
+    .lb-podium-avatar-wrap { overflow: visible; }
+    .lb-podium-slot { padding-top: 12px; } /* место под префикс */
+    .lb-podium-slot.first { padding-top: 14px; }
+    .lb-avatar-wrapper, .lb-avatar-stack {
+      position: relative;
+      overflow: visible;
+    }
+    .lb-left { padding-top: 4px; }
+
+    .lb-podium-slot > .lb-prefix-float {
+      position: static;
+      transform: none;
+      display: inline-block;
+      margin: 0 auto 4px;
+      top: auto; left: auto;
+    }
+    .lb-avatar-stack {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .lb-avatar-stack > .lb-prefix-float {
+      position: static;
+      transform: none;
+      margin-bottom: 4px;
+      top: auto; left: auto;
+    }
+
+
+    .lb-podium-slot.first .lb-podium-avatar-wrap {
+      background: linear-gradient(135deg, #f5c542, #2dd4a8);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .lb-podium-avatar {
+      width:64px; height:64px; border-radius:50%; background:var(--panel-bg);
+      background-size:cover; background-position:center;
+      display:flex; align-items:center; justify-content:center;
+      font-family:Comfortaa,cursive; font-weight:700; font-size:18px; color:var(--gold);
+      border:3px solid var(--bg-dark);
+    }
+    .lb-podium-slot.first .lb-podium-avatar { width:76px; height:76px; font-size:22px; }
+    .lb-podium-rank {
+      position:absolute; bottom:-4px; left:50%; transform:translateX(-50%);
+      background:var(--card-bg); border:1.5px solid var(--border-color);
+      border-radius:8px; font-size:11px; font-weight:800; padding:1px 7px;
+    }
+    .lb-podium-slot.first .lb-podium-rank { background:var(--gold-medal); color:#1a1400; border-color:#d4a820; }
+    .lb-podium-name {
+      font-size: 11px; font-weight: 700; text-align: center; margin-bottom: 2px;
+      max-width: 100%; line-height: 1.25; color: inherit;
+      white-space: normal; overflow: visible; text-overflow: unset;
+      word-break: break-word; hyphens: auto;
+    }
+    .lb-podium-slot { overflow: visible; }
+    .lb-podium-name .prefix-badge { display: inline-block; margin-bottom: 2px; }
+    .lb-podium-coins { font-size:13px; font-weight:800; color:var(--gold); display:flex; align-items:center; gap:3px; justify-content:center; }
+    .inv-frame-preview { width:52px; height:52px; border-radius:50%; padding:2px; display:flex; align-items:center; justify-content:center; margin:0 auto 8px; }
+    .inv-frame-inner { width:100%; height:100%; border-radius:50%; background-size:cover; background-position:center; display:flex; align-items:center; justify-content:center; font-family:Comfortaa,cursive; font-size:14px; color:#fff; font-weight:700; }
+    .inv-prefix-preview { font-size:11px; font-weight:800; padding:4px 8px; border:1.5px solid currentColor; border-radius:6px; text-transform:uppercase; margin:0 auto 8px; }
+
+  
+    .lb-subtabs {
+      display: flex; gap: 6px; margin-bottom: 18px;
+      background: var(--bg-dark); padding: 4px; border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+    .lb-subtab {
+      flex: 1; padding: 8px 0; border: none; border-radius: 9px;
+      background: transparent; color: var(--text-muted);
+      font-family: Nunito, sans-serif; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .lb-subtab.active {
+      background: var(--card-bg); color: var(--gold);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .wheel-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 6px 0 24px; position: relative;
+    }
+    .casino-stage {
+      position: relative; width: 100%; max-width: 340px;
+      height: 340px; margin: 0 auto 12px;
+      border-radius: 22px; overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 40%, rgba(45,212,168,0.12) 0%, transparent 55%),
+        radial-gradient(ellipse at center, #0a3d32 0%, #041a14 72%);
+      border: 1px solid rgba(245,197,66,0.25);
+      box-shadow:
+        inset 0 0 50px rgba(0,0,0,0.55),
+        0 0 28px rgba(45,212,168,0.1),
+        0 0 12px rgba(245,197,66,0.08);
+    }
+    .casino-stage::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 18px, rgba(45,212,168,0.03) 18px, rgba(45,212,168,0.03) 19px),
+        repeating-linear-gradient(90deg, transparent, transparent 18px, rgba(45,212,168,0.03) 18px, rgba(45,212,168,0.03) 19px);
+      pointer-events: none; z-index: 1;
+    }
+    /* Шестерёнки: сетка по фону, сцепление, противоположное вращение */
+    .gear-bg {
+      position: absolute; inset: 0; z-index: 1;
+      pointer-events: none; overflow: hidden;
+    }
+    .gear {
+      position: absolute; z-index: 1;
+      width: var(--s, 100px); height: var(--s, 100px);
+      opacity: 0.42;
+      filter: drop-shadow(0 0 6px rgba(45,212,168,0.25));
+      animation: gearCW var(--spd, 12s) linear infinite;
+      transform-origin: 50% 50%;
+    }
+    .gear.ccw { animation-name: gearCCW; }
+    .gear svg { width: 100%; height: 100%; display: block; }
+    .casino-stage.spinning .gear {
+      animation-duration: calc(var(--spd, 12s) * 0.04) !important;
+      opacity: 0.65;
+      filter: drop-shadow(0 0 12px rgba(245,197,66,0.4)) brightness(1.15);
+    }
+    @keyframes gearCW { to { transform: rotate(360deg); } }
+    @keyframes gearCCW { to { transform: rotate(-360deg); } }
+ }
+ }
+ }
+
+    .wheel-plate {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -52%);
+      width: 228px; height: 228px; border-radius: 50%;
+      background: #0a2e26;
+      z-index: 7;
+      box-shadow: 0 0 0 3px #0a2e26;
+    }
+    .wheel-canvas-box {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -52%);
+      width: 220px; height: 220px; z-index: 8;
+    }
+    .wheel-canvas-box canvas {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: #0d332a;
+      opacity: 1;
+      filter: drop-shadow(0 0 12px rgba(245,197,66,0.2));
+    }
+    .wheel-pointer {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      font-size: 26px; z-index: 6;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
+      color: #f5c542;
+    }
+    .casino-stage.spinning .wheel-pointer {
+      animation: pointerShake 0.15s ease-in-out infinite;
+    }
+    @keyframes pointerShake {
+      0%, 100% { transform: translateX(-50%) rotate(-6deg); }
+      50% { transform: translateX(-50%) rotate(6deg); }
+    }
+
+    .fx-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 5;
+    }
+    .neon-ring {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -52%);
+      width: 236px; height: 236px; border-radius: 50%;
+      border: 2px solid rgba(245,197,66,0.35);
+      box-shadow: 0 0 18px rgba(245,197,66,0.2), inset 0 0 18px rgba(45,212,168,0.1);
+      z-index: 3; pointer-events: none;
+    }
+    .casino-stage.spinning .neon-ring {
+      animation: ringPulse 0.4s ease-in-out infinite;
+      border-color: #f5c542;
+      box-shadow: 0 0 28px rgba(245,197,66,0.55), inset 0 0 22px rgba(45,212,168,0.25);
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: translate(-50%, -52%) scale(1); opacity: 1; }
+      50% { transform: translate(-50%, -52%) scale(1.04); opacity: 0.75; }
+    }
+    .spin-label {
+      position: absolute; bottom: 8px; left: 0; right: 0;
+      text-align: center; z-index: 6;
+      font-size: 11px; font-weight: 800; color: #7db8a4;
+      letter-spacing: 2px; text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(45,212,168,0.4);
+    }
+    .casino-stage.spinning .spin-label {
+      color: #f5c542; animation: blink 0.35s step-end infinite;
+      text-shadow: 0 0 14px rgba(245,197,66,0.7);
+    }
+    @keyframes blink { 50% { opacity: 0.25; } }
+
+    .flash-bang {
+      position: absolute; inset: 0; z-index: 7; pointer-events: none;
+      background: radial-gradient(circle, rgba(255,255,200,0.85) 0%, transparent 60%);
+      opacity: 0;
+    }
+    .flash-bang.boom { animation: flashBang 0.55s ease-out forwards; }
+    @keyframes flashBang {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    .wheel-spin-btn {
+      background: linear-gradient(180deg, #ffe07a, #f5c542 40%, #d4a017);
+      color: #06241c; border: none;
+      padding: 14px 40px; border-radius: 14px;
+      font-family: Comfortaa, cursive; font-weight: 700; font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #8a6a0a, 0 0 24px rgba(245,197,66,0.35);
+      position: relative; z-index: 6;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .wheel-spin-btn:disabled {
+      background: var(--border-color); color: var(--text-muted);
+      box-shadow: none; cursor: not-allowed;
+    }
+    .wheel-spin-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #8a6a0a; }
+    .wheel-status {
+      margin-top: 14px; font-size: 13px; color: var(--text-muted);
+      text-align: center; font-weight: 600;
+    }
+    .wheel-extra {
+      margin-top: 6px; font-size: 12px; color: #f5c542; font-weight: 700;
+    }
+    .prize-overlay {
+      position: fixed; inset: 0; z-index: 10000;
+      background: rgba(0,0,0,0.78);
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .prize-overlay.show { display: flex; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .prize-card {
+      background: linear-gradient(160deg, #124a3c, #06241c);
+      border: 2px solid #f5c542;
+      border-radius: 20px; padding: 28px 24px;
+      text-align: center; max-width: 300px; width: 100%;
+      box-shadow: 0 0 50px rgba(245,197,66,0.45), 0 0 20px rgba(45,212,168,0.2);
+      animation: prizePop 0.6s cubic-bezier(0.2, 1.5, 0.4, 1);
+    }
+    @keyframes prizePop {
+      0% { transform: scale(0.2) rotate(-12deg); opacity: 0; }
+      55% { transform: scale(1.12) rotate(3deg); }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+    .prize-card .ico { font-size: 64px; margin-bottom: 8px; filter: drop-shadow(0 0 16px rgba(245,197,66,0.6)); }
+    .prize-card .ttl { font-size: 12px; color: #7db8a4; font-weight: 800; letter-spacing: 2px; }
+    .prize-card .name { font-size: 24px; font-weight: 800; color: #f5c542; margin: 8px 0 16px; font-family: Comfortaa, cursive; }
+    .prize-card button {
+      background: linear-gradient(180deg, #3ee0b8, #2dd4a8);
+      color: #06241c; border: none;
+      padding: 12px 28px; border-radius: 12px; font-weight: 800; cursor: pointer;
+    }
+
+    .nav-btn { position: relative; }
+    .nav-dot {
+      position: absolute; top: 6px; right: 18%;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 0 2px var(--panel-bg, #0d2b22), 0 0 8px rgba(239,68,68,0.7);
+      display: none;
+    }
+    .nav-dot.show { display: block; animation: dotPulse 1.4s ease-in-out infinite; }
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.85; }
+    }
+    .wheel-timer {
+      margin-top: 10px; font-size: 22px; font-weight: 800;
+      color: var(--gold, #2dd4a8); font-family: Comfortaa, cursive;
+      letter-spacing: 1px;
+    }
+
+  
+    .nick-s-gradient {
+      background: linear-gradient(90deg, #2dd4a8, #5b8def, #c084fc, #f472b6, #2dd4a8);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; -webkit-text-fill-color: transparent; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-fill-color: transparent; animation: nickShine 3s linear infinite; font-weight: 800;
+    }
+    .nick-s-gold {
+      background: linear-gradient(90deg, #b45309, #fbbf24, #fef3c7, #fbbf24, #b45309);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; -webkit-text-fill-color: transparent; color: transparent; -webkit-text-fill-color: transparent; animation: nickShine 2.5s linear infinite; font-weight: 800;
+    }
+    .nick-s-fire {
+      background: linear-gradient(90deg, #7f1d1d, #ef4444, #fbbf24, #ef4444, #7f1d1d);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; -webkit-text-fill-color: transparent; color: transparent; -webkit-text-fill-color: transparent; animation: nickShine 2s linear infinite; font-weight: 800;
+    }
+    .nick-s-ocean {
+      background: linear-gradient(90deg, #0e7490, #22d3ee, #2dd4a8, #22d3ee, #0e7490);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; -webkit-text-fill-color: transparent; color: transparent; -webkit-text-fill-color: transparent; -webkit-text-fill-color: transparent; animation: nickShine 3s linear infinite; font-weight: 800;
+    }
+    .nick-s-neon {
+      background: linear-gradient(90deg, #a3e635, #2dd4a8, #38bdf8, #a3e635);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; -webkit-text-fill-color: transparent; color: transparent; -webkit-text-fill-color: transparent; animation: nickShine 2.2s linear infinite; font-weight: 800;
+      filter: drop-shadow(0 0 6px rgba(45,212,168,0.55));
+    }
+    .avatar-stack {
+      position: relative; width: 84px; height: 84px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar-stack .avatar-core {
+      border-radius: 50%; background-size: cover; background-position: center;
+      display: flex; align-items: center; justify-content: center;
+      font-family: Comfortaa, cursive; font-weight: 700; color: var(--gold, #2dd4a8);
+      z-index: 1; overflow: hidden;
+    }
+    .avatar-stack .frame-overlay {
+      position: absolute; z-index: 2; pointer-events: none;
+      left: 50%; top: 50%; object-fit: contain;
+    }
+    @keyframes frameSpinSlow {
+      from { transform: translate(-50%,-50%) rotate(0deg); }
+      to { transform: translate(-50%,-50%) rotate(360deg); }
+    }
+    .frame-overlay.spin { animation: frameSpinSlow 14s linear infinite; }
+
+  
+    .ref-box {
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 14px; padding: 14px; margin: 14px 0;
+    }
+    .ref-box h3 { font-size: 14px; color: var(--gold); margin-bottom: 8px; font-family: Comfortaa, cursive; }
+    .ref-code-row {
+      display: flex; gap: 8px; align-items: center; margin: 8px 0; flex-wrap: wrap;
+    }
+    .ref-code {
+      flex: 1; min-width: 120px; background: var(--panel-bg, #0d2b22);
+      border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px 12px; font-weight: 800; font-size: 18px;
+      letter-spacing: 1px; color: var(--accent); text-align: center;
+    }
+    .ref-btn {
+      background: var(--gold); color: var(--bg-dark); border: none;
+      border-radius: 10px; padding: 10px 12px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .ref-btn.ghost { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); }
+    .ref-input {
+      flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-color);
+      background: var(--panel-bg, #0d2b22); color: var(--text-main); font-size: 14px;
+    }
+    .ref-hint { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-top: 6px; }
+    .ref-friends { margin-top: 10px; font-size: 12px; }
+    .ref-friends div { padding: 6px 0; border-bottom: 1px solid var(--border-color); }
+  
+    /* === Топ: размеры префикс / ФИО / раса === */
+    .lb-prefix-float {
+      position: static !important;
+      transform: none !important;
+      display: inline-block !important;
+      font-size: 10px !important;
+      font-weight: 800 !important;
+      letter-spacing: 0.4px !important;
+      padding: 3px 8px !important;
+      border-radius: 999px !important;
+      border-width: 1.5px !important;
+      text-transform: uppercase !important;
+      white-space: nowrap !important;
+      line-height: 1.15 !important;
+      max-width: 90px !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      background: #0a3d32 !important;
+      box-shadow: 0 0 0 1px rgba(45,212,168,0.25), 0 2px 8px rgba(0,0,0,0.5) !important;
+      margin: 0 auto 6px !important;
+      opacity: 1 !important;
+    }
+    .lb-podium-name {
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      line-height: 1.3 !important;
+      margin-bottom: 4px !important;
+    }
+    .lb-name {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      line-height: 1.35 !important;
+    }
+    .lb-clan-line {
+      font-size: 9px !important;
+      font-weight: 600 !important;
+      opacity: 0.75 !important;
+      line-height: 1.15 !important;
+    }
+    .lb-podium-coins {
+      font-size: 14px !important;
+      margin-bottom: 2px !important;
+    }
+
+  
+    .fold {
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 14px; margin-bottom: 12px; overflow: hidden;
+    }
+    .fold-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; cursor: pointer; user-select: none;
+      font-family: Comfortaa, cursive; font-weight: 700; font-size: 14px; color: var(--gold);
+    }
+    .fold-head .chev { transition: transform .2s; color: var(--text-muted); }
+    .fold.open .fold-head .chev { transform: rotate(180deg); }
+    .fold-body { display: none; padding: 0 14px 14px; }
+    .fold.open .fold-body { display: block; }
+    .quest-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid rgba(26,74,60,.5);
+    }
+    .quest-item:last-child { border-bottom: none; }
+    .quest-item .q-info { flex: 1; min-width: 0; }
+    .quest-item .q-title { font-weight: 700; font-size: 13px; }
+    .quest-item .q-desc { font-size: 11px; color: var(--text-muted); }
+    .quest-item button {
+      border: none; border-radius: 10px; padding: 6px 10px;
+      font-weight: 800; font-size: 11px; cursor: pointer;
+      background: var(--gold); color: #06241c;
+    }
+    .quest-item button:disabled { opacity: .45; cursor: default; }
+    .quest-item .q-reward { font-size: 11px; color: var(--gold); font-weight: 700; white-space: nowrap; }
+    .cup-banner {
+      background: linear-gradient(135deg, rgba(245,197,66,.15), rgba(45,212,168,.1));
+      border: 1px solid rgba(245,197,66,.35); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .cup-banner b { color: var(--gold-medal); }
+    .public-modal {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.72); display: none;
+      align-items: flex-end; justify-content: center;
+    }
+    .public-modal.show { display: flex; }
+    .public-sheet {
+      width: 100%; max-width: 520px; max-height: 85vh; overflow: auto;
+      background: var(--panel-bg); border-radius: 18px 18px 0 0;
+      border: 1px solid var(--border-color); padding: 16px;
+    }
+    .showcase-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .showcase-slot {
+      width: 64px; height: 64px; border-radius: 12px;
+      border: 1px dashed var(--border-color); background: var(--bg-dark);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+  
+    .profile-name { font-size: 14px !important; font-weight: 700 !important; line-height: 1.25 !important; }
+    .balance-big { display: none !important; }
+    .streak-chip {
+      display: flex; flex-direction: column; align-items: center;
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 16px; padding: 12px 16px; margin: 0 auto 12px;
+      min-width: 88px;
+    }
+    .streak-fire { font-size: 28px; line-height: 1; }
+    .streak-num { font-family: Comfortaa, cursive; font-weight: 800; font-size: 20px; color: var(--gold); }
+    .streak-label { font-size: 10px; color: var(--text-muted); text-align: center; max-width: 92px; line-height: 1.15; }
+
+  
+    .profile-top-row {
+      display: flex; align-items: stretch; gap: 10px;
+      margin-bottom: 12px;
+    }
+    .profile-top-row .profile-card {
+      flex: 1; min-width: 0; margin-bottom: 0;
+    }
+    .streak-chip {
+      display: flex !important; flex-direction: column !important;
+      align-items: center !important; justify-content: center !important;
+      width: 72px !important; min-width: 72px !important; max-width: 72px !important;
+      height: auto !important; align-self: stretch;
+      background: var(--card-bg) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 14px !important;
+      padding: 8px 6px !important;
+      margin: 0 !important;
+      box-sizing: border-box;
+    }
+    .streak-fire { font-size: 22px !important; line-height: 1 !important; }
+    .streak-num {
+      font-family: Comfortaa, cursive !important; font-weight: 800 !important;
+      font-size: 16px !important; color: var(--gold) !important; line-height: 1.1 !important;
+    }
+    .streak-label {
+      font-size: 9px !important; color: var(--text-muted) !important;
+      text-align: center !important; line-height: 1.1 !important;
+      max-width: 64px !important;
+    }
+
+  
+    .lb-podium-avatar-wrap, .lb-avatar-wrapper { cursor: pointer; }
+    .lb-podium-avatar-wrap:active, .lb-avatar-wrapper:active { transform: scale(0.96); }
+    .public-modal.show { display: flex; }
+    .public-sheet .pub-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: var(--bg-dark) center/cover no-repeat;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 22px; color: var(--gold);
+      border: 2px solid var(--border-color); flex-shrink: 0;
+    }
+    .public-sheet .showcase-slot img {
+      width: 36px; height: 36px; object-fit: contain;
+    }
+
+  
+    .profile-card.themed,
+    .profile-card.has-bg {
+      position: relative;
+      overflow: hidden;
+      background-size: cover !important;
+      background-position: center !important;
+      isolation: isolate;
+    }
+    .profile-card.themed::before,
+    .profile-card.has-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(6,22,18,0.82), rgba(6,22,18,0.68));
+      z-index: 0;
+      pointer-events: none;
+    }
+    .profile-card.themed > *,
+    .profile-card.has-bg > * {
+      position: relative;
+      z-index: 1;
+    }
+    #tab-profile.has-profile-bg {
+      background-image: none !important;
+      background: transparent !important;
+    }
+
+  
+    .shop-bg-thumb {
+      width: 48px; height: 48px; border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-size: cover; background-position: center;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.2);
+    }
+    .modal.modal-has-bg {
+      background-size: cover !important;
+      background-position: center !important;
+      border-color: rgba(45,212,168,0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .modal.modal-has-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(6,22,18,0.78);
+      z-index: 0;
+      pointer-events: none;
+    }
+    .modal.modal-has-bg > * { position: relative; z-index: 1; }
+
+  
+    .item-icon-svg .shop-bg-thumb,
+    .shop-bg-thumb {
+      width: 48px !important;
+      height: 48px !important;
+      min-width: 48px;
+      min-height: 48px;
+      border-radius: 10px !important;
+      border: 1px solid var(--border-color) !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      display: block !important;
+      flex-shrink: 0;
+    }
+
+  
+    .modal.modal-has-bg {
+      background-color: transparent !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      border: 2px solid rgba(45,212,168,0.45) !important;
+    }
+    .modal.modal-has-bg::before {
+      content: '' !important;
+      position: absolute !important;
+      inset: 0 !important;
+      border-radius: inherit !important;
+      background: rgba(6, 22, 18, 0.55) !important;
+      z-index: 0 !important;
+      pointer-events: none !important;
+    }
+    .modal.modal-has-bg .modal-title,
+    .modal.modal-has-bg .modal-desc,
+    .modal.modal-has-bg .modal-price {
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    }
+
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="app-title">АкадемКоины</div>
+    <div class="balance-chip">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M12 3.5 L15 7.5 L12 11.5 L9 7.5 Z" fill="currentColor"/>
+        <path d="M8 10.5 L11.5 13.5 L8 16.5 L4.5 13.5 Z" fill="currentColor"/>
+        <path d="M16 10.5 L19.5 13.5 L16 16.5 L12.5 13.5 Z" fill="currentColor"/>
+      </svg>
+      <span id="headerBalanceValue">—</span>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div id="loadingScreen" class="rpg-font" style="text-align:center; padding: 50px 0; font-size: 20px; color: var(--gold);">Загрузка...</div>
+
+    <!-- МАГАЗИН -->
+    <div id="tab-shop" class="tab-content">
+      <div class="section-title">Лавка</div>
+      <div id="shopList"></div>
+    </div>
+
+    <!-- ПРОФИЛЬ -->
+    <div id="tab-profile" class="tab-content active">
+      <div class="profile-card" id="profileCard">
+        <div class="avatar-wrapper" id="avatarFrameWrap">
+          <div class="avatar-img" id="profileAvatar">?</div>
+          <label for="avatarUpload" class="avatar-edit-btn">✏️</label>
+          <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+        </div>
+        <div class="profile-info">
+          <div class="profile-name" id="profileName">Загрузка...</div>
+          <div class="profile-group" id="profileGroup"></div>
+          <div id="profileClan" class="clan-badge" style="display:none;"></div>
+        </div>
+        <div class="streak-inline" id="streakChip" title="Серия посещений">
+          <span class="streak-fire">🔥</span>
+          <span class="streak-num" id="streakNum">0</span>
+        </div>
+      </div>
+
+      <div class="cup-banner" id="cupBanner" style="display:none;"></div>
+
+      <div class="fold open" id="foldQuests">
+        <div class="fold-head" onclick="toggleFold('foldQuests')">📋 Задания <span class="chev">▼</span></div>
+        <div class="fold-body" id="questsBox"><div style="color:var(--text-muted);font-size:12px;">Загрузка...</div></div>
+      </div>
+
+      <div class="fold open" id="foldRef">
+        <div class="fold-head" onclick="toggleFold('foldRef')">🤝 Рефералы <span class="chev">▼</span></div>
+        <div class="fold-body">
+
+      <div class="ref-box" id="refBox">
+        <h3>🤝 Код дружбы</h3>
+        <div class="ref-hint">Пригласи друга: он получит <b>+50 АК</b>, ты — <b>+100 АК</b>. Код можно ввести только один раз.</div>
+        <div class="ref-code-row">
+          <div class="ref-code" id="myRefCode">—</div>
+          <button class="ref-btn" type="button" onclick="copyRefCode()">Копировать</button>
+        </div>
+        <div class="ref-code-row">
+          <input class="ref-input" id="myRefLink" readonly value="" onclick="this.select()" onfocus="this.select()" style="font-size:11px;">
+          <button class="ref-btn ghost" type="button" onclick="copyRefLink()">Ссылка</button>
+        </div>
+        <div class="ref-hint" id="refCountHint">Приглашено: 0</div>
+        <div id="refApplyBlock" style="margin-top:12px;">
+          <div class="ref-hint" style="margin-bottom:6px;">Есть код друга? Введи его:</div>
+          <div class="ref-code-row">
+            <input class="ref-input" id="friendRefInput" placeholder="AKxxxx или ID">
+            <button class="ref-btn" type="button" onclick="applyFriendCode()">Активировать</button>
+          </div>
+        </div>
+        <div class="ref-friends" id="refFriendsList"></div>
+      </div>
+
+      </div></div>
+      <div class="fold open" id="foldAchievements">
+        <div class="fold-head" onclick="toggleFold('foldAchievements')">🎨 Оформление <span class="chev">▼</span></div>
+        <div class="fold-body">
+          <div id="achievementsContainer" class="achievements-grid"></div>
+          <div style="font-size:12px;color:var(--text-muted);margin:8px 0 4px;">Витрина (до 6) — тап по достижению ниже</div>
+          <div id="showcaseEditor" class="showcase-row"></div>
+          <div style="font-size:12px;color:var(--text-muted);margin:10px 0 4px;">Твои достижения</div>
+          <div id="allAchievementsPicker" class="showcase-row"></div>
+          <div style="font-size:12px;color:var(--text-muted);margin:12px 0 6px;">Фон карточки</div>
+          <div class="bg-picker" id="bgPicker"></div>
+          <button class="ref-btn" type="button" style="margin-top:10px;" onclick="saveProfilePresentation()">Сохранить витрину и фон</button>
+        </div>
+      </div>
+
+      <div class="fold open" id="foldInv">
+        <div class="fold-head" onclick="toggleFold('foldInv')">🎒 Сумка героя <span class="chev">▼</span></div>
+        <div class="fold-body">
+
+      <!-- СУМКА -->
+      <div class="section-title" style="font-size:16px; text-align:left;">Сумка героя</div>
+      <div id="inventoryContainer"></div>
+
+      <!-- ИСТОРИЯ ПОКУПОК -->
+      <div class="section-title" style="font-size:16px; text-align:left;">История покупок</div>
+      <div id="historyContainer" class="history-list"></div>
+    </div>
+
+    
+        </div><!-- /fold-body inv -->
+      </div><!-- /foldInv -->
+    </div><!-- /tab-profile -->
+
+<!-- БИТВА -->
+    <div id="tab-battle" class="tab-content">
+      <div class="section-title">Битва</div>
+      <div class="construction-container">
+        <div class="construction-tape"></div>
+        <div class="construction-text">В РАЗРАБОТКЕ</div>
+        <div class="construction-sub">Скоро здесь можно будет сразиться за звание лучшего!</div>
+        <div class="construction-tape bottom"></div>
+      </div>
+    </div>
+
+    <!-- ТОП -->
+    <div id="tab-leaderboard" class="tab-content">
+      <div class="section-title">Доска почета</div>
+      <div class="lb-subtabs">
+        <button class="lb-subtab active" data-lb="coins">По АК</button>
+        <button class="lb-subtab" data-lb="refs">По рефералам</button>
+        <button class="lb-subtab" data-lb="clans">По кланам</button>
+      </div>
+      <div id="lbPodium" class="lb-podium"></div>
+      <div id="leaderboardList"></div>
+    </div>
+
+    <!-- ПОМОЩЬ -->
+    
+        <div id="tab-wheel" class="tab-content">
+      <div class="wheel-wrap">
+        <div class="casino-stage" id="casinoStage">
+          <div class="gear-bg">
+            <div class="gear g1" style="--s:100px;--spd:14s;top: -20px; left: -15px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx0" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3ee0b8"/><stop offset="100%" stop-color="#0d4a3c"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx0)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g2 ccw" style="--s:100px;--spd:14s;top: -20px; left: 72px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2dd4a8"/><stop offset="100%" stop-color="#0a3d32"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx1)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g3" style="--s:100px;--spd:14s;top: -20px; left: 159px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1fa87e"/><stop offset="100%" stop-color="#083028"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx2)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g4 ccw" style="--s:90px;--spd:12s;top: -10px; right: -18px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3ee0b8"/><stop offset="100%" stop-color="#0d4a3c"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx3)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g5 ccw" style="--s:100px;--spd:14s;top: 72px; left: -15px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx4" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2dd4a8"/><stop offset="100%" stop-color="#0a3d32"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx4)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g6" style="--s:90px;--spd:11s;top: 160px; left: -10px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx5" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1fa87e"/><stop offset="100%" stop-color="#083028"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx5)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g7" style="--s:100px;--spd:13s;top: 72px; right: -18px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx6" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3ee0b8"/><stop offset="100%" stop-color="#0d4a3c"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx6)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g8 ccw" style="--s:90px;--spd:11s;top: 160px; right: -12px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx7" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2dd4a8"/><stop offset="100%" stop-color="#0a3d32"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx7)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g9" style="--s:100px;--spd:14s;bottom: -22px; left: -15px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx8" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1fa87e"/><stop offset="100%" stop-color="#083028"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx8)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g10 ccw" style="--s:100px;--spd:14s;bottom: -22px; left: 72px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx9" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#3ee0b8"/><stop offset="100%" stop-color="#0d4a3c"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx9)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g11" style="--s:100px;--spd:14s;bottom: -22px; left: 159px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx10" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#2dd4a8"/><stop offset="100%" stop-color="#0a3d32"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx10)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+            <div class="gear g12 ccw" style="--s:95px;--spd:12s;bottom: -18px; right: -16px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gx11" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1fa87e"/><stop offset="100%" stop-color="#083028"/></linearGradient></defs><path d="M87.00,50.00 L96.63,55.89 L96.10,59.17 L85.10,61.71 L84.18,64.16 L90.83,73.29 L89.08,76.11 L77.95,74.25 L76.16,76.16 L78.81,87.14 L76.11,89.08 L66.54,83.10 L64.16,84.18 L62.40,95.33 L59.17,96.10 L52.61,86.91 L50.00,87.00 L44.11,96.63 L40.83,96.10 L38.29,85.10 L35.84,84.18 L26.71,90.83 L23.89,89.08 L25.75,77.95 L23.84,76.16 L12.86,78.81 L10.92,76.11 L16.90,66.54 L15.82,64.16 L4.67,62.40 L3.90,59.17 L13.09,52.61 L13.00,50.00 L3.37,44.11 L3.90,40.83 L14.90,38.29 L15.82,35.84 L9.17,26.71 L10.92,23.89 L22.05,25.75 L23.84,23.84 L21.19,12.86 L23.89,10.92 L33.46,16.90 L35.84,15.82 L37.60,4.67 L40.83,3.90 L47.39,13.09 L50.00,13.00 L55.89,3.37 L59.17,3.90 L61.71,14.90 L64.16,15.82 L73.29,9.17 L76.11,10.92 L74.25,22.05 L76.16,23.84 L87.14,21.19 L89.08,23.89 L83.10,33.46 L84.18,35.84 L95.33,37.60 L96.10,40.83 L86.91,47.39 Z" fill="url(#gx11)" stroke="#041a14" stroke-width="1"/><circle cx="50" cy="50" r="16" fill="#041a14" stroke="#1a9a78" stroke-width="2"/><circle cx="50" cy="50" r="5" fill="#2dd4a8"/></svg></div>
+          </div>
+          <div class="neon-ring"></div>
+          <div class="wheel-plate"></div>
+          <div class="wheel-canvas-box">
+            <div class="wheel-pointer">▼</div>
+            <canvas id="wheelCanvas" width="280" height="280"></canvas>
+          </div>
+          <canvas class="fx-canvas" id="fxCanvas"></canvas>
+          <div class="flash-bang" id="flashBang"></div>
+          <div class="spin-label" id="spinLabel">★ КАЗИНО АКАДЕМКОИНОВ ★</div>
+        </div>
+        <button class="wheel-spin-btn" id="wheelSpinBtn">Крутить</button>
+        <div class="wheel-status" id="wheelStatus">Загрузка...</div>
+        <div class="wheel-extra" id="wheelExtra"></div>
+
+      </div>
+    </div>
+
+    <div class="prize-overlay" id="prizeOverlay">
+      <div class="prize-card">
+        <div class="ico" id="prizeIco">🎁</div>
+        <div class="ttl">ТЫ ВЫБИЛ</div>
+        <div class="name" id="prizeName">—</div>
+        <button type="button" onclick="closePrizeOverlay()">Забрать</button>
+      </div>
+    </div>
+
+<div id="publicModal" class="public-modal" onclick="if(event.target===this)closePublicProfile()">
+      <div class="public-sheet" id="publicSheet"></div>
+    </div>
+
+    <div id="tab-help" class="tab-content">
+      <div class="section-title">Справка</div>
+      
+      <div class="help-card">
+        <h3><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg> Как получить АК?</h3>
+        <p><strong>За посещаемость:</strong> Чем дольше ты ходишь на пары без прогулов, тем больше АК ты получаешь каждый день.</p>
+        <p><strong>За хорошую учёбу:</strong> Сессия, закрытая без долгов и троек, даёт солидную награду.</p>
+        <p><strong>За деятельность:</strong> Участие в конкурсах, соревнованиях и мероприятиях КГСХА щедро вознаграждается.</p>
+      </div>
+
+      <div class="help-card">
+        <h3><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg> Лимиты на товары</h3>
+        <p>У некоторых предметов есть ограничение на покупку. В магазине рядом с названием отображается ваш текущий прогресс (например, <strong>0/1</strong>). Как только лимит исчерпан, кнопка «Купить» станет неактивной.</p>
+      </div>
+
+      <div class="help-card" style="border-left-color: var(--red);">
+        <h3><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg> Не начислились АК?</h3>
+        <p>Если вы уверены, что выполнили условие для получения награды, но баланс не изменился, напишите в бот.</p>
+        <div class="error-text">
+          В сообщении обязательно укажите:<br>
+          1. Ваши ФИО и группу.<br>
+          2. За что именно должны были начислить баллы (посещаемость, сессия, мероприятие).
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn" data-tab="shop">
+      <svg viewBox="0 0 24 24"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      Магазин
+    </button>
+    <button class="nav-btn active" data-tab="profile">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Профиль
+    </button>
+    <button class="nav-btn" data-tab="wheel" id="wheelNavBtn">
+      <span class="nav-dot" id="wheelNavDot"></span>
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/></svg>
+      Колесо
+    </button>
+    <button class="nav-btn" data-tab="leaderboard">
+      <svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+      Топ
+    </button>
+    <button class="nav-btn" data-tab="help">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+      Помощь
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="buyModal">
+      <div class="modal-title" id="modalTitle">Товар</div>
+      <div class="modal-desc" id="modalDesc">Описание</div>
+      <div id="modalCustomFields" style="display:none;text-align:left;margin:12px 0;">
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Название фона</label>
+        <input type="text" id="modalCustomName" maxlength="40" placeholder="Например: Мой закат"
+          style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-dark);color:var(--text-main);margin-bottom:10px;font-size:14px;">
+        <label style="font-size:12px;color:var(--text-muted);display:block;margin-bottom:4px;">Картинка / GIF (до 2.5 МБ)</label>
+        <input type="file" id="modalCustomFile" accept="image/png,image/jpeg,image/webp,image/gif"
+          style="font-size:12px;width:100%;margin-bottom:8px;color:var(--text-muted);">
+        <div id="modalCustomPreview" style="height:90px;border-radius:12px;border:1px solid var(--border-color);background:#0a1a14 center/cover no-repeat;"></div>
+      </div>
+      <div id="modalBgPreview" style="display:none;margin:10px 0;"></div>
+      <div class="modal-price">
+         <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M12 3.5 L15 7.5 L12 11.5 L9 7.5 Z" fill="currentColor"/>
+            <path d="M8 10.5 L11.5 13.5 L8 16.5 L4.5 13.5 Z" fill="currentColor"/>
+            <path d="M16 10.5 L19.5 13.5 L16 16.5 L12.5 13.5 Z" fill="currentColor"/>
+         </svg>
+        <span id="modalPrice">0</span>
+      </div>
+      <div class="modal-buttons">
+        <button class="modal-btn modal-btn-cancel" id="modalCancel">Отмена</button>
+        <button class="modal-btn modal-btn-confirm" id="modalConfirm">Купить</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = '/api/miniapp';
+    let userId = null;
+    let currentLbMode = 'coins';
+    let wheelPrizes = [];
+    let wheelSpinning = false;
+    let wheelNextAt = null;
+    let wheelTimerId = null;
+    let userData = null;
+    let shopItems = [];
+    let pendingPurchase = null;
+
+    const SVGs = {
+      mrs_points: `<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>`,
+      walk_ticket: `<svg viewBox="0 0 24 24"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-1.99.9-1.99 2v4c1.1 0 1.99.9 1.99 2s-.89 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-2-1.46c-1.19.69-2 1.99-2 3.46s.81 2.77 2 3.46V18H4v-2.54c1.19-.69 2-1.99 2-3.46 0-1.48-.8-2.77-1.99-3.46L4 6h16v2.54z"/></svg>`,
+      paid_hour: `<svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>`,
+      merch: `<svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>`,
+      prefix: `<svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`,
+      frame: `<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 7h10v10H7z"/></svg>`,
+      default: `<svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2z"/></svg>`
+    };
+    
+    const CAT_NAMES = {
+      nick_style: 'Стили ника',
+      profile_bg: 'Фоны профиля',
+
+      mrs_points: 'Баллы МРС',
+      walk_ticket: 'Пропуска',
+      paid_hour: 'Доп. время',
+      merch: 'Мерч',
+      prefix: 'Префиксы',
+      frame: 'Рамки',
+      other: 'Разное'
+    
+    };
+
+    const LOGO_SVG = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M12 3.5 L15 7.5 L12 11.5 L9 7.5 Z" fill="currentColor"/>
+      <path d="M8 10.5 L11.5 13.5 L8 16.5 L4.5 13.5 Z" fill="currentColor"/>
+      <path d="M16 10.5 L19.5 13.5 L16 16.5 L12.5 13.5 Z" fill="currentColor"/>
+    </svg>`;
+
+    
+    function localRefCode(uid) {
+      const n = Math.abs(parseInt(uid) || 0);
+      return 'AK' + n.toString(36).toUpperCase().padStart(4, '0');
+    }
+    function localRefLink(code) {
+      return 'https://max.ru/info_kgsxa_bot?start=ref_' + code;
+    }
+    async function loadReferralBlock() {
+      const codeEl = document.getElementById('myRefCode');
+      const linkEl = document.getElementById('myRefLink');
+      const hint = document.getElementById('refCountHint');
+      const applyBlock = document.getElementById('refApplyBlock');
+      const list = document.getElementById('refFriendsList');
+      // мгновенный fallback, чтобы не было «—»
+      const fallback = localRefCode(userId);
+      if (codeEl && (!codeEl.textContent || codeEl.textContent === '—')) codeEl.textContent = fallback;
+      if (linkEl && !linkEl.value) linkEl.value = localRefLink(fallback);
+      try {
+        const res = await fetch(`${API}/referral-info?user_id=${userId}`);
+        const d = res.ok ? await res.json() : {};
+        const code = d.ref_code || (userData && userData.ref_code) || fallback;
+        const link = d.ref_link || localRefLink(code);
+        if (codeEl) codeEl.textContent = code;
+        if (linkEl) linkEl.value = link;
+        if (hint) hint.textContent = `Приглашено друзей: ${d.ref_count != null ? d.ref_count : 0}`;
+        let lsUsed = false;
+        try { lsUsed = localStorage.getItem('ref_used_' + userId) === '1'; } catch (_) {}
+        const used = !!(d.already_used || d.referred_by || userData?.referred_by || lsUsed);
+        if (used) { try { localStorage.setItem('ref_used_' + userId, '1'); } catch (_) {} }
+        if (applyBlock) applyBlock.style.display = used ? 'none' : 'block';
+        if (used && userData) userData.referred_by = d.referred_by || userData.referred_by || true;
+        if (list) {
+          if (d.friends && d.friends.length) {
+            list.innerHTML = '<div style="color:var(--gold);font-weight:700;margin-bottom:4px;">Твои друзья</div>' +
+              d.friends.map(f => `<div>${f.name || f.user_id} <span style="color:var(--text-muted)">${f.group_name || ''}</span></div>`).join('');
+          } else list.innerHTML = '';
+        }
+        if (userData) {
+          userData.ref_code = code;
+          userData.ref_link = link;
+        }
+      } catch (e) {
+        console.warn('referral', e);
+        if (codeEl) codeEl.textContent = fallback;
+        if (linkEl) linkEl.value = localRefLink(fallback);
+        if (userData?.referred_by && applyBlock) applyBlock.style.display = 'none';
+      }
+      // финальный страховочный hide
+      if ((userData?.referred_by || (typeof localStorage !== 'undefined' && localStorage.getItem('ref_used_' + userId))) && applyBlock) {
+        applyBlock.style.display = 'none';
+      }
+    }
+
+    function robustCopy(text) {
+      return new Promise((resolve) => {
+        if (!text) return resolve(false);
+        // 1) Clipboard API
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => resolve(true)).catch(() => {
+            // 2) fallback textarea
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.left = '-9999px';
+              document.body.appendChild(ta);
+              ta.select();
+              ta.setSelectionRange(0, text.length);
+              const ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+              resolve(!!ok);
+            } catch (e) {
+              resolve(false);
+            }
+          });
+          return;
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          resolve(!!ok);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    function showCopyModal(title, text) {
+      let modal = document.getElementById('copyModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'copyModal';
+        modal.innerHTML = `
+          <div style="position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;">
+            <div style="background:#12352b;border:1px solid #1a4a3c;border-radius:16px;padding:16px;max-width:360px;width:100%;">
+              <div id="copyModalTitle" style="font-weight:800;color:#2dd4a8;margin-bottom:8px;"></div>
+              <textarea id="copyModalText" readonly style="width:100%;min-height:70px;padding:10px;border-radius:10px;border:1px solid #1a4a3c;background:#0d2b22;color:#e8faf3;font-size:13px;"></textarea>
+              <div style="font-size:11px;color:#7db8a4;margin:8px 0;">Зажми текст → «Копировать». В MAX буфер обмена часто глючит.</div>
+              <button type="button" onclick="document.getElementById('copyModal').remove()" style="width:100%;padding:10px;border:none;border-radius:10px;background:#2dd4a8;color:#06241c;font-weight:800;">Закрыть</button>
+            </div>
+          </div>`;
+        document.body.appendChild(modal);
+      }
+      modal.querySelector('#copyModalTitle').textContent = title;
+      const ta = modal.querySelector('#copyModalText');
+      ta.value = text;
+      setTimeout(() => { ta.focus(); ta.select(); }, 50);
+    }
+
+    async function copyRefCode() {
+      const c = (document.getElementById('myRefCode')?.textContent || '').trim();
+      if (!c || c === '—') return;
+      const ok = await robustCopy(c);
+      if (ok) showToast('Код скопирован: ' + c);
+      else {
+        showToast('Скопируй код вручную');
+        showCopyModal('Твой код дружбы', c);
+      }
+    }
+    async function copyRefLink() {
+      const c = (document.getElementById('myRefLink')?.value || '').trim();
+      if (!c) return;
+      const ok = await robustCopy(c);
+      // В MAX иногда в буфер попадает мусор (EQC…) — всегда покажем окно с правильной ссылкой
+      if (ok) showToast('Ссылка скопирована');
+      showCopyModal('Реферальная ссылка', c);
+    }
+    async function applyFriendCode() {
+      const input = document.getElementById('friendRefInput');
+      const applyBlock = document.getElementById('refApplyBlock');
+      const code = (input?.value || '').trim();
+      if (!code) return showToast('Введи код');
+      try {
+        const res = await fetch(`${API}/apply-referral`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: parseInt(userId, 10), refCode: code })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(d.error || 'Не удалось');
+          if (d.already_used && applyBlock) applyBlock.style.display = 'none';
+          return;
+        }
+        showToast(`+${d.bonus || 50} АК за код дружбы!`);
+        if (input) input.value = '';
+        if (applyBlock) applyBlock.style.display = 'none';
+        if (userData) userData.referred_by = d.referred_by || true;
+        try { localStorage.setItem('ref_used_' + userId, '1'); } catch (_) {}
+        await trackMiniappOpenOnce();
+        if (typeof profileBgId !== 'undefined') userData.bg_id = profileBgId;
+                await loadProfile();
+        await loadReferralBlock();
+      } catch (e) {
+        showToast('Ошибка сети');
+      }
+    }
+
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    
+    const NICK_GRADIENTS = {
+      gradient: 'linear-gradient(90deg, #2dd4a8, #5b8def, #c084fc, #f472b6, #2dd4a8)',
+      gold: 'linear-gradient(90deg, #b45309, #fbbf24, #fef3c7, #fbbf24, #b45309)',
+      fire: 'linear-gradient(90deg, #7f1d1d, #ef4444, #fbbf24, #ef4444, #7f1d1d)',
+      ocean: 'linear-gradient(90deg, #0e7490, #22d3ee, #2dd4a8, #22d3ee, #0e7490)',
+      neon: 'linear-gradient(90deg, #a3e635, #2dd4a8, #38bdf8, #a3e635)'
+    };
+    function applyNickStyle(name, style) {
+      const safe = escapeHtml(name || '—');
+      if (!style) return safe;
+      let grad = null;
+      let cls = 'nick-styled';
+      if (typeof style === 'string' && NICK_GRADIENTS[style]) {
+        grad = NICK_GRADIENTS[style];
+        cls = 'nick-s-' + style + ' nick-styled';
+      } else if (typeof style === 'string' && style.includes('gradient')) {
+        grad = style;
+      } else if (style && typeof style === 'object') {
+        const key = style.style || style.name || style.id;
+        if (key && NICK_GRADIENTS[key]) { grad = NICK_GRADIENTS[key]; cls = 'nick-s-' + key + ' nick-styled'; }
+        else if (style.gradient) grad = style.gradient;
+      }
+      if (!grad) return safe;
+      return `<span class="${cls}" style="background:${grad};background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:800;animation:nickShine 2.8s linear infinite;display:inline;">${safe}</span>`;
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function prefixFloatHtml(prefixMeta) {
+      if (!prefixMeta || !prefixMeta.text) return '';
+      const col = prefixMeta.color || '#2dd4a8';
+      return `<span class="lb-prefix-float" style="color:${col};border-color:${col};background:rgba(10,61,50,0.95);">${escapeHtml(String(prefixMeta.text))}</span>`;
+    }
+
+    function resolveNickStyle(u) {
+      if (!u) return null;
+      if (u.nick_style) return u.nick_style;
+      const pm = (v) => {
+        if (!v) return null;
+        if (typeof v === 'object') return v;
+        try { return JSON.parse(v); } catch { return null; }
+      };
+      const m = pm(u.nickStyleItem?.metadata) || pm(u.nick_style_meta) || pm(u.frame?.nick_style);
+      if (m?.style) return m.style;
+      if (m?.gradient) return m.gradient;
+      return null;
+    }
+    function renderNick(name, prefixMeta, nickStyle) {
+      let html = '';
+      if (prefixMeta) {
+        html += `<span class="prefix-badge" style="color:${prefixMeta.color};border-color:${prefixMeta.color}">${escapeHtml(prefixMeta.text)}</span> `;
+      }
+      html += applyNickStyle(name || '—', nickStyle);
+      return html;
+    }
+    function applyFrameToStack(wrapEl, coreEl, overlayEl, frameMeta, imageUrl, user) {
+      if (!wrapEl || !coreEl) return;
+      const meta = frameMeta || {};
+      const type = meta.type || ((imageUrl || meta.image_url) && (meta.scale || meta.avatarSize) ? 'overlay' : (meta.border ? 'css' : null));
+      if (overlayEl) { overlayEl.style.display = 'none'; overlayEl.classList.remove('spin'); overlayEl.removeAttribute('src'); }
+      coreEl.style.border = '';
+      coreEl.style.boxShadow = '';
+      wrapEl.classList.remove('frame-animated');
+      if (user?.avatar_url) {
+        coreEl.style.backgroundImage = `url(${user.avatar_url})`;
+        coreEl.textContent = '';
+      } else {
+        coreEl.style.backgroundImage = 'none';
+        coreEl.style.background = getAvatarColor(user?.user_id || userId);
+        coreEl.textContent = getInitials(user?.nickname || user?.full_name);
+      }
+      if (type === 'overlay' && (imageUrl || meta.image_url)) {
+        const src = imageUrl || meta.image_url;
+        const scale = meta.scale || 130;
+        const ox = meta.offsetX || 0;
+        const oy = meta.offsetY || 0;
+        const avSize = meta.avatarSize || 72;
+        coreEl.style.width = avSize + '%';
+        coreEl.style.height = avSize + '%';
+        coreEl.style.position = 'absolute';
+        coreEl.style.left = '50%';
+        coreEl.style.top = '50%';
+        coreEl.style.transform = 'translate(-50%,-50%)';
+        if (overlayEl) {
+          overlayEl.src = src;
+          overlayEl.style.display = 'block';
+          overlayEl.style.width = scale + '%';
+          overlayEl.style.height = scale + '%';
+          overlayEl.style.left = '50%';
+          overlayEl.style.top = '50%';
+          overlayEl.style.transform = `translate(calc(-50% + ${ox}%), calc(-50% + ${oy}%))`;
+          if (meta.animated) overlayEl.classList.add('spin');
+        }
+      } else if (meta.border || meta.shadow) {
+        coreEl.style.width = '100%';
+        coreEl.style.height = '100%';
+        coreEl.style.position = 'relative';
+        coreEl.style.left = ''; coreEl.style.top = ''; coreEl.style.transform = '';
+        if (meta.border) { if (wrapEl.style) wrapEl.style.border = 'none'; coreEl.style.border = meta.border; }
+        if (meta.shadow) coreEl.style.boxShadow = meta.shadow;
+        if (meta.animated) wrapEl.classList.add('frame-animated');
+      } else {
+        coreEl.style.width = '100%';
+        coreEl.style.height = '100%';
+        coreEl.style.position = 'relative';
+        coreEl.style.transform = '';
+      }
+    }
+
+
+    function getAvatarColor(id) {
+      const hue = (parseInt(id) * 137) % 360;
+      return `hsl(${hue}, 40%, 30%)`; 
+    }
+    
+    function getInitials(name) {
+      if (!name) return '?';
+      return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    }
+
+    
+    document.querySelectorAll('.lb-subtab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lb-subtab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentLbMode = btn.dataset.lb;
+        loadLeaderboard(currentLbMode);
+      });
+    });
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        const tab = document.getElementById('tab-' + btn.dataset.tab);
+        if (tab) tab.classList.add('active');
+        if (btn.dataset.tab === 'shop') loadShop();
+        if (btn.dataset.tab === 'profile') { loadProfile(); loadQuests(); loadClanCupBanner(); loadProfilePresentation(); }
+        if (btn.dataset.tab === 'leaderboard') loadLeaderboard(currentLbMode);
+        if (btn.dataset.tab === 'wheel') loadWheel();
+      });
+    });
+
+    function bgVisualStyle(meta = {}, fallbackImage) {
+      const img = meta.image_url || fallbackImage || '';
+      const css = meta.css || '';
+      if (img) return `background-image:url(${img});background-size:cover;background-position:center;background-color:#0a1a14;`;
+      if (css) {
+        // linear-gradient works as background-image
+        if (css.includes('gradient') || css.includes('url(')) {
+          return `background-image:${css};background-size:cover;background-position:center;background-color:#0a1a14;`;
+        }
+        return `background:${css};`;
+      }
+      return 'background:#12352b;';
+    }
+    async function loadShop() {
+      if (!userData) return;
+      try {
+        const res = await fetch(`${API}/shop?user_id=${userId}`);
+        if (!res.ok) throw new Error('Ошибка магазина');
+        shopItems = await res.json();
+        
+        const container = document.getElementById('shopList');
+        const grouped = {};
+        shopItems.forEach(item => {
+          if (!grouped[item.category]) grouped[item.category] = [];
+          grouped[item.category].push(item);
+        });
+        
+        let html = '';
+        for (const [cat, items] of Object.entries(grouped)) {
+          html += `<div class="category-header">${SVGs[cat] || SVGs.default} ${CAT_NAMES[cat] || cat}</div>`;
+          
+          items.forEach(item => {
+            const limitReached = !item.canBuy;
+            const badge = item.max_per_user > 0 ? `<span class="badge-limit">${item.purchasedCount}/${item.max_per_user}</span>` : '';
+            let btn = limitReached ? `<button class="item-buy" disabled>Куплено</button>` 
+                    : `<button class="item-buy" data-item-id="${item.id}">Купить</button>`;
+            if (!limitReached && (userData?.coins || 0) < item.price) btn = `<button class="item-buy" disabled>Нет АК</button>`;
+
+            let iconHtml = SVGs[cat] || SVGs.default;
+            if (cat === 'profile_bg') {
+              let meta = item.metadata || {};
+              if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch(e) { meta = {}; } }
+              iconHtml = `<div class="shop-bg-thumb" style="${bgVisualStyle(meta, item.image_url)}" title="${item.name}"></div>`;
+            }
+            else if (item.image_url) {
+              iconHtml = `<img src="${item.image_url}" alt="${item.name}">`;
+            }
+            else if (cat === 'frame' && item.metadata) {
+              const fStyle = `border: ${item.metadata.border}; box-shadow: ${item.metadata.shadow};`;
+              let inner = userData.avatar_url
+                ? `<div style="width:100%;height:100%;border-radius:50%;background:url(${userData.avatar_url}) center/cover;"></div>`
+                : `<div style="width:100%;height:100%;border-radius:50%;background:${getAvatarColor(userId)};display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;">${getInitials(userData.nickname || userData.full_name)}</div>`;
+              iconHtml = `<div class="shop-frame-preview" style="${fStyle}">${inner}</div>`;
+            }
+            else if (cat === 'prefix' && item.metadata) {
+              const pStyle = `color: ${item.metadata.color}; border-color: ${item.metadata.color};`;
+              iconHtml = `<div class="shop-prefix-preview" style="${pStyle}">${item.metadata.text}</div>`;
+            }
+            else if (cat === 'profile_bg') {
+              let meta = item.metadata || {};
+              if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch(e) { meta = {}; } }
+              const bgStyle = bgVisualStyle(meta, item.image_url);
+              iconHtml = `<div class="shop-bg-thumb" style="${bgStyle}" title="${item.name}"></div>`;
+            }
+
+            let limitHtml = '';
+            if (item.max_per_user > 0) {
+              limitHtml = `<div class="item-limits">Максимум: ${item.max_per_user} шт.</div>`;
+            }
+
+            html += `
+              <div class="item-card">
+                <div class="item-icon-svg">${iconHtml}</div>
+                <div class="item-info">
+                  <div class="item-name">${item.name} ${badge}</div>
+                  <div class="item-desc">${item.description || ''}</div>
+                  ${limitHtml}
+                  <div class="item-price">${LOGO_SVG} ${item.price}</div>
+                </div>
+                ${btn}
+              </div>
+            `;
+          });
+        }
+        container.innerHTML = html;
+        container.querySelectorAll('.item-buy[data-item-id]').forEach(b => b.addEventListener('click', () => openModal(b.dataset.itemId)));
+      } catch (e) {
+        document.getElementById('shopList').innerHTML = `<div class="error-screen">Ошибка загрузки магазина.<br><small>${e.message}</small></div>`;
+      }
+    }
+
+    function openModal(itemId) {
+      pendingPurchase = shopItems.find(i => i.id === itemId);
+      if (!pendingPurchase) return;
+      const modal = document.getElementById('buyModal') || document.querySelector('#modalOverlay .modal');
+      const prev = document.getElementById('modalBgPreview');
+      if (prev) { prev.style.display = 'none'; prev.innerHTML = ''; }
+      const customBox = document.getElementById('modalCustomFields');
+      const isCustom = pendingPurchase.id === 'bg_custom_make' || !!(pendingPurchase.metadata && (pendingPurchase.metadata.custom === true || pendingPurchase.metadata.custom === 1 || pendingPurchase.metadata.custom === 'true'));
+
+      if (modal) {
+        modal.classList.remove('modal-has-bg');
+        modal.style.removeProperty('background-image');
+        modal.style.removeProperty('background');
+        modal.style.removeProperty('background-size');
+        modal.style.removeProperty('background-position');
+        modal.style.removeProperty('background-color');
+      }
+
+      document.getElementById('modalTitle').textContent = pendingPurchase.name;
+      document.getElementById('modalDesc').textContent = pendingPurchase.description || '';
+      const priceEl = document.getElementById('modalPrice');
+      if (priceEl) priceEl.textContent = pendingPurchase.price;
+
+      window._customBgDataUrl = null;
+      if (customBox) {
+        customBox.style.display = isCustom ? 'block' : 'none';
+        const nameInp = document.getElementById('modalCustomName');
+        const fileInp = document.getElementById('modalCustomFile');
+        const prevBox = document.getElementById('modalCustomPreview');
+        if (nameInp) nameInp.value = '';
+        if (fileInp) fileInp.value = '';
+        if (prevBox) { prevBox.style.backgroundImage = ''; prevBox.style.background = '#0a1a14'; }
+      }
+
+      if (!isCustom && pendingPurchase.category === 'profile_bg' && modal) {
+        let meta = pendingPurchase.metadata || {};
+        if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch(e) { meta = {}; } }
+        const img = meta.image_url || pendingPurchase.image_url || '';
+        const cssBg = meta.css || '';
+        modal.classList.add('modal-has-bg');
+        if (img) {
+          modal.style.setProperty('background-image', `url("${img}")`, 'important');
+          modal.style.setProperty('background-size', 'cover', 'important');
+          modal.style.setProperty('background-position', 'center', 'important');
+        } else if (cssBg) {
+          modal.style.setProperty('background-image', cssBg, 'important');
+        }
+      }
+
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    document.getElementById('modalCustomFile')?.addEventListener('change', (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('Максимум 2.5 МБ');
+        ev.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        window._customBgDataUrl = reader.result;
+        const prevBox = document.getElementById('modalCustomPreview');
+        if (prevBox) {
+          prevBox.style.backgroundImage = `url(${reader.result})`;
+          prevBox.style.backgroundSize = 'cover';
+          prevBox.style.backgroundPosition = 'center';
+        }
+        const modal = document.getElementById('buyModal');
+        if (modal) {
+          modal.classList.add('modal-has-bg');
+          modal.style.setProperty('background-image', `url("${reader.result}")`, 'important');
+          modal.style.setProperty('background-size', 'cover', 'important');
+          modal.style.setProperty('background-position', 'center', 'important');
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('modalCancel').onclick = () => {
+      document.getElementById('modalOverlay').classList.remove('active');
+      const modal = document.getElementById('buyModal');
+      if (modal) { modal.classList.remove('modal-has-bg'); modal.style.backgroundImage = ''; }
+    };
+
+    document.getElementById('modalConfirm').onclick = async () => {
+      if (!pendingPurchase) return;
+      const btn = document.getElementById('modalConfirm');
+      btn.disabled = true; btn.textContent = '...';
+      try {
+        const isCustom = pendingPurchase.id === 'bg_custom_make' || !!(pendingPurchase.metadata && (pendingPurchase.metadata.custom === true || pendingPurchase.metadata.custom === 1 || pendingPurchase.metadata.custom === 'true'));
+        if (isCustom) {
+          const title = (document.getElementById('modalCustomName')?.value || '').trim();
+          if (!title) { showToast('Введи название'); btn.disabled = false; btn.textContent = 'Купить'; return; }
+          if (!window._customBgDataUrl) { showToast('Выбери картинку'); btn.disabled = false; btn.textContent = 'Купить'; return; }
+          const res = await fetch(`${API}/buy-custom-bg`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, name: title, dataUrl: window._customBgDataUrl })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) { showToast(data.error || 'Ошибка'); return; }
+          showToast('Фон «' + title + '» в сумке!');
+          userData.coins = data.newBalance;
+          updateBalance();
+          profileBgId = data.bg_id;
+          if (userData) userData.bg_id = data.bg_id;
+          applyProfileBg();
+          loadShop();
+          loadProfile();
+          loadProfilePresentation();
+          document.getElementById('modalOverlay').classList.remove('active');
+          const modal = document.getElementById('buyModal');
+          if (modal) { modal.classList.remove('modal-has-bg'); modal.style.backgroundImage = ''; }
+          window._customBgDataUrl = null;
+          return;
+        }
+        const res = await fetch(`${API}/buy`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, itemId: pendingPurchase.id })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showToast('Сделка совершена!');
+          userData.coins = data.newBalance;
+          updateBalance();
+          loadShop();
+          if (pendingPurchase?.category === 'profile_bg') {
+            loadProfileBgs();
+            loadProfilePresentation();
+          }
+          document.getElementById('modalOverlay').classList.remove('active');
+          const modal = document.getElementById('buyModal');
+          if (modal) { modal.classList.remove('modal-has-bg'); modal.style.backgroundImage = ''; }
+        } else showToast(data.error || 'Ошибка');
+      } catch(e) {
+        showToast('Ошибка сети');
+      } finally { btn.disabled = false; btn.textContent = 'Купить'; }
+    };
+
+    
+    async function trackMiniappOpenOnce() {
+      try {
+        if (!userId) return;
+        const key = 'miniapp_tracked_' + userId + '_' + new Date().toDateString();
+        // не чаще 1 раза за загрузку страницы (sessionStorage)
+        await fetch(`${API}/track-open`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: parseInt(userId, 10) })
+        });
+      } catch (_) {}
+    }
+
+
+    const CLANS = {
+      '2': { id: 'leprechaun', name: 'Лепреконы', tag: 'Лепрекон', emoji: '🍀' },
+      '3': { id: 'golem', name: 'Каменные големы', tag: 'Голем', emoji: '🪨' },
+      '4': { id: 'elf', name: 'Лесные эльфы', tag: 'Эльф', emoji: '🧝' },
+      '5': { id: 'werewolf', name: 'Оборотни', tag: 'Оборотень', emoji: '🐺' },
+      '6': { id: 'dwarf', name: 'Дварфы-изобретатели', tag: 'Дварф', emoji: '⚙️' },
+      '7': { id: 'elemental', name: 'Громовые элементали', tag: 'Элементаль', emoji: '⚡' },
+      '8': { id: 'lich', name: 'Личи', tag: 'Лич', emoji: '💀' }
+    };
+    function getClan(facultyId, serverClan) {
+      if (serverClan && serverClan.tag) return serverClan;
+      if (facultyId == null || facultyId === '') return null;
+      return CLANS[String(facultyId)] || null;
+    }
+    function renderClanBadge(clan) {
+      const el = document.getElementById('profileClan');
+      if (!el) return;
+      if (!clan) { el.style.display = 'none'; el.textContent = ''; return; }
+      el.style.display = 'inline-flex';
+      el.className = 'clan-badge ' + (clan.id || '');
+      el.innerHTML = `${clan.emoji || ''} ${clan.tag || clan.name}`;
+      el.title = clan.name || '';
+    }
+
+    
+    
+        let PROFILE_BGS = [
+      { id: 'none', name: 'Нет', css: '' }
+    ];
+    async function loadProfileBgs() {
+      try {
+        const r = await fetch(`${API}/profile-bgs`);
+        const list = await r.json();
+        if (Array.isArray(list) && list.length) {
+          PROFILE_BGS = [{ id: 'none', name: 'Нет', css: '' }, ...list.map(b => ({
+            id: b.id, name: b.name || b.id, css: b.css || '', image_url: b.image_url || null, label: b.name
+          }))];
+        }
+      } catch (_) {}
+      renderBgPicker();
+      applyProfileBg();
+    }
+
+    let profileShowcase = [];
+    let profileBgId = 'none';
+    let myAchievementsCache = [];
+
+    function renderBgPicker() {
+      const el = document.getElementById('bgPicker');
+      if (!el) return;
+      el.innerHTML = PROFILE_BGS.map(b => {
+        const active = profileBgId === b.id ? 'active' : '';
+        let style = 'background:var(--card-bg)';
+        if (b.image_url) style = `background-image:url(${b.image_url});background-size:cover;background-position:center`;
+        else if (b.css) style = `background-image:${b.css}`;
+        return `<div class="bg-swatch ${active}" title="${b.name || b.label || b.id}" style="${style}" onclick="selectBg('${b.id}')"></div>`;
+      }).join('');
+    }
+    function selectBg(id) {
+      profileBgId = id;
+      if (userData) userData.bg_id = id;
+      applyProfileBg();
+      renderBgPicker();
+    }
+    function applyProfileBg() {
+      const card = document.querySelector('#tab-profile .profile-card') || document.getElementById('profileCard');
+      const tab = document.getElementById('tab-profile');
+      // снять фон со всей вкладки (старое поведение)
+      if (tab) {
+        tab.style.backgroundImage = '';
+        tab.style.background = '';
+        tab.classList.remove('has-profile-bg');
+      }
+      if (!card) return;
+      const bg = (typeof PROFILE_BGS !== 'undefined' ? PROFILE_BGS : []).find(b => b.id === profileBgId);
+      if (!bg || bg.id === 'none' || (!bg.css && !bg.image_url)) {
+        card.style.backgroundImage = '';
+        card.style.background = '';
+        card.classList.remove('themed', 'has-bg');
+        return;
+      }
+      card.classList.add('themed', 'has-bg');
+      if (bg.image_url) {
+        card.style.backgroundImage = `url(${bg.image_url})`;
+        card.style.backgroundSize = 'cover';
+        card.style.backgroundPosition = 'center';
+      } else if (bg.css) {
+        card.style.backgroundImage = (bg.css.includes('gradient') || bg.css.includes('url')) ? bg.css : '';
+        if (!card.style.backgroundImage) card.style.background = bg.css;
+        else {
+          card.style.backgroundSize = 'cover';
+          card.style.backgroundPosition = 'center';
+        }
+      }
+    }
+
+
+    function renderShowcaseEditor() {
+      const el = document.getElementById('showcaseEditor');
+      if (!el) return;
+      const slots = [];
+      for (let i = 0; i < 6; i++) {
+        const a = profileShowcase[i];
+        if (a) {
+          const ic = a.icon || '🏅';
+          const inner = (String(ic).startsWith('/')||String(ic).startsWith('http')||String(ic).startsWith('data:')) ? `<img src="${ic}" style="width:32px;height:32px;object-fit:contain;">` : ic;
+          slots.push(`<div class="showcase-slot" title="${escapeHtml(a.title || a.name || '')}">${inner}<button class="rm" type="button" onclick="removeShowcase(${i})">×</button></div>`);
+        } else {
+          slots.push('<div class="showcase-slot empty">+</div>');
+        }
+      }
+      el.innerHTML = slots.join('');
+      const pick = document.getElementById('allAchievementsPicker');
+      if (pick) {
+        pick.innerHTML = (myAchievementsCache || []).map(a =>
+          (() => { const ic = a.icon || '🏅'; const inner = (String(ic).startsWith('/')||String(ic).startsWith('http')||String(ic).startsWith('data:')) ? `<img src="${ic}" style="width:32px;height:32px;object-fit:contain;">` : ic; return `<div class="showcase-slot" title="${escapeHtml(a.title || a.name || '')}" onclick='addToShowcase(${JSON.stringify({id:a.id,icon:a.icon,title:a.title||a.name})})'>${inner}</div>`; })()
+        ).join('') || '<span style="color:var(--text-muted);font-size:12px;">Пока нет достижений</span>';
+      }
+    }
+    function addToShowcase(a) {
+      if (profileShowcase.find(x => x.id === a.id)) return showToast('Уже в витрине');
+      if (profileShowcase.length >= 6) return showToast('Максимум 6');
+      profileShowcase.push(a);
+      renderShowcaseEditor();
+    }
+    function removeShowcase(i) {
+      profileShowcase.splice(i, 1);
+      renderShowcaseEditor();
+    }
+    
+    
+
+
+    async function saveProfilePresentation() {
+      try {
+        const r = await fetch(`${API}/profile-settings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: parseInt(userId, 10),
+            showcase: profileShowcase,
+            bg_id: profileBgId
+          })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) return showToast(j.error || 'Ошибка');
+        showToast('Профиль сохранён');
+        applyProfileBg();
+      } catch (e) { showToast('Ошибка сохранения'); }
+    }
+    async function loadProfilePresentation() {
+      try {
+        await loadProfileBgs();
+        let j = {};
+        try {
+          const r = await fetch(`${API}/public-profile?user_id=${userId}`);
+          j = await r.json();
+        } catch (_) {}
+        // достижения надёжнее из coins-profile (если уже грузили — в кэше)
+        if (!myAchievementsCache.length) {
+          try {
+            const r2 = await fetch(`${API}/coins-profile?user_id=${userId}`);
+            const d2 = await r2.json();
+            if (Array.isArray(d2.achievements) && d2.achievements.length) {
+              myAchievementsCache = d2.achievements.map(a => ({
+                id: a.id,
+                title: a.title || a.name || a.id,
+                name: a.title || a.name || a.id,
+                icon: a.icon || '🏆',
+                description: a.description || '',
+                color: a.color || '#f5c542'
+              }));
+            }
+          } catch (_) {}
+        }
+        if (Array.isArray(j.achievements) && j.achievements.length && !myAchievementsCache.length) {
+          myAchievementsCache = j.achievements;
+        }
+        profileShowcase = Array.isArray(j.showcase) ? j.showcase.slice(0, 6) : profileShowcase;
+        profileBgId = j.bg || profileBgId || 'none';
+        if (j.bg_css || j.bg_image) {
+          // подставим в список фонов на лету
+          if (typeof PROFILE_BGS !== 'undefined' && profileBgId && profileBgId !== 'none') {
+            const exists = PROFILE_BGS.find(b => b.id === profileBgId);
+            if (!exists) PROFILE_BGS.push({ id: profileBgId, name: 'Свой', css: j.bg_css || '', image_url: j.bg_image || '' });
+          }
+        }
+        renderBgPicker();
+        renderShowcaseEditor();
+        applyProfileBg();
+      } catch (e) { console.warn('loadProfilePresentation', e); }
+    }
+
+
+    function toggleFold(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    async function loadQuests() {
+      if (!userId) return;
+      try {
+        const res = await fetch(`${API}/quests?user_id=${userId}`);
+        const data = await res.json();
+        const box = document.getElementById('questsBox');
+        if (!box) return;
+        let html = '<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">Ежедневные</div>';
+        (data.daily || []).forEach(q => {
+          let btn = '';
+          if (q.claimed) btn = '<button disabled>Готово</button>';
+          else if (q.done) btn = `<button onclick="claimQuest('${q.id}')">+${q.reward} АК</button>`;
+          else btn = '<button disabled>Не выполнено</button>';
+          html += `<div class="quest-item"><div style="font-size:20px;width:28px;text-align:center;">${(q.icon||'📋').startsWith('/')?`<img src="${q.icon}" style="width:24px;height:24px;">`:(q.icon||'📋')}</div><div class="q-info"><div class="q-title">${q.title}</div><div class="q-desc">${q.desc}</div></div><div class="q-reward">+${q.reward}</div>${btn}</div>`;
+        });
+        html += '<div style="font-size:12px;color:var(--text-muted);margin:12px 0 8px;">Реферальные этапы</div>';
+        (data.referrals || []).forEach(m => {
+          const prog = `${Math.min(m.progress, m.need)}/${m.need}`;
+          let btn = '';
+          if (m.claimed) btn = '<button disabled>Получено</button>';
+          else if (m.completed) btn = `<button onclick="claimRefMilestone(${m.need})">Забрать</button>`;
+          else btn = `<button disabled>${prog}</button>`;
+          const reward = m.coins ? `+${m.coins} АК` : (m.reward_type || '');
+          html += `<div class="quest-item"><div class="q-info"><div class="q-title">${m.title}</div><div class="q-desc">${prog} · ${reward}</div></div>${btn}</div>`;
+        });
+        box.innerHTML = html;
+      } catch (e) { console.error(e); }
+    }
+
+    async function claimQuest(id) {
+      try {
+        const r = await fetch(`${API}/quests/claim`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: parseInt(userId, 10), questId: id })
+        });
+        const j = await r.json();
+        if (!r.ok) return showToast(j.error || 'Ошибка');
+        showToast('+' + j.reward + ' АК');
+        if (j.coins != null && userData) { userData.coins = j.coins; updateBalance?.(); }
+        loadQuests();
+        loadProfile();
+      } catch (e) { showToast('Ошибка'); }
+    }
+
+    async function claimRefMilestone(need) {
+      try {
+        const r = await fetch(`${API}/quests/claim-referral`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: parseInt(userId, 10), milestone: need })
+        });
+        const j = await r.json();
+        if (!r.ok) return showToast(j.error || 'Ошибка');
+        showToast('Награда получена!');
+        if (j.coins != null && userData) { userData.coins = j.coins; updateBalance?.(); }
+        loadQuests();
+      } catch (e) { showToast('Ошибка'); }
+    }
+
+    async function loadClanCupBanner() {
+      try {
+        const r = await fetch(`${API}/clan-cup`);
+        const j = await r.json();
+        const el = document.getElementById('cupBanner');
+        if (!el || !j.leader) return;
+        const L = j.leader;
+        el.style.display = 'block';
+        el.innerHTML = `🏆 <b>Кубок недели</b> · лидируют ${L.clan?.emoji || ''} <b>${L.clan?.name || '—'}</b><br><span style="font-size:12px;color:var(--text-muted)">+${L.week_gain || 0} АК за 7 дней · ${L.members || 0} уч.</span>`;
+      } catch (_) {}
+    }
+
+        function iconHtml(icon) {
+      const v = icon || '🏅';
+      if (String(v).startsWith('/') || String(v).startsWith('http') || String(v).startsWith('data:')) {
+        return `<img src="${v}" alt="">`;
+      }
+      return `<span style="font-size:22px;">${v}</span>`;
+    }
+    async function openPublicProfile(uid) {
+      if (!uid) return;
+      try {
+        const r = await fetch(`${API}/public-profile?user_id=${uid}`);
+        const j = await r.json();
+        if (!r.ok) return showToast(j.error || 'Не найден');
+        const u = j.user || {};
+        const sheet = document.getElementById('publicSheet');
+        const modal = document.getElementById('publicModal');
+        if (!sheet || !modal) return showToast('UI профиля не найден');
+        const show = (j.showcase && j.showcase.length) ? j.showcase : (j.achievements || []).slice(0, 6);
+        const ach = show.map(a => {
+          const title = escapeHtml(a.title || a.name || '');
+          return `<div class="showcase-slot" title="${title}">${iconHtml(a.icon)}</div>`;
+        }).join('') || '<span style="color:var(--text-muted);font-size:12px;">Витрина пуста</span>';
+        const allAch = (j.achievements || []).map(a => {
+          const title = escapeHtml(a.title || a.name || '');
+          return `<div class="showcase-slot" title="${title}">${iconHtml(a.icon)}</div>`;
+        }).join('') || '<span style="color:var(--text-muted);font-size:12px;">Нет достижений</span>';
+        let bgStyle = 'background:var(--card-bg);';
+        if (j.bg_image) {
+          bgStyle = `background-image:linear-gradient(rgba(6,22,18,0.65),rgba(6,22,18,0.8)),url(${j.bg_image});background-size:cover;background-position:center;`;
+        } else if (j.bg_css) {
+          bgStyle = `background-image:${j.bg_css};`;
+        } else if (j.bg && typeof PROFILE_BGS !== 'undefined') {
+          const bg = PROFILE_BGS.find(b => b.id === j.bg);
+          if (bg?.image_url) bgStyle = `background-image:linear-gradient(rgba(6,22,18,0.65),rgba(6,22,18,0.8)),url(${bg.image_url});background-size:cover;`;
+          else if (bg?.css) bgStyle = `background-image:${bg.css};`;
+        }
+        const avStyle = u.avatar_url ? `background-image:url(${u.avatar_url})` : '';
+        const avText = u.avatar_url ? '' : escapeHtml((u.nickname || '?').slice(0, 2).toUpperCase());
+        const clanLine = u.clan ? `${u.clan.emoji || ''} ${escapeHtml(u.clan.name || '')}` : '';
+        sheet.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <b style="color:var(--gold);font-family:Comfortaa,cursive;">Профиль игрока</b>
+            <button class="ref-btn ghost" type="button" onclick="closePublicProfile()">Закрыть</button>
+          </div>
+          <div style="border-radius:14px;padding:14px;${bgStyle}position:relative;border:1px solid var(--border-color);">
+            <div style="display:flex;gap:12px;align-items:center;">
+              <div class="pub-avatar" style="${avStyle}">${avText}</div>
+              <div style="min-width:0;">
+                <div style="font-weight:800;font-size:16px;word-break:break-word;">${escapeHtml(u.nickname || 'Студент')}</div>
+                <div style="color:var(--text-muted);font-size:12px;">${escapeHtml(u.group_name || '')}</div>
+                <div style="color:var(--gold);font-weight:700;margin-top:4px;">${u.coins || 0} АК</div>
+                <div style="margin-top:4px;font-size:12px;">${clanLine}</div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:14px;font-size:13px;color:var(--gold);font-weight:700;">Витрина</div>
+          <div class="showcase-row">${ach}</div>
+          <div style="margin-top:14px;font-size:13px;color:var(--gold);font-weight:700;">Все достижения</div>
+          <div class="showcase-row">${allAch}</div>`;
+        modal.classList.add('show');
+      } catch (e) {
+        console.error(e);
+        showToast('Ошибка профиля');
+      }
+    }
+    function closePublicProfile() {
+      document.getElementById('publicModal')?.classList.remove('show');
+    }
+
+
+    async function loadProfile() {
+      if (!userData && !userId) return;
+      try {
+        const res = await fetch(`${API}/coins-profile?user_id=${userId}`);
+        if (!res.ok) throw new Error('Ошибка API профиля: ' + res.status);
+        const data = await res.json();
+        if (!data.user) throw new Error('Профиль не найден');
+        userData = data.user;
+        if (data.bg_id) { userData.bg_id = data.bg_id; profileBgId = data.bg_id; }
+        else if (typeof profileBgId !== 'undefined') userData.bg_id = profileBgId;
+
+        // Сначала имя/группа/баланс — чтобы не зависало «Загрузка...»
+        const displayName = userData.nickname || userData.full_name || userData.name || ('Студент ' + userId);
+        let prefix = null;
+        try { prefix = parseMeta(data.equippedPrefix?.metadata) || data.equippedPrefix?.metadata; } catch (_) {}
+        let nickStyle = null;
+        try {
+          if (data.equippedNickStyle) {
+            let nm = data.equippedNickStyle.metadata;
+            if (typeof nm === 'string') { try { nm = JSON.parse(nm); } catch { nm = {}; } }
+            nm = nm || {};
+            nickStyle = nm.style || nm.nick_style || null;
+          }
+          if (!nickStyle && userData.equipped_nick_style_id && Array.isArray(data.inventory)) {
+            const nsItem = data.inventory.find(i =>
+              String(i.item_id) === String(userData.equipped_nick_style_id) ||
+              String(i.id) === String(userData.equipped_nick_style_id)
+            );
+            if (nsItem) {
+              let nm = nsItem.metadata;
+              if (typeof nm === 'string') { try { nm = JSON.parse(nm); } catch { nm = {}; } }
+              nickStyle = (nm && nm.style) || null;
+            }
+          }
+          if (!nickStyle && userData.nick_style) nickStyle = userData.nick_style;
+          // fallback: любой надетый nick_style из инвентаря с is_equipped flag нет — не гадаем
+        } catch (e) { console.warn('nickStyle parse', e); }
+        userData.nick_style = nickStyle;
+        console.log('[profile] nickStyle=', nickStyle, 'eqNS=', data.equippedNickStyle, 'eqId=', userData.equipped_nick_style_id);
+        const nameEl = document.getElementById('profileName');
+        if (nameEl) nameEl.innerHTML = renderNick(displayName, prefix, nickStyle);
+        const groupEl = document.getElementById('profileGroup');
+        if (groupEl) groupEl.textContent = userData.group_name || 'Без группы';
+        const clan = getClan(userData.faculty_id, data.clan);
+        userData.clan = clan;
+        renderClanBadge(clan);
+        const balEl = document.getElementById('profileBalanceValue');
+        if (balEl) balEl.textContent = userData.coins ?? 0;
+        updateBalance();
+
+        // Аватар и рамка — отдельно, ошибки не ломают имя
+        try {
+          const avatar = document.getElementById('profileAvatar');
+          const frameWrap = document.getElementById('avatarFrameWrap');
+          const profileOverlay = document.getElementById('profileFrameOverlay');
+          if (avatar) {
+            if (userData.avatar_url) {
+              avatar.style.backgroundImage = `url(${userData.avatar_url})`;
+              avatar.textContent = '';
+            } else {
+              avatar.style.background = getAvatarColor(userData.user_id);
+              avatar.style.backgroundImage = 'none';
+              avatar.textContent = getInitials(displayName);
+            }
+          }
+          const frameMeta = parseMeta(data.equippedFrame?.metadata) || data.equippedFrame?.metadata;
+          const frameImg = data.equippedFrame?.image_url || (frameMeta && frameMeta.image_url);
+          if (typeof applyFrameToStack === 'function' && frameWrap && avatar) {
+            applyFrameToStack(frameWrap, avatar, profileOverlay, frameMeta, frameImg, userData);
+          }
+        } catch (avErr) {
+          console.warn('avatar/frame:', avErr);
+        }
+
+        // Достижения
+        const achContainer = document.getElementById('achievementsContainer');
+        if (!data.achievements || data.achievements.length === 0) {
+          achContainer.innerHTML = '<div style="font-size:12px; color:#888; width:100%;">Пока нет достижений. Участвуй в жизни академии!</div>';
+        } else {
+          achContainer.innerHTML = data.achievements.map(a => {
+            const ic = a.icon || '🏆';
+            const iconInner = (String(ic).startsWith('/') || String(ic).startsWith('http') || String(ic).startsWith('data:'))
+              ? `<img src="${ic}" alt="" style="width:28px;height:28px;object-fit:contain;">`
+              : `<span style="font-size:22px;">${ic}</span>`;
+            const title = a.title || a.name || a.id || 'Достижение';
+            return `<div class="achieve-item" title="${escapeHtml(a.description || title)}">
+              <div class="achieve-icon" style="border-color:${a.color || 'var(--gold)'};">${iconInner}</div>
+              <div class="achieve-name">${escapeHtml(title)}</div>
+            </div>`;
+          }).join('');
+        }
+
+        // Сумка
+        const inv = document.getElementById('inventoryContainer');
+        if (!data.inventory || data.inventory.length === 0) {
+          inv.innerHTML = '<div style="text-align:center; padding:10px; color:var(--text-muted); font-size:12px;">Пусто...</div>';
+        } else {
+          userData._lastInventory = data.inventory;
+          const INV_ORDER = ['frame', 'prefix', 'nick_style', 'profile_bg', 'merch', 'mrs_points', 'walk_ticket', 'paid_hour'];
+          const grouped = {};
+          data.inventory.forEach(item => {
+            const cat = item.category || 'other';
+            if (!grouped[cat]) grouped[cat] = [];
+            grouped[cat].push(item);
+          });
+          const cats = [
+            ...INV_ORDER.filter(c => grouped[c]?.length),
+            ...Object.keys(grouped).filter(c => !INV_ORDER.includes(c))
+          ];
+
+          let html = '';
+          for (const cat of cats) {
+            const items = grouped[cat];
+            html += `<div class="category-header inv-cat-header">${SVGs[cat] || SVGs.default} ${CAT_NAMES[cat] || cat}</div>`;
+            html += '<div class="inventory-grid">';
+            items.forEach(item => {
+              const isCosmetic = ['frame', 'prefix', 'nick_style', 'profile_bg'].includes(item.category);
+              const isEquipped = (item.category === 'frame' && userData.equipped_frame_id === item.item_id) || (item.category === 'prefix' && userData.equipped_prefix_id === item.item_id) || (item.category === 'nick_style' && userData.equipped_nick_style_id === item.item_id) || (item.category === 'profile_bg' && (() => {
+                const m = typeof item.metadata === 'string' ? (() => { try { return JSON.parse(item.metadata); } catch { return {}; } })() : (item.metadata || {});
+                const ids = [item.item_id, item.id, m.bg_id, m.bg_id && ('bg_' + m.bg_id), item.item_id && String(item.item_id).replace(/^bg_/, '')].filter(Boolean).map(String);
+                return ids.includes(String(userData.bg_id || profileBgId || ''));
+              })());
+              let act = '';
+              if (isCosmetic) {
+                act = isEquipped
+                  ? `<button class="inv-action equipped" data-act="unequip" data-type="${item.category}">Снять</button>`
+                  : `<button class="inv-action" data-act="equip" data-id="${item.item_id}" data-type="${item.category}">Надеть</button>`;
+              }
+              let meta = item.metadata;
+              if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch(e) { meta = null; } }
+              let visual = '';
+              if (item.category === 'frame') {
+                if (meta && (meta.type === 'overlay' || item.image_url)) {
+                  const scale = meta.scale || 130;
+                  const av = meta.avatarSize || 72;
+                  const src = item.image_url || meta.image_url || '';
+                  const inner = userData.avatar_url
+                    ? `background-image:url(${userData.avatar_url})`
+                    : `background:hsl(${(parseInt(userId)*137)%360},45%,28%)`;
+                  visual = `<div style="position:relative;width:52px;height:52px;display:flex;align-items:center;justify-content:center;">
+                    <div style="width:${av}%;height:${av}%;border-radius:50%;${inner};background-size:cover;background-position:center;"></div>
+                    ${src ? `<img src="${src}" style="position:absolute;width:${Math.min(scale,100)}%;height:${Math.min(scale,100)}%;object-fit:contain;pointer-events:none;">` : ''}
+                  </div>`;
+                } else if (meta) {
+                  const anim = meta.animated ? ' frame-animated' : '';
+                  const fStyle = `${meta.border ? 'border:'+meta.border+';' : 'border:2px solid var(--gold);'} ${meta.shadow ? 'box-shadow:'+meta.shadow+';' : ''}`;
+                  const inner = userData.avatar_url
+                    ? `background-image:url(${userData.avatar_url});background-size:cover;`
+                    : `background:hsl(${(parseInt(userId)*137)%360},45%,28%)`;
+                  visual = `<div class="inv-frame-preview${anim}" style="${fStyle}"><div style="width:100%;height:100%;border-radius:50%;${inner}"></div></div>`;
+                } else {
+                  visual = `<div class="inv-icon-svg">${SVGs.frame || SVGs.default}</div>`;
+                }
+              } else if (item.category === 'prefix' && meta) {
+                visual = `<div class="inv-prefix-preview" style="color:${meta.color||'var(--gold)'};border-color:${meta.color||'var(--gold)'}">${meta.text||'PRE'}</div>`;
+              } else if (item.category === 'nick_style') {
+                const st = (meta && meta.style) || 'gradient';
+                const sample = (userData.nickname || userData.full_name || 'Ник').split(' ')[0].slice(0, 10);
+                visual = `<div class="inv-nick-preview nick-s-${st}">${sample}</div>`;
+              } else if (item.category === 'profile_bg') {
+                const m = meta || {};
+                const img = m.image_url || item.image_url || '';
+                const css = m.css || '';
+                let st = 'background:#12352b;';
+                if (img) st = `background-image:url(${img});background-size:cover;background-position:center;`;
+                else if (css) st = (css.includes('gradient') || css.includes('url('))
+                  ? `background-image:${css};background-size:cover;`
+                  : `background:${css};`;
+                visual = `<div class="inv-bg-thumb" style="${st}"></div>`;
+              } else if (item.image_url) {
+                visual = `<div class="inv-icon-svg"><img src="${item.image_url}" alt="" style="max-width:40px;max-height:40px;object-fit:contain;"></div>`;
+              } else {
+                visual = `<div class="inv-icon-svg">${SVGs[item.category] || SVGs.default}</div>`;
+              }
+              const expLabel = item.expires_at
+                ? `<div style="font-size:10px;color:#f5c542;margin-top:2px;">⏳ до ${new Date(item.expires_at).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</div>`
+                : (item.is_temporary ? '<div style="font-size:10px;color:#f5c542;">⏳ временно</div>' : '');
+              html += `<div class="inv-item"><div class="inv-visual">${visual}</div><div class="inv-name">${item.name || ''}${expLabel}</div>${act || '<button class="inv-action" disabled style="opacity:0.4">—</button>'}</div>`;
+            });
+            html += '</div>';
+          }
+          inv.innerHTML = html;
+
+          inv.querySelectorAll('.inv-action[data-act]').forEach(b => {
+            b.onclick = async () => {
+              try {
+                const body = { userId, type: b.dataset.type };
+                if (b.dataset.act === 'equip') body.itemId = b.dataset.id;
+                const res = await fetch(`${API}/${b.dataset.act}`, {
+                  method: 'POST', headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(body)
+                });
+                const dataEq = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                  showToast(dataEq.error || 'Не удалось');
+                  console.error('equip/unequip fail', dataEq);
+                  return;
+                }
+                if (b.dataset.type === 'nick_style') {
+                  if (b.dataset.act === 'equip') {
+                    userData.equipped_nick_style_id = b.dataset.id;
+                    userData.nick_style = dataEq.nick_style || userData.nick_style;
+                  } else {
+                    userData.equipped_nick_style_id = null;
+                    userData.nick_style = null;
+                  }
+                }
+                if (b.dataset.type === 'profile_bg') {
+                  if (b.dataset.act === 'equip') {
+                    const bgId = dataEq.bg_id || b.dataset.id;
+                    userData.bg_id = bgId;
+                    profileBgId = bgId;
+                    try {
+                      const invItem = (userData._lastInventory || []).find(x => String(x.item_id) === String(b.dataset.id));
+                      let m = invItem?.metadata;
+                      if (typeof m === 'string') m = JSON.parse(m);
+                      if (m && typeof PROFILE_BGS !== 'undefined') {
+                        const exists = PROFILE_BGS.find(bb => bb.id === bgId || bb.id === m.bg_id);
+                        if (!exists) PROFILE_BGS.push({ id: bgId, name: invItem?.name || bgId, css: m.css, image_url: m.image_url });
+                      }
+                    } catch (_) {}
+                    applyProfileBg();
+                  } else {
+                    userData.bg_id = 'none';
+                    profileBgId = 'none';
+                    applyProfileBg();
+                  }
+                }
+                showToast(b.dataset.act === 'equip' ? 'Надето' : 'Снято');
+                await loadProfile();
+              } catch (e) {
+                console.error(e);
+                showToast('Ошибка сети');
+              }
+            };
+          });
+        }
+
+        // История покупок
+        const hist = document.getElementById('historyContainer');
+        if (!data.purchases || data.purchases.length === 0) {
+          hist.innerHTML = '<div style="text-align:center; padding:10px; color:var(--text-muted); font-size:12px;">Вы еще ничего не покупали.</div>';
+        } else {
+          hist.innerHTML = data.purchases.map(p => {
+            const date = new Date(p.purchased_at).toLocaleDateString('ru-RU');
+            return `
+              <div class="history-item">
+                <div class="history-left">
+                  <div class="history-icon">${p.icon || '📦'}</div>
+                  <div>
+                    <div class="history-name">${p.name}</div>
+                    <div class="history-date">${date}</div>
+                  </div>
+                </div>
+                <div class="history-price">-${p.price} ${LOGO_SVG}</div>
+              </div>
+            `;
+          }).join('');
+        }
+      } catch (e) {
+        console.error('loadProfile:', e);
+        const nameEl = document.getElementById('profileName');
+        if (nameEl && (nameEl.textContent === 'Загрузка...' || nameEl.innerHTML === 'Загрузка...')) {
+          nameEl.textContent = (userData && (userData.nickname || userData.full_name || userData.name)) || 'Ошибка загрузки';
+        }
+      }
+    }
+
+    async function loadLeaderboard(mode = 'coins') {
+      try {
+        if (mode === 'clans') {
+          const podium = document.getElementById('lbPodium');
+          if (podium) podium.innerHTML = '';
+          const res = await fetch(`${API}/leaderboard-clans`);
+          const list = await res.json();
+          const container = document.getElementById('leaderboardList');
+          if (!Array.isArray(list) || !list.length) {
+            if (container) container.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">Пока нет данных по кланам</div>';
+            return;
+          }
+          container.innerHTML = list.map((row, i) => {
+            const c = row.clan || {};
+            const medals = ['🥇','🥈','🥉'];
+            const medal = medals[i] || (i + 1);
+            return `<div class="lb-row">
+              <div class="lb-left"><div class="lb-rank">${medal}</div>
+                <div style="font-size:28px;line-height:1;width:44px;text-align:center;">${c.emoji || '🏳️'}</div>
+              </div>
+              <div class="lb-right">
+                <div class="lb-top-line">
+                  <span class="lb-name">${escapeHtml(c.name || 'Клан')}</span>
+                  <span class="lb-group">${escapeHtml(c.faculty || '')}</span>
+                </div>
+                <div class="lb-bottom-line">
+                  <div class="lb-meta">
+                    <div class="lb-coins">${row.total_coins || 0} АК</div>
+                    <div class="lb-clan-line">${row.members || 0} уч. · ср. ${row.avg_coins || 0}</div>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          }).join('');
+          return;
+        }
+        const url = mode === 'refs' ? `${API}/leaderboard-referrals` : `${API}/leaderboard`;
+        const res = await fetch(url);
+        const users = await res.json();
+        if (!Array.isArray(users)) {
+          const podium = document.getElementById('lbPodium');
+          const container = document.getElementById('leaderboardList');
+          if (podium) podium.innerHTML = '';
+          if (container) container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;">Не удалось загрузить топ</div>`;
+          return;
+        }
+
+        const top3 = users.slice(0, 3);
+        const rest = users.slice(3);
+        const podium = document.getElementById('lbPodium');
+        const slots = ['second', 'first', 'third'];
+        const order = [top3[1], top3[0], top3[2]];
+
+        function parseMeta(m) {
+          if (!m) return null;
+          if (typeof m === 'object') return m;
+          try { return JSON.parse(m); } catch { return null; }
+        }
+        function initials(n) {
+          if (!n) return '?';
+          return n.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+        }
+        function avColor(id) {
+          return `hsl(${(parseInt(id) * 137) % 360}, 45%, 28%)`;
+        }
+
+        podium.innerHTML = order.map((u, idx) => {
+          if (!u) return `<div class="lb-podium-slot ${slots[idx]}"></div>`;
+          const place = idx === 1 ? 1 : (idx === 0 ? 2 : 3);
+          const frame = parseMeta(u.frame?.metadata || u.frame_metadata);
+          const prefix = parseMeta(u.prefix?.metadata || u.prefix_metadata);
+          let avStyle = u.avatar_url ? `background-image:url(${u.avatar_url})` : `background:${avColor(u.user_id)}`;
+          let avText = u.avatar_url ? '' : initials(u.nickname || u.full_name);
+          const fStyle = frame ? `${frame.border ? 'border:'+frame.border+';' : ''} ${frame.shadow ? 'box-shadow:'+frame.shadow+';' : ''}` : '';
+          const crown = place === 1 ? '<div class="lb-crown">👑</div>' : '';
+          const name = u.nickname || u.full_name || '—';
+          return `
+            <div class="lb-podium-slot ${slots[idx]}">
+              ${crown}
+              ${prefixFloatHtml(prefix)}
+              <div class="lb-podium-avatar-wrap" style="${fStyle}" onclick="openPublicProfile(${u.user_id})" title="Открыть профиль">
+                <div class="lb-podium-avatar" style="${avStyle}">${avText}</div>
+                <div class="lb-podium-rank">${place}</div>
+              </div>
+              <div class="lb-podium-name" style="cursor:pointer" onclick="openPublicProfile(${u.user_id})">${renderNick(name, null, resolveNickStyle(u))}</div>
+              <div class="lb-podium-coins">${mode === 'refs' ? ((u.referral_count || 0) + ' реф.') : ((u.coins || 0) + ' АК')}</div>
+              ${(c => c ? `<div class="lb-clan-line" style="text-align:center;margin-top:2px;">${c.emoji || ''} ${c.name || c.tag}</div>` : '')(getClan(u.faculty_id, u.clan))}
+            </div>`;
+        }).join('');
+
+        const container = document.getElementById('leaderboardList');
+        container.innerHTML = rest.map((u, i) => {
+          const isMe = parseInt(u.user_id) === parseInt(userId);
+          const frame = parseMeta(u.frame?.metadata || u.frame_metadata);
+          const prefix = parseMeta(u.prefix?.metadata || u.prefix_metadata);
+          const pfx = prefix ? `<span class="prefix-badge" style="color:${prefix.color};border-color:${prefix.color}">${prefix.text}</span>` : '';
+          let frameStyle = frame ? `border: ${frame.border || '2px solid var(--gold)'}; box-shadow: ${frame.shadow || 'none'};` : 'border: 1px solid var(--border-color);';
+          let avatarHtml = '';
+          if (u.avatar_url) {
+            avatarHtml = `<div class="lb-avatar-wrapper" style="${frameStyle};cursor:pointer" onclick="openPublicProfile(${u.user_id})" title="Профиль"><div class="lb-avatar" style="background-image:url(${u.avatar_url}); background-size:cover;"></div></div>`;
+          } else {
+            avatarHtml = `<div class="lb-avatar-wrapper" style="${frameStyle};cursor:pointer" onclick="openPublicProfile(${u.user_id})" title="Профиль"><div class="lb-avatar" style="background:${avColor(u.user_id)}">${initials(u.nickname || u.full_name)}</div></div>`;
+          }
+          return `
+            <div class="lb-row ${isMe ? 'me' : ''}">
+              <div class="lb-left">
+                <div class="lb-rank">${i + 4}</div>
+                <div class="lb-avatar-stack">
+                  ${prefixFloatHtml(prefix)}
+                  ${avatarHtml}
+                </div>
+              </div>
+              <div class="lb-right">
+                <div class="lb-top-line">
+                  <span class="lb-name" style="cursor:pointer" onclick="openPublicProfile(${u.user_id})">${renderNick(u.nickname || u.full_name || '—', null, resolveNickStyle(u))}</span>
+                  <span class="lb-group">${u.group_name || '—'}</span>
+                </div>
+                <div class="lb-bottom-line">
+                  <div class="lb-meta">
+                    <div class="lb-coins">${mode === 'refs' ? ((u.referral_count || 0) + ' реф.') : ((u.coins || 0) + ' АК')}</div>
+                    ${(c => c ? `<div class="lb-clan-line">${c.emoji || ''} ${c.name || c.tag}</div>` : '')(getClan(u.faculty_id, u.clan))}
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        console.error(e);
+        const container = document.getElementById('leaderboardList');
+        if (container) container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:20px;">Ошибка топа</div>`;
+      }
+    }
+
+    function updateBalance() {
+      const hb = document.getElementById('headerBalanceValue');
+      if (hb) hb.textContent = userData?.coins || 0;
+      const pb = document.getElementById('profileBalanceValue');
+      if (pb) pb.textContent = userData?.coins || 0;
+    }
+
+    // ===== ЗАГРУЗКА АВАТАРКИ =====
+    document.getElementById('avatarUpload').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { showToast('Файл слишком большой (>5MB)'); return; }
+      
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement('canvas');
+          const size = 200;
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          // Квадратная обрезка по центру
+          const min = Math.min(img.width, img.height);
+          const sx = (img.width - min) / 2;
+          const sy = (img.height - min) / 2;
+          ctx.drawImage(img, sx, sy, min, min, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          
+          try {
+            const res = await fetch(`${API}/update-profile`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ userId, avatarUrl: dataUrl })
+            });
+            if (res.ok) {
+              showToast('📷 Аватар обновлён!');
+              await loadProfile();
+            } else {
+              showToast('Ошибка загрузки');
+            }
+          } catch (err) { showToast('Ошибка сети'); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+
+
+    function setWheelDot(show) {
+      const dot = document.getElementById('wheelNavDot');
+      if (dot) dot.classList.toggle('show', !!show);
+    }
+
+    function msUntilNextMidnight() {
+      const now = new Date();
+      const next = new Date(now);
+      next.setHours(24, 0, 0, 0);
+      return next - now;
+    }
+
+    function formatCountdown(ms) {
+      if (ms < 0) ms = 0;
+      const s = Math.floor(ms / 1000);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return [h, m, sec].map(n => String(n).padStart(2, '0')).join(':');
+    }
+
+    function startWheelTimer() {
+      if (wheelTimerId) clearInterval(wheelTimerId);
+      const status = document.getElementById('wheelStatus');
+      const tick = () => {
+        const left = msUntilNextMidnight();
+        if (left <= 0) {
+          clearInterval(wheelTimerId);
+          wheelTimerId = null;
+          setWheelDot(true);
+          const btn = document.getElementById('wheelSpinBtn');
+          if (btn && !wheelSpinning) { btn.disabled = false; btn.textContent = 'КРУТИТЬ'; }
+          if (status) status.innerHTML = 'Бесплатная прокрутка доступна!';
+          return;
+        }
+        if (status) {
+          status.innerHTML = `До бесплатной крутки<br><span class="wheel-timer">${formatCountdown(left)}</span>`;
+        }
+      };
+      tick();
+      wheelTimerId = setInterval(tick, 1000);
+    }
+
+    function drawWheel(prizes, rotation = 0) {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas || !prizes || !prizes.length) return;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const W = canvas.width, H = canvas.height;
+      const cx = W / 2, cy = H / 2, r = cx - 8;
+      // полностью непрозрачный фон canvas
+      ctx.fillStyle = '#0a2e26';
+      ctx.fillRect(0, 0, W, H);
+      // диск барабана
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#0d332a';
+      ctx.fill();
+      const total = prizes.reduce((s, p) => s + (Number(p.chance) || 1), 0) || 1;
+      let angle = rotation - Math.PI / 2;
+      const palette = ['#1fa87e', '#168a68', '#22b88a', '#0f6b52', '#2dd4a8', '#147a5c'];
+      let pi = 0;
+      for (const p of prizes) {
+        const slice = ((Number(p.chance) || 1) / total) * Math.PI * 2;
+        let col = p.color || palette[pi % palette.length];
+        // убрать альфу, если вдруг пришла
+        if (typeof col === 'string' && col.startsWith('rgba')) col = palette[pi % palette.length];
+        pi++;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, angle, angle + slice);
+        ctx.closePath();
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.strokeStyle = '#06241c';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // подпись
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(angle + slice / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 15px Nunito,sans-serif';
+        ctx.shadowColor = 'rgba(0,0,0,0.75)';
+        ctx.shadowBlur = 3;
+        const label = ((p.icon || '') + ' ' + (p.name || '')).trim().slice(0, 14);
+        ctx.fillText(label, r - 14, 5);
+        ctx.restore();
+        angle += slice;
+      }
+      // золотое кольцо
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 3, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f5c542';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      // ступица
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+      ctx.fillStyle = '#06241c';
+      ctx.fill();
+      ctx.strokeStyle = '#f5c542';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#2dd4a8';
+      ctx.fill();
+    }
+
+    // ===== FX =====
+    let fxAnim = null;
+    let fxParticles = [];
+    function fxResize() {
+      const c = document.getElementById('fxCanvas');
+      const stage = document.getElementById('casinoStage');
+      if (!c || !stage) return;
+      c.width = Math.max(1, stage.clientWidth) * 2;
+      c.height = Math.max(1, stage.clientHeight) * 2;
+    }
+    function spawnSparks(n, burst) {
+      const c = document.getElementById('fxCanvas');
+      if (!c) return;
+      const cx = c.width / 2, cy = c.height * 0.48;
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = burst ? (3 + Math.random() * 10) : (0.6 + Math.random() * 3);
+        fxParticles.push({
+          x: cx + (Math.random() - 0.5) * (burst ? 60 : 30),
+          y: cy + (Math.random() - 0.5) * (burst ? 60 : 30),
+          vx: Math.cos(a) * sp * (burst ? 3 : 1.2),
+          vy: Math.sin(a) * sp * (burst ? 3 : 1.2) - (burst ? 2 : 0),
+          life: 1,
+          decay: burst ? 0.01 + Math.random() * 0.02 : 0.006 + Math.random() * 0.012,
+          r: burst ? 4 + Math.random() * 7 : 1.5 + Math.random() * 3,
+          color: ['#f5c542', '#ff6b35', '#2dd4a8', '#fff5c0', '#ff3d6e'][Math.floor(Math.random() * 5)]
+        });
+      }
+    }
+    function spawnCoins(n) {
+      const c = document.getElementById('fxCanvas');
+      if (!c) return;
+      const cx = c.width / 2, cy = c.height * 0.35;
+      for (let i = 0; i < n; i++) {
+        fxParticles.push({
+          x: cx + (Math.random() - 0.5) * 40,
+          y: cy,
+          vx: (Math.random() - 0.5) * 6,
+          vy: -2 - Math.random() * 6,
+          life: 1,
+          decay: 0.008 + Math.random() * 0.01,
+          r: 5 + Math.random() * 4,
+          color: '#f5c542',
+          coin: true
+        });
+      }
+    }
+    function fxLoop() {
+      const c = document.getElementById('fxCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      fxParticles = fxParticles.filter(p => p.life > 0);
+      for (const p of fxParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.coin ? 0.15 : 0.05;
+        p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life);
+        if (p.coin) {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fff5c0';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      if (wheelSpinning || fxParticles.length) fxAnim = requestAnimationFrame(fxLoop);
+      else fxAnim = null;
+    }
+    function startFx() {
+      fxResize();
+      if (!fxAnim) fxLoop();
+    }
+    function boomFlash() {
+      const el = document.getElementById('flashBang');
+      if (!el) return;
+      el.classList.remove('boom');
+      void el.offsetWidth;
+      el.classList.add('boom');
+    }
+
+    function closePrizeOverlay() {
+      document.getElementById('prizeOverlay')?.classList.remove('show');
+    }
+    function showPrizeReveal(prize) {
+      spawnSparks(120, true);
+      spawnCoins(18);
+      boomFlash();
+      startFx();
+      const ov = document.getElementById('prizeOverlay');
+      document.getElementById('prizeIco').textContent = prize.icon || '🎁';
+      document.getElementById('prizeName').textContent = prize.name || 'Приз';
+      document.getElementById('prizeName').style.color = prize.color || '#f5c542';
+      ov?.classList.add('show');
+    }
+
+    async function loadWheel() {
+      try {
+        fxResize();
+        const res = await fetch(`${API}/wheel?user_id=${userId}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'fail');
+        wheelPrizes = data.prizes || [];
+        drawWheel(wheelPrizes, 0);
+        const btn = document.getElementById('wheelSpinBtn');
+        const status = document.getElementById('wheelStatus');
+        const extraEl = document.getElementById('wheelExtra');
+        const extra = Number(data.extraSpins || 0);
+        if (extraEl) extraEl.textContent = extra > 0 ? `Доп. спины: ${extra}` : '';
+        if (data.canSpin) {
+          setWheelDot(true);
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = extra > 0 && data.freeUsed ? 'ДОП. КРУТКА' : 'КРУТИТЬ';
+          }
+          if (status) {
+            status.innerHTML = data.freeUsed
+              ? 'Бесплатная уже была — крутим доп. спин'
+              : 'Можно крутить бесплатно';
+          }
+        } else {
+          setWheelDot(false);
+          if (btn) { btn.disabled = true; btn.textContent = 'ЖДИ'; }
+          startWheelTimer();
+        }
+      } catch (e) {
+        const status = document.getElementById('wheelStatus');
+        if (status) status.textContent = 'Не удалось загрузить казино';
+      }
+    }
+
+    function animateWheelTo(prizes, prizeId, duration = 4200) {
+      return new Promise(resolve => {
+        const total = prizes.reduce((s, p) => s + (Number(p.chance) || 1), 0) || 1;
+        let acc = 0, sliceStart = 0, sliceEnd = 0;
+        for (const p of prizes) {
+          const slice = ((Number(p.chance) || 1) / total) * Math.PI * 2;
+          if (String(p.id) === String(prizeId)) {
+            sliceStart = acc;
+            sliceEnd = acc + slice;
+            break;
+          }
+          acc += slice;
+        }
+        const pad = (sliceEnd - sliceStart) * 0.1;
+        const lo = sliceStart + pad;
+        const hi = Math.max(lo, sliceEnd - pad);
+        const target = lo + Math.random() * (hi - lo);
+        const turns = 5 + Math.floor(Math.random() * 3);
+        const finalRot = Math.PI * 2 * turns - target;
+        const start = performance.now();
+        let lastSpark = 0;
+        function frame(now) {
+          const tt = Math.min(1, (now - start) / duration);
+          const ease = 1 - Math.pow(1 - tt, 3.1);
+          drawWheel(prizes, finalRot * ease);
+          if (now - lastSpark > 90 && tt > 0.05 && tt < 0.9) {
+            lastSpark = now;
+            if (typeof spawnSparks === 'function') spawnSparks(2, false);
+          }
+          if (tt < 1) requestAnimationFrame(frame);
+          else { drawWheel(prizes, finalRot); resolve(); }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    async function runCasinoSpin() {
+      if (wheelSpinning || !wheelPrizes.length) return;
+      wheelSpinning = true;
+      const btn = document.getElementById('wheelSpinBtn');
+      const stage = document.getElementById('casinoStage');
+      const label = document.getElementById('spinLabel');
+      if (btn) { btn.disabled = true; btn.textContent = 'КРУТИМ...'; }
+      stage?.classList.add('spinning');
+      if (label) label.textContent = '🎰 КРУТИМ...';
+      startFx();
+      spawnSparks(12, false);
+
+      // сразу крутим «вхолостую», пока сервер отвечает
+      let spinAngle = 0;
+      let idleSpin = true;
+      const idleStart = performance.now();
+      function idleFrame(now) {
+        if (!idleSpin) return;
+        const dt = Math.min(32, now - (idleFrame._last || now));
+        idleFrame._last = now;
+        spinAngle += 0.35 + Math.min(0.25, (now - idleStart) / 8000);
+        drawWheel(wheelPrizes, spinAngle);
+        if (typeof spawnSparks === 'function' && Math.random() > 0.85) spawnSparks(1, false);
+        requestAnimationFrame(idleFrame);
+      }
+      requestAnimationFrame(idleFrame);
+
+      let data = null, err = null;
+      try {
+        const r = await fetch(`${API}/wheel/spin`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId: parseInt(userId, 10) })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || 'Ошибка');
+        data = j;
+      } catch (e) {
+        err = e;
+      }
+
+      idleSpin = false;
+
+      if (err || !data) {
+        stage?.classList.remove('spinning');
+        if (label) label.textContent = '★ КАЗИНО АКАДЕМКОИНОВ ★';
+        showToast(err?.message || 'Не вышло');
+        if (btn) { btn.disabled = false; btn.textContent = 'КРУТИТЬ'; }
+        wheelSpinning = false;
+        await loadWheel();
+        return;
+      }
+
+      if (label) label.textContent = '🎰 УДАЧА...';
+      // докрутка до приза (случайная точка внутри сектора)
+      await animateWheelTo(wheelPrizes, data.prize?.id, 4200);
+
+      if (label) label.textContent = '💥 ПРИЗ 💥';
+      boomFlash();
+      spawnSparks(100, true);
+      spawnCoins(18);
+      await new Promise(r => setTimeout(r, 350));
+
+      stage?.classList.remove('spinning');
+      showPrizeReveal(data.prize || {});
+      if (label) label.textContent = '★ КАЗИНО АКАДЕМКОИНОВ ★';
+
+      if (data.coins != null && userData) {
+        userData.coins = data.coins;
+        if (typeof updateBalance === 'function') updateBalance();
+      }
+      wheelSpinning = false;
+      await loadWheel();
+    }
+
+
+    document.getElementById('wheelSpinBtn')?.addEventListener('click', () => {
+      runCasinoSpin();
+    });
+
+    async function refreshWheelDot() {
+      try {
+        const res = await fetch(`${API}/wheel?user_id=${userId}`);
+        const data = await res.json();
+        setWheelDot(!!data.canSpin);
+      } catch(e) {}
+    }
+
+    function getUserIdFromMax() {
+      try {
+        if (window.WebApp?.initDataUnsafe?.user?.id) {
+          return String(window.WebApp.initDataUnsafe.user.id);
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    (async () => {
+      try {
+        // Ждём инициализации Bridge
+        await new Promise(r => setTimeout(r, 200));
+
+        // Строгая проверка: только внутри MAX
+        if (!window.WebApp) {
+          document.getElementById('loadingScreen').innerHTML = `
+            <div class="error-screen" style="padding:40px 20px;text-align:center;">
+              <div style="font-size:48px;margin-bottom:16px;">🔒</div>
+              <div style="font-family:'Comfortaa',cursive;font-size:20px;color:var(--gold);margin-bottom:12px;">Только через бота</div>
+              <div style="font-size:14px;color:var(--text-muted);line-height:1.5;">
+                Мини-приложение работает только внутри мессенджера MAX.<br>
+                Откройте его через кнопку в боте.
+              </div>
+            </div>`;
+          return;
+        }
+
+        userId = getUserIdFromMax();
+        if (!userId) {
+          throw new Error('Не удалось определить пользователя. Откройте мини-приложение через бота.');
+        }
+
+        const res = await fetch(`${API}/coins-profile?user_id=${userId}`);
+        if (!res.ok) throw new Error('Сервер вернул ошибку.');
+        const data = await res.json();
+        if (!data.user) throw new Error('Пользователь не найден в системе. Сначала авторизуйтесь через /auth');
+
+        userData = data.user;
+        if (data.bg_id) { userData.bg_id = data.bg_id; profileBgId = data.bg_id; }
+        else if (typeof profileBgId !== 'undefined') userData.bg_id = profileBgId;
+        updateBalance();
+        // если уже использовал код — сразу прячем поле
+        if (userData.referred_by) {
+          const ab = document.getElementById('refApplyBlock');
+          if (ab) ab.style.display = 'none';
+        }
+        if (userData.ref_code) {
+          const c = document.getElementById('myRefCode');
+          const l = document.getElementById('myRefLink');
+          if (c) c.textContent = userData.ref_code;
+          if (l) l.value = userData.ref_link || localRefLink(userData.ref_code);
+        }
+        // Сразу подставим имя, даже до открытия вкладки профиля
+        const bootName = userData.nickname || userData.full_name || userData.name || ('Студент ' + userId);
+        const pn = document.getElementById('profileName');
+        if (pn) pn.textContent = bootName;
+        const pg = document.getElementById('profileGroup');
+        if (pg) pg.textContent = userData.group_name || '';
+        const pb = document.getElementById('profileBalanceValue');
+        if (pb) pb.textContent = userData.coins ?? 0;
+
+        document.getElementById('loadingScreen').style.display = 'none';
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-profile')?.classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector('.nav-btn[data-tab="profile"]')?.classList.add('active');
+        await loadProfile();
+        loadQuests();
+        loadClanCupBanner();
+        loadProfilePresentation();
+        refreshWheelDot();
+      } catch (e) {
+        document.getElementById('loadingScreen').innerHTML = `<div class="error-screen">Ошибка: ${e.message}</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

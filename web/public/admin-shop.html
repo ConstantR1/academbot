@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админка — АкадемКоины</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Comfortaa:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #061612;
+      --panel: #0d2b22;
+      --card: #12352b;
+      --border: #1a4a3c;
+      --text: #e8faf3;
+      --muted: #7db8a4;
+      --accent: #2dd4a8;
+      --accent-soft: rgba(45, 212, 168, 0.15);
+      --gold: #f5c542;
+      --danger: #ef6b6b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(ellipse at 20% 0%, rgba(45,212,168,0.1) 0%, transparent 50%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    h1, h2, .title-font { font-family: 'Comfortaa', cursive; font-weight: 700; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      color: var(--accent);
+      font-size: 16px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    input[type="color"] { padding: 2px; width: 44px; height: 40px; cursor: pointer; }
+    button {
+      background: var(--accent);
+      color: #06241c;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:active { transform: translateY(1px); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .msg {
+      padding: 10px 14px; margin-bottom: 14px; border-radius: 10px;
+      display: none; font-weight: 700; font-size: 14px;
+    }
+    .msg.ok { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(45,212,168,0.3); display: block; }
+    .msg.err { background: rgba(239,107,107,0.15); color: var(--danger); border: 1px solid rgba(239,107,107,0.3); display: block; }
+
+    #loginBlock { max-width: 380px; margin: 80px auto; text-align: center; }
+    #loginBlock input { width: 100%; margin-bottom: 12px; text-align: center; font-size: 16px; }
+    #loginBlock button { width: 100%; }
+    #mainApp { display: none; }
+
+    .tabs {
+      display: flex; gap: 6px; margin-bottom: 18px;
+      background: var(--panel); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .tab {
+      flex: 1; padding: 10px; border: none; border-radius: 9px;
+      background: transparent; color: var(--muted);
+      font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab.active { background: var(--card); color: var(--accent); }
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .constructor-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .constructor-tab {
+      background: var(--panel); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      font-weight: 700; font-size: 13px; color: var(--muted);
+    }
+    .constructor-tab.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .preview-box {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+      display: flex; flex-direction: column; align-items: center;
+      min-height: 100px; margin-top: 8px;
+    }
+    .avatar-preview {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: #1a4a3c; color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Comfortaa', cursive; font-size: 24px;
+      border: 2px solid var(--border);
+    }
+    .prefix-preview {
+      font-size: 13px; font-weight: 800; padding: 3px 10px;
+      border: 1.5px solid currentColor; border-radius: 6px; text-transform: uppercase;
+    }
+    .item-icon-preview {
+      width: 48px; height: 48px; object-fit: contain;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 8px; padding: 4px;
+    }
+    code { background: var(--panel); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--accent); }
+    .page-title {
+      color: var(--accent); text-align: center; margin-bottom: 18px;
+      font-size: 22px;
+    }
+    small { color: var(--muted); }
+  
+    .nick-s-gradient {
+      background: linear-gradient(90deg, #2dd4a8, #5b8def, #c084fc, #f472b6, #2dd4a8);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; animation: nickShine 3s linear infinite;
+    }
+    .nick-s-gold {
+      background: linear-gradient(90deg, #b45309, #fbbf24, #fef3c7, #fbbf24, #b45309);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; animation: nickShine 2.5s linear infinite;
+    }
+    .nick-s-fire {
+      background: linear-gradient(90deg, #7f1d1d, #ef4444, #fbbf24, #ef4444, #7f1d1d);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; animation: nickShine 2s linear infinite;
+    }
+    .nick-s-ocean {
+      background: linear-gradient(90deg, #0e7490, #22d3ee, #2dd4a8, #22d3ee, #0e7490);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; animation: nickShine 3s linear infinite;
+    }
+    .nick-s-neon {
+      background: linear-gradient(90deg, #a3e635, #2dd4a8, #38bdf8, #a3e635);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text;
+      color: transparent; animation: nickShine 2.2s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(45,212,168,0.6));
+    }
+    @keyframes nickShine { to { background-position: 200% center; } }
+    @keyframes frameSpin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+    .frame-overlay-spin { animation: frameSpin 12s linear infinite; }
+
+  </style>
+</head>
+<body>
+
+  <div id="loginBlock" class="card">
+    <h2 class="title-font" style="border:none; color:var(--accent); margin-bottom:16px;">Вход в админку</h2>
+    <input type="password" id="pass" placeholder="Пароль деканата">
+    <button onclick="login()">Войти</button>
+    <div id="loginMsg" class="msg err" style="margin-top:12px;"></div>
+  </div>
+
+  <div id="mainApp">
+    <h1 class="page-title title-font">Управление АкадемКоинами</h1>
+    <div id="msg" class="msg"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-pane="shop">Магазин</button>
+      <button class="tab" data-pane="wheel">Колесо</button>
+      <button class="tab" data-pane="coins">Начисления</button>
+      <button class="tab" data-pane="achievements">Достижения</button>
+      <button class="tab" data-pane="quests">Задания</button>
+      <button class="tab" data-pane="bgs">Фоны</button>
+    </div>
+
+    <!-- ===== МАГАЗИН ===== -->
+    <div id="pane-shop" class="pane active">
+      <div class="card">
+        <h2>Создать предмет</h2>
+        <div class="constructor-tabs">
+          <div class="constructor-tab active" onclick="switchCtor('standard', this)">Обычный / картинка</div>
+          <div class="constructor-tab" onclick="switchCtor('prefix', this)">Префикс</div>
+          <div class="constructor-tab" onclick="switchCtor('frame', this)">Рамка</div>
+          <div class="constructor-tab" onclick="switchCtor('nick', this)">Стиль ника</div>
+          <div class="constructor-tab" onclick="switchCtor('bg', this)">Фон профиля</div>
+        </div>
+
+        <div class="form-row">
+          <input type="text" id="itemId" placeholder="ID (лат.)" style="flex:1;">
+          <input type="text" id="itemName" placeholder="Название" style="flex:1;">
+          <input type="number" id="itemPrice" placeholder="Цена АК" style="width:100px;">
+          <input type="number" id="itemMax" placeholder="Лимит" style="width:90px;">
+        </div>
+        <div class="form-row">
+          <input type="text" id="itemDesc" placeholder="Описание" style="flex:1;">
+        </div>
+
+        <div id="ctor-standard" class="tab-pane active">
+          <div class="form-row">
+            <select id="stdCategory">
+              <option value="merch">Мерч</option>
+              <option value="mrs_points">Баллы МРС</option>
+              <option value="walk_ticket">Билет</option>
+              <option value="paid_hour">Платный час</option>
+              <option value="other">Другое</option>
+            </select>
+            <input type="text" id="stdImageUrl" placeholder="URL картинки" style="flex:1;">
+            <input type="file" id="stdImageFile" accept="image/*" onchange="handleImageUpload(event)" style="font-size:12px;">
+          </div>
+          <div class="preview-box">
+            <small>Предпросмотр</small>
+            <img id="stdImagePreview" class="item-icon-preview" src="" style="display:none;margin-top:8px;">
+            <div id="stdNoImage" style="margin-top:8px;color:var(--muted);">📦</div>
+          </div>
+        </div>
+
+        <div id="ctor-prefix" class="tab-pane">
+          <div class="form-row">
+            <input type="text" id="prefixText" placeholder="Текст" value="PRO" oninput="updatePrefixPreview()" style="flex:1;">
+            <input type="color" id="prefixColor" value="#2dd4a8" oninput="updatePrefixPreview()">
+          </div>
+          <div class="preview-box">
+            <small>Как будет выглядеть</small>
+            <div id="prefixPreview" class="prefix-preview" style="color:#2dd4a8;margin-top:10px;">PRO</div>
+          </div>
+        </div>
+
+        <div id="ctor-frame" class="tab-pane">
+          <div class="form-row">
+            <label style="font-size:13px;color:var(--muted);">Тип рамки</label>
+            <select id="frameMode" onchange="updateFramePreview()">
+              <option value="css">CSS (цвет / свечение)</option>
+              <option value="image">PNG-оверлей (картинка поверх)</option>
+            </select>
+          </div>
+          <div id="frameCssOpts">
+            <div class="form-row">
+              <label style="font-size:13px;color:var(--muted);">Цвет</label>
+              <input type="color" id="frameColor" value="#ffd700" oninput="updateFramePreview()">
+              <label style="font-size:13px;color:var(--muted);">Свечение</label>
+              <input type="color" id="frameGlow" value="#ffd700" oninput="updateFramePreview()">
+              <label style="font-size:13px;color:var(--muted);">Толщина</label>
+              <input type="number" id="frameWidth" value="3" min="1" max="10" oninput="updateFramePreview()" style="width:60px;">
+            </div>
+          </div>
+          <div id="frameImgOpts" style="display:none;">
+            <div class="form-row">
+              <input type="text" id="frameImageUrl" placeholder="URL PNG с прозрачностью" style="flex:1;" oninput="updateFramePreview()">
+              <input type="file" id="frameImageFile" accept="image/*" onchange="handleFrameImage(event)" style="font-size:12px;">
+            </div>
+            <div class="form-row">
+              <label style="font-size:12px;color:var(--muted);">Масштаб рамки %</label>
+              <input type="range" id="frameScale" min="100" max="160" value="130" oninput="updateFramePreview(); document.getElementById('frameScaleVal').textContent=this.value+'%'">
+              <span id="frameScaleVal" style="font-size:12px;color:var(--accent);min-width:40px;">130%</span>
+            </div>
+            <div class="form-row">
+              <label style="font-size:12px;color:var(--muted);">Сдвиг X</label>
+              <input type="range" id="frameOffsetX" min="-20" max="20" value="0" oninput="updateFramePreview(); document.getElementById('frameOXVal').textContent=this.value">
+              <span id="frameOXVal" style="font-size:12px;min-width:24px;">0</span>
+              <label style="font-size:12px;color:var(--muted);">Сдвиг Y</label>
+              <input type="range" id="frameOffsetY" min="-20" max="20" value="0" oninput="updateFramePreview(); document.getElementById('frameOYVal').textContent=this.value">
+              <span id="frameOYVal" style="font-size:12px;min-width:24px;">0</span>
+            </div>
+            <div class="form-row">
+              <label style="font-size:12px;color:var(--muted);">Размер аватара внутри %</label>
+              <input type="range" id="frameAvatarSize" min="50" max="95" value="72" oninput="updateFramePreview(); document.getElementById('frameAvVal').textContent=this.value+'%'">
+              <span id="frameAvVal" style="font-size:12px;color:var(--accent);">72%</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <label style="font-size:13px;color:var(--muted);"><input type="checkbox" id="frameAnimated" onchange="updateFramePreview()"> Анимация (пульс / лёгкое вращение)</label>
+          </div>
+          <div class="preview-box">
+            <small>Предпросмотр (аватар + рамка)</small>
+            <div id="framePreviewWrap" style="position:relative;width:110px;height:110px;margin-top:12px;display:flex;align-items:center;justify-content:center;">
+              <div id="framePreviewAvatar" class="avatar-preview" style="position:absolute;z-index:1;"></div>
+              <img id="framePreviewOverlay" src="" alt="" style="position:absolute;z-index:2;pointer-events:none;display:none;max-width:none;">
+            </div>
+          </div>
+        </div>
+
+        <div id="ctor-bg" class="tab-pane">
+          <div class="form-row">
+            <input type="text" id="bgShopCss" placeholder="CSS gradient" style="flex:1;" oninput="updateBgShopPreview()">
+          </div>
+          <div class="form-row">
+            <input type="text" id="bgShopImage" placeholder="URL картинки" style="flex:1;" oninput="updateBgShopPreview()">
+            <input type="file" id="bgShopFile" accept="image/*" style="font-size:12px;">
+          </div>
+          <div id="bgShopPreview" style="height:70px;border-radius:12px;border:1px solid var(--border);margin-top:8px;background:var(--panel);"></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">Попадёт в лавку как category profile_bg. Игроки покупают и надевают в профиле.</div>
+        </div>
+        <div id="ctor-nick" class="tab-pane">
+          <div class="form-row">
+            <label style="font-size:13px;color:var(--muted);">Стиль ника</label>
+            <select id="nickStyle" onchange="updateNickPreview()">
+              <option value="gradient">Переливание (радуга)</option>
+              <option value="gold">Золотой блеск</option>
+              <option value="fire">Огонь</option>
+              <option value="ocean">Океан</option>
+              <option value="neon">Неон</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <input type="text" id="nickPreviewText" value="КрутойНик" oninput="updateNickPreview()" style="flex:1;">
+          </div>
+          <div class="preview-box">
+            <small>Как будет выглядеть ник</small>
+            <div id="nickStylePreview" style="margin-top:12px;font-size:20px;font-weight:800;">КрутойНик</div>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;">Товар категории nick_style. После покупки ник в профиле и топе переливается выбранным стилем.</p>
+        </div>
+
+        <div style="margin-top:14px;text-align:right;">
+          <button onclick="saveNewItem()">Добавить в магазин</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Товары</h2>
+        <table>
+          <thead>
+            <tr><th></th><th>ID</th><th>Название</th><th>Цена</th><th></th></tr>
+          </thead>
+          <tbody id="itemsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== КОЛЕСО ===== -->
+    <div id="pane-wheel" class="pane">
+      <div class="card">
+        <h2>Добавить / обновить приз колеса</h2>
+        <div class="form-row">
+          <input type="text" id="wId" placeholder="ID (w_coins_50)" style="flex:1;">
+          <input type="text" id="wName" placeholder="Название" style="flex:1;">
+          <input type="text" id="wIcon" placeholder="Иконка" value="🎁" style="width:70px;">
+          <input type="color" id="wColor" value="#2dd4a8">
+        </div>
+        <div class="form-row">
+          <select id="wType">
+            <option value="coins">Монеты (АК)</option>
+            <option value="item">Предмет из магазина</option>
+          </select>
+          <input type="text" id="wValue" placeholder="Значение: 50 или id предмета" style="flex:1;">
+          <input type="number" id="wChance" placeholder="Шанс (вес)" value="10" style="width:110px;">
+          <input type="number" id="wSort" placeholder="Порядок" value="0" style="width:90px;">
+        </div>
+        <div class="form-row">
+          <label style="font-size:13px;color:var(--muted);"><input type="checkbox" id="wActive" checked> Активен</label>
+          <button onclick="saveWheelPrize()">Сохранить приз</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin-top:8px;">
+          Шанс — относительный вес. Например 30, 20, 10 → вероятности 30/60, 20/60, 10/60.
+          Для предмета в «Значение» укажи ID товара из магазина.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Призы колеса</h2>
+        <table>
+          <thead>
+            <tr><th></th><th>ID</th><th>Название</th><th>Тип</th><th>Значение</th><th>Шанс</th><th></th></tr>
+          </thead>
+          <tbody id="wheelTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== НАЧИСЛЕНИЯ ===== -->
+    
+    
+    <div id="pane-quests" class="pane">
+      <div class="card">
+        <h2>Конструктор заданий</h2>
+        <div class="form-row">
+          <input type="text" id="qId" placeholder="ID (open_miniapp)" style="flex:1;">
+          <input type="text" id="qTitle" placeholder="Название" style="flex:1;">
+          <input type="number" id="qReward" placeholder="АК" value="15" style="width:90px;">
+          <input type="text" id="qRewardItem" placeholder="item_id награды (frame_gold)" style="flex:1;">
+          <input type="number" id="qRewardDays" placeholder="дней (0=навсегда)" value="0" style="width:110px;">
+        </div>
+        <div class="form-row">
+          <input type="text" id="qDesc" placeholder="Описание" style="flex:1;">
+        </div>
+        <div class="form-row">
+          <select id="qType" style="flex:1;">
+            <option value="daily">Ежедневное</option>
+            <option value="weekly">Недельное</option>
+            <option value="special">Особое</option>
+          </select>
+          <select id="qTrigger" style="flex:1;">
+            <option value="open_miniapp">Открытие миниаппа</option>
+            <option value="view_schedule">Просмотр расписания</option>
+            <option value="spin_wheel">Крутка колеса</option>
+            <option value="manual">Вручную / другое</option>
+            <option value="custom">Свой trigger_key</option>
+          </select>
+          <input type="text" id="qTriggerCustom" placeholder="custom key" style="width:120px;display:none;">
+        </div>
+        <div class="form-row">
+          <input type="text" id="qIcon" placeholder="Иконка 📋" value="📋" style="width:100px;">
+          <input type="number" id="qSort" placeholder="Сорт" value="0" style="width:80px;">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="qAuto"> Автозачёт</label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="qActive" checked> Активно</label>
+          <button type="button" onclick="saveQuest()">Сохранить</button>
+          <button type="button" class="ghost" onclick="resetQuestForm()">Очистить</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Trigger: что должно произойти, чтобы задание стало «выполненным». Автозачёт — при открытии списка заданий (для open_miniapp).</div>
+      </div>
+      <div class="card">
+        <h2>Список заданий</h2>
+        <table>
+          <thead><tr><th></th><th>ID</th><th>Название</th><th>АК</th><th>Trigger</th><th>Авто</th><th></th></tr></thead>
+          <tbody id="questTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    
+    <div id="pane-bgs" class="pane">
+      <div class="card">
+        <h2>Конструктор фонов профиля</h2>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Фон применяется ко всей вкладке «Профиль» у игрока и виден в чужом профиле.</p>
+        <div class="form-row">
+          <input type="text" id="bgId" placeholder="ID (emerald)" style="flex:1;">
+          <input type="text" id="bgName" placeholder="Название" style="flex:1;">
+          <input type="number" id="bgSort" placeholder="Сорт" value="0" style="width:80px;">
+        </div>
+        <div class="form-row">
+          <input type="text" id="bgCss" placeholder="CSS gradient, напр. linear-gradient(160deg,#0a3d32,#061612)" style="flex:1;">
+        </div>
+        <div class="form-row">
+          <input type="text" id="bgImageUrl" placeholder="Или URL картинки /uploads/..." style="flex:1;">
+          <input type="file" id="bgImageFile" accept="image/*" style="font-size:12px;">
+        </div>
+        <div class="form-row">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="bgActive" checked> Активно</label>
+          <button type="button" onclick="saveBg()">Сохранить</button>
+          <button type="button" class="ghost" onclick="resetBgForm()">Очистить</button>
+        </div>
+        <div id="bgPreview" style="height:80px;border-radius:12px;border:1px solid var(--border);margin-top:8px;background:var(--panel);"></div>
+      </div>
+      <div class="card">
+        <h2>Список фонов</h2>
+        <table>
+          <thead><tr><th>Превью</th><th>ID</th><th>Название</th><th></th></tr></thead>
+          <tbody id="bgTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="pane-achievements" class="pane">
+      <div class="card">
+        <h2>Конструктор достижений</h2>
+        <div class="form-row">
+          <input type="text" id="achId" placeholder="ID (ach_first_spin)" style="flex:1;">
+          <input type="text" id="achName" placeholder="Название" style="flex:1;">
+          <input type="color" id="achColor" value="#f5c542">
+        </div>
+        <div class="form-row" style="align-items:flex-start;">
+          <div style="flex:1;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Иконка: смайлик или картинка</div>
+            <input type="text" id="achIcon" placeholder="🏆 или URL /uploads/..." value="🏆" style="width:100%;margin-bottom:8px;">
+            <div id="emojiPad" style="display:flex;flex-wrap:wrap;gap:4px;max-height:90px;overflow:auto;margin-bottom:8px;"></div>
+            <input type="file" id="achIconFile" accept="image/png,image/jpeg,image/webp,image/gif" style="font-size:12px;">
+          </div>
+          <div id="achPrevIcon" style="width:64px;height:64px;border-radius:12px;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px;">🏆</div>
+        </div>
+        <div class="form-row">
+          <input type="text" id="achDesc" placeholder="Описание" style="flex:1;">
+        </div>
+        <div class="form-row">
+          <select id="achCond" style="flex:1;">
+            <option value="manual">Вручную (админ)</option>
+            <option value="referrals">Рефералы ≥ N</option>
+            <option value="spins">Спинов ≥ N</option>
+            <option value="coins">Баланс ≥ N</option>
+            <option value="daily_streak">Серия дней ≥ N</option>
+          </select>
+          <input type="text" id="achCondVal" placeholder="N / значение" style="width:120px;">
+          <input type="number" id="achReward" placeholder="Награда АК" style="width:120px;" value="0">
+        </div>
+        <div class="form-row">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="achActive" checked> Активно</label>
+          <button type="button" onclick="saveAchievement()">Сохранить</button>
+          <button type="button" class="ghost" onclick="resetAchForm()">Очистить</button>
+        </div>
+        <div class="preview-box" style="align-items:flex-start;flex-direction:row;gap:12px;">
+          <div id="achCardIcon" style="width:56px;height:56px;border-radius:12px;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px;flex-shrink:0;">🏆</div>
+          <div>
+            <div id="achPrevName" style="font-weight:800;color:var(--gold);">Название</div>
+            <div id="achPrevDesc" style="font-size:12px;color:var(--muted);">Описание</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Список</h2>
+        <div class="form-row">
+          <input type="number" id="awardUserId" placeholder="user_id для выдачи" style="flex:1;">
+          <input type="text" id="awardAchId" placeholder="ID достижения" style="flex:1;">
+          <button type="button" onclick="awardAchievement()">Выдать игроку</button>
+        </div>
+        <table>
+          <thead><tr><th></th><th>ID</th><th>Название</th><th>Условие</th><th>АК</th><th></th></tr></thead>
+          <tbody id="achTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="pane-coins" class="pane">
+      <div class="card">
+        <h2>Начислить / забрать АК</h2>
+        <div class="form-row">
+          <input type="number" id="awardUserId" placeholder="User ID (MAX)" style="flex:1;">
+          <input type="number" id="awardAmount" placeholder="+100 или -50" style="flex:1;">
+          <input type="text" id="awardReason" placeholder="Причина" style="flex:2;">
+          <button onclick="awardCoins()">Выдать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let password = '';
+    let uploadedBase64 = null;
+    let currentCtor = 'standard';
+
+    function showMsg(text, isError = false) {
+      const m = document.getElementById('msg');
+      m.textContent = text;
+      m.className = 'msg ' + (isError ? 'err' : 'ok');
+      setTimeout(() => { m.className = 'msg'; }, 3000);
+    }
+
+    async function login() {
+      password = document.getElementById('pass').value;
+      const res = await fetch('/api/admin/shop', { headers: { 'X-Admin-Pass': password } });
+      if (res.ok) {
+        document.getElementById('loginBlock').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        loadItems();
+        loadWheel();
+      } else {
+        const msg = document.getElementById('loginMsg');
+        msg.textContent = 'Неверный пароль';
+        msg.style.display = 'block';
+      }
+    }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('pane-' + tab.dataset.pane).classList.add('active');
+        if (tab.dataset.pane === 'wheel') loadWheel();
+        if (tab.dataset.pane === 'shop') loadItems();
+        if (tab.dataset.pane === 'achievements') { loadAchievements(); initEmojiPad(); }
+        if (tab.dataset.pane === 'quests') loadQuestsAdmin();
+        if (tab.dataset.pane === 'bgs') loadBgsAdmin();
+      });
+    });
+
+    function updateBgShopPreview() {
+      const el = document.getElementById('bgShopPreview');
+      if (!el) return;
+      const css = document.getElementById('bgShopCss')?.value.trim();
+      const img = document.getElementById('bgShopImage')?.value.trim() || uploadedBase64;
+      if (img) { el.style.backgroundImage = `url(${img})`; el.style.backgroundSize = 'cover'; }
+      else if (css) { el.style.backgroundImage = css; }
+      else { el.style.backgroundImage = ''; el.style.background = 'var(--panel)'; }
+    }
+    function switchCtor(id, el) {
+      currentCtor = id;
+      document.querySelectorAll('.constructor-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('ctor-' + id).classList.add('active');
+    }
+
+    function updatePrefixPreview() {
+      const text = document.getElementById('prefixText').value || 'PREFIX';
+      const color = document.getElementById('prefixColor').value;
+      const el = document.getElementById('prefixPreview');
+      el.textContent = text;
+      el.style.color = color;
+      el.style.borderColor = color;
+    }
+
+    let frameUploadedUrl = null;
+
+    function handleFrameImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        frameUploadedUrl = ev.target.result;
+        document.getElementById('frameImageUrl').value = '';
+        updateFramePreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateFramePreview() {
+      const mode = document.getElementById('frameMode').value;
+      document.getElementById('frameCssOpts').style.display = mode === 'css' ? 'block' : 'none';
+      document.getElementById('frameImgOpts').style.display = mode === 'image' ? 'block' : 'none';
+
+      const av = document.getElementById('framePreviewAvatar');
+      const ov = document.getElementById('framePreviewOverlay');
+      const anim = document.getElementById('frameAnimated').checked;
+
+      if (mode === 'css') {
+        ov.style.display = 'none';
+        const color = document.getElementById('frameColor').value;
+        const glow = document.getElementById('frameGlow').value;
+        const width = document.getElementById('frameWidth').value;
+        av.style.width = '72px';
+        av.style.height = '72px';
+        av.style.border = `${width}px solid ${color}`;
+        av.style.boxShadow = `0 0 15px ${glow}`;
+        av.style.position = 'relative';
+        av.className = 'avatar-preview' + (anim ? ' frame-animated' : '');
+      } else {
+        const scale = parseInt(document.getElementById('frameScale').value) || 130;
+        const ox = parseInt(document.getElementById('frameOffsetX').value) || 0;
+        const oy = parseInt(document.getElementById('frameOffsetY').value) || 0;
+        const avSize = parseInt(document.getElementById('frameAvatarSize').value) || 72;
+        const src = frameUploadedUrl || document.getElementById('frameImageUrl').value.trim();
+
+        av.style.width = avSize + '%';
+        av.style.height = avSize + '%';
+        av.style.border = 'none';
+        av.style.boxShadow = 'none';
+        av.style.position = 'absolute';
+        av.style.left = '50%';
+        av.style.top = '50%';
+        av.style.transform = 'translate(-50%,-50%)';
+        av.className = 'avatar-preview';
+
+        if (src) {
+          ov.src = src;
+          ov.style.display = 'block';
+          ov.style.width = scale + '%';
+          ov.style.height = scale + '%';
+          ov.style.left = '50%';
+          ov.style.top = '50%';
+          ov.style.transform = `translate(calc(-50% + ${ox}%), calc(-50% + ${oy}%))`;
+          ov.className = anim ? 'frame-overlay-spin' : '';
+        } else {
+          ov.style.display = 'none';
+        }
+      }
+    }
+
+    function updateNickPreview() {
+      const style = document.getElementById('nickStyle').value;
+      const text = document.getElementById('nickPreviewText').value || 'Ник';
+      const el = document.getElementById('nickStylePreview');
+      el.textContent = text;
+      el.className = 'nick-s-' + style;
+    }
+
+    updatePrefixPreview();
+    updateFramePreview();
+    updateNickPreview();
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        uploadedBase64 = ev.target.result;
+        const img = document.getElementById('stdImagePreview');
+        img.src = uploadedBase64;
+        img.style.display = 'block';
+        document.getElementById('stdNoImage').style.display = 'none';
+        document.getElementById('stdImageUrl').value = '';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveNewItem() {
+      const id = document.getElementById('itemId').value.trim();
+      const name = document.getElementById('itemName').value.trim();
+      const price = parseInt(document.getElementById('itemPrice').value);
+      const desc = document.getElementById('itemDesc').value.trim();
+      const max = parseInt(document.getElementById('itemMax').value) || 0;
+      if (!id || !name || isNaN(price)) return showMsg('Заполни ID, название и цену', true);
+
+      let category = 'other', icon = '📦', image_url = null, metadata = null;
+
+      if (currentCtor === 'standard') {
+        category = document.getElementById('stdCategory').value;
+        image_url = uploadedBase64 || document.getElementById('stdImageUrl').value.trim() || null;
+      } else if (currentCtor === 'prefix') {
+        category = 'prefix';
+        icon = '✨';
+        metadata = JSON.stringify({
+          text: document.getElementById('prefixText').value || 'PRO',
+          color: document.getElementById('prefixColor').value
+        });
+      } else if (currentCtor === 'frame') {
+        category = 'frame';
+        icon = '🖼️';
+        const mode = document.getElementById('frameMode').value;
+        const animated = document.getElementById('frameAnimated').checked;
+        if (mode === 'image') {
+          const src = frameUploadedUrl || document.getElementById('frameImageUrl').value.trim();
+          if (!src) return showMsg('Укажи PNG для рамки', true);
+          image_url = src;
+          metadata = JSON.stringify({
+            type: 'overlay',
+            scale: parseInt(document.getElementById('frameScale').value) || 130,
+            offsetX: parseInt(document.getElementById('frameOffsetX').value) || 0,
+            offsetY: parseInt(document.getElementById('frameOffsetY').value) || 0,
+            avatarSize: parseInt(document.getElementById('frameAvatarSize').value) || 72,
+            animated
+          });
+        } else {
+          const c = document.getElementById('frameColor').value;
+          const g = document.getElementById('frameGlow').value;
+          const w = document.getElementById('frameWidth').value;
+          metadata = JSON.stringify({
+            type: 'css',
+            border: `${w}px solid ${c}`,
+            shadow: `0 0 15px ${g}`,
+            animated
+          });
+        }
+      } else if (currentCtor === 'bg') {
+        category = 'profile_bg';
+        icon = '🖼️';
+        let css = document.getElementById('bgShopCss')?.value.trim() || null;
+        let image_url = document.getElementById('bgShopImage')?.value.trim() || uploadedBase64 || null;
+        metadata = JSON.stringify({ css, image_url, bg_id: document.getElementById('itemId').value.trim().replace(/^bg_/, '') });
+      }
+      if (currentCtor === 'nick') {
+        category = 'nick_style';
+        icon = '✨';
+        const style = document.getElementById('nickStyle').value;
+        metadata = JSON.stringify({ style });
+        // name hint
+        if (!name) return showMsg('Укажи название', true);
+      }
+
+      const res = await fetch('/api/admin/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify({ id, name, description: desc, price, category, icon, max_per_user: max, image_url, metadata })
+      });
+      if (res.ok) {
+        showMsg('Предмет сохранён');
+        document.getElementById('itemId').value = '';
+        document.getElementById('itemName').value = '';
+        document.getElementById('itemPrice').value = '';
+        document.getElementById('itemDesc').value = '';
+        uploadedBase64 = null;
+        document.getElementById('stdImagePreview').style.display = 'none';
+        document.getElementById('stdNoImage').style.display = 'block';
+        loadItems();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        showMsg(d.error || 'Ошибка', true);
+      }
+    }
+
+    async function loadItems() {
+      const res = await fetch('/api/admin/shop', { headers: { 'X-Admin-Pass': password } });
+      const items = await res.json();
+      document.getElementById('itemsTable').innerHTML = items.map(i => {
+        let meta = null;
+        try { meta = i.metadata ? (typeof i.metadata === 'string' ? JSON.parse(i.metadata) : i.metadata) : null; } catch {}
+        let preview = i.image_url
+          ? `<img src="${i.image_url}" style="width:32px;height:32px;object-fit:contain;border-radius:6px;">`
+          : (i.category === 'prefix' && meta
+            ? `<span style="color:${meta.color};border:1px solid ${meta.color};padding:2px 6px;border-radius:4px;font-size:11px;font-weight:800;">${meta.text}</span>`
+            : (i.category === 'frame' && meta
+              ? `<div style="width:28px;height:28px;border-radius:50%;border:${meta.border};box-shadow:${meta.shadow};margin:0 auto;"></div>`
+              : `<span style="font-size:20px;">${i.icon || '📦'}</span>`));
+        return `<tr>
+          <td style="text-align:center;">${preview}</td>
+          <td><code>${i.id}</code></td>
+          <td>${i.name}<br><small>${i.category}</small></td>
+          <td><input type="number" value="${i.price}" onchange="updatePrice('${i.id}', this.value)" style="width:80px;"></td>
+          <td><button class="danger" onclick="deleteItem('${i.id}')">Удалить</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function updatePrice(id, price) {
+      await fetch('/api/admin/shop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify({ id, price: parseInt(price) })
+      });
+      showMsg('Цена обновлена');
+    }
+
+    async function deleteItem(id) {
+      if (!confirm('Удалить товар?')) return;
+      await fetch('/api/admin/shop/' + id, { method: 'DELETE', headers: { 'X-Admin-Pass': password } });
+      loadItems();
+    }
+
+    async function awardCoins() {
+      const userId = document.getElementById('awardUserId').value;
+      const amount = document.getElementById('awardAmount').value;
+      const reason = document.getElementById('awardReason').value;
+      const res = await fetch('/api/admin/award', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify({ userId, amount, reason })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        showMsg(`Готово. Новый баланс: ${d.newBalance} АК`);
+      } else showMsg('Ошибка', true);
+    }
+
+    // ===== КОЛЕСО =====
+    async function loadWheel() {
+      const res = await fetch('/api/admin/wheel', { headers: { 'X-Admin-Pass': password } });
+      if (!res.ok) {
+        document.getElementById('wheelTable').innerHTML = '<tr><td colspan="7">Не удалось загрузить (проверь API колеса на сервере)</td></tr>';
+        return;
+      }
+      const items = await res.json();
+      const totalChance = items.reduce((s, i) => s + (Number(i.chance) || 0), 0) || 1;
+      document.getElementById('wheelTable').innerHTML = items.map(i => {
+        const pct = ((Number(i.chance) || 0) / totalChance * 100).toFixed(1);
+        const active = i.is_active ? '' : ' <small style="color:var(--danger)">(выкл)</small>';
+        return `<tr>
+          <td style="font-size:20px;text-align:center;">${i.icon || '🎁'}</td>
+          <td><code>${i.id}</code></td>
+          <td>${i.name}${active}<br><small style="color:${i.color || 'var(--accent)'}">${i.color || ''}</small></td>
+          <td>${i.prize_type}</td>
+          <td>${i.prize_value}</td>
+          <td>${i.chance} <small>(${pct}%)</small></td>
+          <td>
+            <button class="ghost" onclick='editWheelPrize(${JSON.stringify(i)})'>✏️</button>
+            <button class="danger" onclick="deleteWheelPrize('${i.id}')">✕</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7">Пока нет призов</td></tr>';
+    }
+
+    function editWheelPrize(i) {
+      document.getElementById('wId').value = i.id;
+      document.getElementById('wName').value = i.name;
+      document.getElementById('wIcon').value = i.icon || '🎁';
+      document.getElementById('wColor').value = i.color || '#2dd4a8';
+      document.getElementById('wType').value = i.prize_type || 'coins';
+      document.getElementById('wValue').value = i.prize_value;
+      document.getElementById('wChance').value = i.chance;
+      document.getElementById('wSort').value = i.sort_order || 0;
+      document.getElementById('wActive').checked = !!i.is_active;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function saveWheelPrize() {
+      const id = document.getElementById('wId').value.trim();
+      const name = document.getElementById('wName').value.trim();
+      const prize_type = document.getElementById('wType').value;
+      const prize_value = document.getElementById('wValue').value.trim();
+      const chance = parseFloat(document.getElementById('wChance').value) || 1;
+      const icon = document.getElementById('wIcon').value || '🎁';
+      const color = document.getElementById('wColor').value;
+      const sort_order = parseInt(document.getElementById('wSort').value) || 0;
+      const is_active = document.getElementById('wActive').checked ? 1 : 0;
+      if (!id || !name || prize_value === '') return showMsg('Заполни ID, название и значение', true);
+
+      const res = await fetch('/api/admin/wheel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify({ id, name, prize_type, prize_value, chance, icon, color, is_active, sort_order })
+      });
+      if (res.ok) {
+        showMsg('Приз сохранён');
+        loadWheel();
+      } else {
+        const d = await res.json().catch(() => ({}));
+        showMsg(d.error || 'Ошибка', true);
+      }
+    }
+
+
+
+    const EMOJI_SET = ['🏆','🥇','🥈','🥉','⭐','🔥','💎','🎯','🎮','📚','📅','🏠','🎰','⚡','👑','💪','🌟','✨','🎁','🚀','🦄','🐉','⚔️','🛡️','🏅','✅','🎉','💚','🪙','🧠'];
+    function initEmojiPad() {
+      const pad = document.getElementById('emojiPad');
+      if (!pad || pad.dataset.ready) return;
+      pad.dataset.ready = '1';
+      pad.innerHTML = EMOJI_SET.map(e =>
+        `<button type="button" class="ghost" style="padding:4px 6px;font-size:18px;min-width:36px;" onclick="pickEmoji('${e}')">${e}</button>`
+      ).join('');
+    }
+    function pickEmoji(e) {
+      document.getElementById('achIcon').value = e;
+      renderAchIconPreview(e);
+    }
+    function isIconImage(v) {
+      if (!v) return false;
+      const s = String(v).trim();
+      return s.startsWith('/') || s.startsWith('http') || s.startsWith('data:image');
+    }
+    function renderAchIconPreview(val) {
+      const v = (val != null ? val : document.getElementById('achIcon')?.value) || '🏆';
+      const html = isIconImage(v)
+        ? `<img src="${v}" alt="" style="width:100%;height:100%;object-fit:contain;display:block;">`
+        : `<span style="font-size:28px;line-height:1;">${v}</span>`;
+      const box = document.getElementById('achPrevIcon');
+      const card = document.getElementById('achCardIcon');
+      if (box) box.innerHTML = html;
+      if (card) card.innerHTML = html;
+    }
+    document.getElementById('achIcon')?.addEventListener('input', e => renderAchIconPreview(e.target.value));
+    document.getElementById('achIconFile')?.addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        renderAchIconPreview(dataUrl);
+        try {
+          const res = await fetch('/api/admin/upload-icon', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+            body: JSON.stringify({ dataUrl })
+          });
+          const j = await res.json();
+          if (!res.ok) return showMsg(j.error || 'Ошибка загрузки', true);
+          document.getElementById('achIcon').value = j.url;
+          renderAchIconPreview(j.url);
+          showMsg('Иконка загружена');
+        } catch (e) { showMsg('Ошибка загрузки', true); }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    async function loadQuestsAdmin() {
+      const res = await fetch('/api/admin/quests', { headers: { 'X-Admin-Pass': password } });
+      const list = await res.json();
+      const tb = document.getElementById('questTable');
+      if (!tb) return;
+      if (!Array.isArray(list)) { tb.innerHTML = '<tr><td colspan="7">Ошибка</td></tr>'; return; }
+      tb.innerHTML = list.map(q => `<tr>
+        <td style="font-size:18px;">${(q.icon||'📋').startsWith('/') ? '<img src="'+q.icon+'" style="width:24px;height:24px;">' : (q.icon||'📋')}</td>
+        <td><code>${q.id}</code></td>
+        <td>${q.title}<div style="font-size:11px;color:var(--muted);">${q.description||''}</div></td>
+        <td>${q.reward}</td>
+        <td>${q.trigger_key || q.id}</td>
+        <td>${q.auto_complete ? '✓' : '—'}</td>
+        <td>
+          <button class="ghost" onclick='editQuest(${JSON.stringify(q).replace(/'/g,"&#39;")})'>✏️</button>
+          <button class="danger" onclick="deleteQuest('${q.id}')">✕</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="7">Пусто</td></tr>';
+    }
+    function editQuest(q) {
+      document.getElementById('qId').value = q.id || '';
+      document.getElementById('qTitle').value = q.title || '';
+      document.getElementById('qDesc').value = q.description || '';
+      document.getElementById('qReward').value = q.reward || 0;
+      document.getElementById('qType').value = q.quest_type || 'daily';
+      document.getElementById('qIcon').value = q.icon || '📋';
+      document.getElementById('qSort').value = q.sort_order || 0;
+      document.getElementById('qAuto').checked = !!q.auto_complete;
+      document.getElementById('qActive').checked = q.is_active !== 0;
+      const tr = q.trigger_key || q.id;
+      const sel = document.getElementById('qTrigger');
+      const known = [...sel.options].map(o => o.value);
+      if (known.includes(tr)) { sel.value = tr; document.getElementById('qTriggerCustom').style.display = 'none'; }
+      else { sel.value = 'custom'; document.getElementById('qTriggerCustom').style.display = ''; document.getElementById('qTriggerCustom').value = tr; }
+    }
+    function resetQuestForm() {
+      document.getElementById('qId').value = '';
+      document.getElementById('qTitle').value = '';
+      document.getElementById('qDesc').value = '';
+      document.getElementById('qReward').value = 15;
+      document.getElementById('qIcon').value = '📋';
+      document.getElementById('qAuto').checked = false;
+      document.getElementById('qActive').checked = true;
+    }
+    async function saveQuest() {
+      let trigger = document.getElementById('qTrigger').value;
+      if (trigger === 'custom') trigger = document.getElementById('qTriggerCustom').value.trim() || document.getElementById('qId').value.trim();
+      if (trigger === 'manual') trigger = document.getElementById('qId').value.trim();
+      const body = {
+        id: document.getElementById('qId').value.trim(),
+        title: document.getElementById('qTitle').value.trim(),
+        description: document.getElementById('qDesc').value.trim(),
+        reward: parseInt(document.getElementById('qReward').value, 10) || 0,
+        quest_type: document.getElementById('qType').value,
+        trigger_key: trigger,
+        auto_complete: document.getElementById('qAuto').checked ? 1 : 0,
+        is_active: document.getElementById('qActive').checked ? 1 : 0,
+        sort_order: parseInt(document.getElementById('qSort').value, 10) || 0,
+        icon: document.getElementById('qIcon').value || '📋'
+      };
+      if (!body.id || !body.title) return showMsg('ID и название обязательны', true);
+      const res = await fetch('/api/admin/quests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify(body)
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) return showMsg(j.error || 'Ошибка', true);
+      showMsg('Задание сохранено');
+      loadQuestsAdmin();
+    }
+    async function deleteQuest(id) {
+      if (!confirm('Удалить ' + id + '?')) return;
+      await fetch('/api/admin/quests/' + id, { method: 'DELETE', headers: { 'X-Admin-Pass': password } });
+      loadQuestsAdmin();
+    }
+    document.getElementById('qTrigger')?.addEventListener('change', (e) => {
+      document.getElementById('qTriggerCustom').style.display = e.target.value === 'custom' ? '' : 'none';
+    });
+
+    const _oldLogin = typeof login === 'function' ? login : null;
+
+
+    async function loadBgsAdmin() {
+      const res = await fetch('/api/admin/profile-bgs', { headers: { 'X-Admin-Pass': password } });
+      const list = await res.json();
+      const tb = document.getElementById('bgTable');
+      if (!tb) return;
+      tb.innerHTML = (Array.isArray(list) ? list : []).map(b => {
+        const style = b.image_url
+          ? `background-image:url(${b.image_url});background-size:cover;`
+          : (b.css ? `background-image:${b.css};` : 'background:#12352b');
+        return `<tr>
+          <td><div style="width:64px;height:36px;border-radius:8px;${style}"></div></td>
+          <td><code>${b.id}</code></td>
+          <td>${b.name || ''}</td>
+          <td>
+            <button class="ghost" onclick='editBg(${JSON.stringify(b).replace(/'/g,"&#39;")})'>✏️</button>
+            <button class="danger" onclick="deleteBg('${b.id}')">✕</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="4">Пусто</td></tr>';
+    }
+    function editBg(b) {
+      document.getElementById('bgId').value = b.id || '';
+      document.getElementById('bgName').value = b.name || '';
+      document.getElementById('bgCss').value = b.css || '';
+      document.getElementById('bgImageUrl').value = b.image_url || '';
+      document.getElementById('bgSort').value = b.sort_order || 0;
+      document.getElementById('bgActive').checked = b.is_active !== 0;
+      updateBgPreview();
+    }
+    function resetBgForm() {
+      ['bgId','bgName','bgCss','bgImageUrl'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('bgSort').value = 0;
+      document.getElementById('bgActive').checked = true;
+      updateBgPreview();
+    }
+    function updateBgPreview() {
+      const el = document.getElementById('bgPreview');
+      if (!el) return;
+      const img = document.getElementById('bgImageUrl').value.trim();
+      const css = document.getElementById('bgCss').value.trim();
+      if (img) { el.style.backgroundImage = `url(${img})`; el.style.backgroundSize = 'cover'; }
+      else if (css) { el.style.backgroundImage = css; el.style.backgroundSize = 'cover'; }
+      else { el.style.backgroundImage = ''; el.style.background = 'var(--panel)'; }
+    }
+    async function saveBg() {
+      const body = {
+        id: document.getElementById('bgId').value.trim(),
+        name: document.getElementById('bgName').value.trim(),
+        css: document.getElementById('bgCss').value.trim(),
+        image_url: document.getElementById('bgImageUrl').value.trim() || null,
+        sort_order: parseInt(document.getElementById('bgSort').value, 10) || 0,
+        is_active: document.getElementById('bgActive').checked ? 1 : 0
+      };
+      if (!body.id || !body.name) return showMsg('ID и название', true);
+      const res = await fetch('/api/admin/profile-bgs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) return showMsg('Ошибка', true);
+      showMsg('Фон сохранён');
+      loadBgsAdmin();
+    }
+    async function deleteBg(id) {
+      if (!confirm('Удалить ' + id + '?')) return;
+      await fetch('/api/admin/profile-bgs/' + id, { method: 'DELETE', headers: { 'X-Admin-Pass': password } });
+      loadBgsAdmin();
+    }
+    document.getElementById('bgImageFile')?.addEventListener('change', async (ev) => {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const res = await fetch('/api/admin/upload-icon', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+          body: JSON.stringify({ dataUrl: reader.result })
+        });
+        const j = await res.json();
+        if (!res.ok) return showMsg(j.error || 'Ошибка', true);
+        document.getElementById('bgImageUrl').value = j.url;
+        updateBgPreview();
+        showMsg('Картинка загружена');
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('bgCss')?.addEventListener('input', updateBgPreview);
+    document.getElementById('bgImageUrl')?.addEventListener('input', updateBgPreview);
+
+
+    async function loadAchievements() {
+      const res = await fetch('/api/admin/achievements', { headers: { 'X-Admin-Pass': password } });
+      const list = await res.json();
+      const tb = document.getElementById('achTable');
+      if (!tb) return;
+      if (!Array.isArray(list)) { tb.innerHTML = '<tr><td colspan="6">Ошибка</td></tr>'; return; }
+      tb.innerHTML = list.map(a => {
+        const title = a.title || a.name || a.id;
+        const cond = (a.condition_type || 'manual') + (a.condition_value ? ': ' + a.condition_value : '');
+        return `<tr>
+          <td style="font-size:20px;">${(a.icon||'🏆').startsWith('/')||(a.icon||'').startsWith('http')?`<img src="${a.icon}" style="width:28px;height:28px;object-fit:contain;">`:(a.icon||'🏆')}</td>
+          <td><code>${a.id}</code></td>
+          <td>${title}<div style="font-size:11px;color:var(--muted);">${a.description || ''}</div></td>
+          <td>${cond}</td>
+          <td>${a.reward_coins || 0}</td>
+          <td>
+            <button class="ghost" onclick='editAchievement(${JSON.stringify(a).replace(/'/g, "&#39;")})'>✏️</button>
+            <button class="danger" onclick="deleteAchievement('${a.id}')">✕</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6">Пусто</td></tr>';
+    }
+    function editAchievement(a) {
+      document.getElementById('achId').value = a.id || '';
+      document.getElementById('achName').value = a.title || a.name || '';
+      document.getElementById('achIcon').value = a.icon || '🏆';
+      document.getElementById('achColor').value = a.color || '#f5c542';
+      document.getElementById('achDesc').value = a.description || '';
+      document.getElementById('achCond').value = a.condition_type || 'manual';
+      document.getElementById('achCondVal').value = a.condition_value || '';
+      document.getElementById('achReward').value = a.reward_coins || 0;
+      document.getElementById('achActive').checked = a.is_active !== 0;
+      renderAchIconPreview(a.icon || '🏆');
+      document.getElementById('achPrevName').textContent = a.title || a.name || '';
+      document.getElementById('achPrevDesc').textContent = a.description || '';
+    }
+    function resetAchForm() {
+      ['achId','achName','achDesc','achCondVal'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('achIcon').value = '🏆';
+      renderAchIconPreview('🏆');
+      document.getElementById('achReward').value = 0;
+      document.getElementById('achCond').value = 'manual';
+      document.getElementById('achActive').checked = true;
+    }
+    async function saveAchievement() {
+      const body = {
+        id: document.getElementById('achId').value.trim(),
+        name: document.getElementById('achName').value.trim(),
+        title: document.getElementById('achName').value.trim(),
+        description: document.getElementById('achDesc').value.trim(),
+        icon: document.getElementById('achIcon').value || '🏆',
+        color: document.getElementById('achColor').value,
+        condition_type: document.getElementById('achCond').value,
+        condition_value: document.getElementById('achCondVal').value.trim(),
+        reward_coins: parseInt(document.getElementById('achReward').value, 10) || 0,
+        is_active: document.getElementById('achActive').checked ? 1 : 0
+      };
+      if (!body.name) return showMsg('Нужно название', true);
+      const res = await fetch('/api/admin/achievements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify(body)
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) return showMsg(j.error || 'Ошибка', true);
+      showMsg('Достижение сохранено');
+      loadAchievements();
+    }
+    async function deleteAchievement(id) {
+      if (!confirm('Удалить ' + id + '?')) return;
+      await fetch('/api/admin/achievements/' + id, { method: 'DELETE', headers: { 'X-Admin-Pass': password } });
+      loadAchievements();
+    }
+    async function awardAchievement() {
+      const userId = parseInt(document.getElementById('awardUserId').value, 10);
+      const achievementId = document.getElementById('awardAchId').value.trim();
+      if (!userId || !achievementId) return showMsg('user_id и ID', true);
+      const res = await fetch('/api/admin/achievements/award', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify({ userId, achievementId })
+      });
+      if (res.ok) showMsg('Выдано');
+      else showMsg('Ошибка выдачи', true);
+    }
+    document.getElementById('achName')?.addEventListener('input', e => {
+      const el = document.getElementById('achPrevName');
+      if (el) el.textContent = e.target.value || 'Название';
+    });
+    document.getElementById('achDesc')?.addEventListener('input', e => {
+      const el = document.getElementById('achPrevDesc');
+      if (el) el.textContent = e.target.value || 'Описание';
+    });
+
+    async function deleteWheelPrize(id) {
+      if (!confirm('Удалить приз?')) return;
+      await fetch('/api/admin/wheel/' + id, { method: 'DELETE', headers: { 'X-Admin-Pass': password } });
+      loadWheel();
+    }
+  </script>
+
+<div class="card" style="margin:20px;padding:16px;background:#0d2b22;border-radius:12px;border:1px solid #1a4a3c;max-width:480px;">
+  <h3 style="color:#f5c542;margin:0 0 10px;">🎰 Выдать доп. спины</h3>
+  <input id="grantSpinUser" placeholder="user_id" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;">
+  <input id="grantSpinAmt" type="number" min="1" value="1" placeholder="сколько" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;">
+  <button type="button" onclick="grantSpins()" style="padding:10px 16px;border:none;border-radius:8px;background:#2dd4a8;color:#06241c;font-weight:800;cursor:pointer;">Выдать</button>
+  <div id="grantSpinMsg" style="margin-top:8px;font-size:13px;color:#7db8a4;"></div>
+</div>
+<script>
+async function grantSpins() {
+  const userId = document.getElementById('grantSpinUser').value.trim();
+  const amount = document.getElementById('grantSpinAmt').value || 1;
+  const pass = localStorage.getItem('adminPass') || prompt('Пароль админа');
+  if (pass) localStorage.setItem('adminPass', pass);
+  const res = await fetch('/api/admin/grant-spins', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': pass },
+    body: JSON.stringify({ userId: parseInt(userId,10), amount: parseInt(amount,10) })
+  });
+  const d = await res.json().catch(()=>({}));
+  document.getElementById('grantSpinMsg').textContent = res.ok
+    ? `OK: ${d.user?.name || userId} → спинов: ${d.user?.extra_spins}`
+    : (d.error || 'Ошибка');
+}
+</script>
+
+</body>
+</html>
