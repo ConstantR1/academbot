@@ -3,423 +3,1016 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Аналитика — АкадемБот КГСХА</title>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Comfortaa:wght@600;700&display=swap" rel="stylesheet">
+  <title>STONKS // АкадемБот Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #061612; --panel: #0d2b22; --card: #12352b; --border: #1a4a3c;
-      --text: #e8faf3; --muted: #7db8a4; --accent: #2dd4a8; --gold: #f5c542;
-      --danger: #ef6b6b; --blue: #5b8def; --purple: #c084fc;
+      --bg: #030b0f;
+      --panel: #071820;
+      --card: rgba(8,28,36,.72);
+      --border: rgba(0,255,200,.18);
+      --border2: rgba(0,255,200,.35);
+      --text: #e8fffa;
+      --muted: #6eb8a8;
+      --accent: #00f5c8;
+      --accent2: #00c2ff;
+      --gold: #ffd166;
+      --danger: #ff4d6d;
+      --purple: #c77dff;
+      --orange: #ff9f1c;
+      --glow: 0 0 24px rgba(0,245,200,.35);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
     body {
-      font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text);
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    #fx {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 60% at 15% -10%, rgba(0,245,200,.14), transparent 55%),
+        radial-gradient(ellipse 70% 50% at 100% 0%, rgba(0,194,255,.10), transparent 50%),
+        radial-gradient(ellipse 60% 40% at 50% 110%, rgba(199,125,255,.08), transparent 50%),
+        linear-gradient(180deg, #041018 0%, #030b0f 50%, #02080c 100%);
+    }
+    #fx::before {
+      content: '';
+      position: absolute; inset: 0;
       background-image:
-        radial-gradient(ellipse at 10% 0%, rgba(45,212,168,.12) 0%, transparent 45%),
-        radial-gradient(ellipse at 90% 20%, rgba(192,132,252,.08) 0%, transparent 40%);
-      min-height: 100vh; padding: 22px;
+        linear-gradient(rgba(0,245,200,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,245,200,.04) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse at 50% 30%, #000 10%, transparent 70%);
+      animation: gridPulse 8s ease-in-out infinite;
     }
-    .wrap { max-width: 1280px; margin: 0 auto; }
-    h1 { font-family: 'Comfortaa', cursive; color: var(--accent); font-size: 26px; }
-    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    @keyframes gridPulse {
+      0%,100% { opacity: .55; }
+      50% { opacity: 1; }
+    }
+    #particles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .scanline {
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,.08) 2px,
+        rgba(0,0,0,.08) 4px
+      );
+      opacity: .35;
+    }
+    .wrap { max-width: 1400px; margin: 0 auto; padding: 20px 16px 48px; position: relative; z-index: 1; }
+
+    /* LOGIN */
+    #login {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 2;
+    }
     .login-card {
-      max-width: 380px; margin: 12vh auto; background: var(--card);
-      border: 1px solid var(--border); border-radius: 16px; padding: 28px; text-align: center;
+      width: min(420px, 92vw);
+      padding: 32px 28px;
+      background: linear-gradient(160deg, rgba(8,32,40,.92), rgba(4,16,22,.96));
+      border: 1px solid var(--border2);
+      border-radius: 20px;
+      box-shadow: var(--glow), 0 30px 80px rgba(0,0,0,.55);
+      position: relative;
+      overflow: hidden;
+      animation: cardIn .7s cubic-bezier(.2,.8,.2,1);
     }
+    .login-card::before {
+      content: '';
+      position: absolute; top: -40%; left: -20%; width: 140%; height: 80%;
+      background: radial-gradient(circle, rgba(0,245,200,.15), transparent 60%);
+      animation: swirl 10s linear infinite;
+    }
+    @keyframes swirl { to { transform: rotate(360deg); } }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px) scale(.96); }
+      to { opacity: 1; transform: none; }
+    }
+    .login-card h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px; color: var(--accent);
+      text-shadow: var(--glow);
+      margin-bottom: 6px; position: relative;
+    }
+    .login-card p { color: var(--muted); font-size: 13px; margin-bottom: 18px; position: relative; }
     .login-card input {
-      width: 100%; padding: 12px; margin: 12px 0; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--panel); color: var(--text);
-      font-size: 16px; text-align: center;
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(0,0,0,.35);
+      color: var(--text); font: inherit; outline: none; position: relative;
     }
-    button {
-      background: var(--accent); color: #06241c; border: none; padding: 10px 16px;
-      border-radius: 10px; font-weight: 800; font-family: 'Nunito', sans-serif; cursor: pointer;
+    .login-card input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,245,200,.15); }
+    .login-card button {
+      width: 100%; margin-top: 12px; padding: 12px;
+      border: none; border-radius: 12px; cursor: pointer;
+      font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 14px;
+      background: linear-gradient(135deg, #00f5c8, #00c2ff);
+      color: #031018; box-shadow: var(--glow);
+      transition: transform .15s, filter .15s;
     }
-    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
-    #app { display: none; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    select {
-      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--panel); color: var(--text); font-weight: 700;
+    .login-card button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    #loginErr { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 18px; position: relative; }
+
+    /* HEADER */
+    .top {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      justify-content: space-between; margin-bottom: 18px;
+      animation: fadeUp .6s ease both;
     }
-    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 960px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: none; }
+    }
+    .brand {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px; letter-spacing: .06em;
+      background: linear-gradient(90deg, #00f5c8, #00c2ff, #c77dff, #00f5c8);
+      background-size: 300% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: shimmer 6s linear infinite;
+    }
+    @keyframes shimmer { to { background-position: 300% 0; } }
+    .brand span { opacity: .7; font-size: 12px; display: block; letter-spacing: .2em; margin-top: 2px; color: var(--muted); -webkit-text-fill-color: var(--muted); animation: none; }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, .btn {
+      padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(0,20,28,.7); color: var(--text); font: inherit; cursor: pointer;
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, rgba(0,245,200,.25), rgba(0,194,255,.2));
+      border-color: var(--border2); color: var(--accent); font-weight: 800;
+    }
+    .btn-accent:hover { box-shadow: var(--glow); }
+    .live {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
+    }
+    .live i {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 10px var(--accent); animation: blink 1.4s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+    /* FUNNEL */
+    .funnel {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 800px) { .funnel { grid-template-columns: 1fr 1fr; } }
+    .funnel-step {
+      position: relative; padding: 16px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+      animation: fadeUp .6s ease both;
+    }
+    .funnel-step:nth-child(1){animation-delay:.05s}
+    .funnel-step:nth-child(2){animation-delay:.1s}
+    .funnel-step:nth-child(3){animation-delay:.15s}
+    .funnel-step:nth-child(4){animation-delay:.2s}
+    .funnel-step::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 40%, rgba(0,245,200,.08) 50%, transparent 60%);
+      transform: translateX(-100%);
+      animation: sheen 4s ease-in-out infinite;
+    }
+    @keyframes sheen {
+      0%, 60% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .funnel-step .n {
+      font-family: 'Orbitron', sans-serif; font-size: 26px; color: var(--accent);
+      text-shadow: var(--glow);
+    }
+    .funnel-step .t { color: var(--muted); font-size: 12px; margin-top: 4px; text-transform: uppercase; letter-spacing: .06em; }
+    .funnel-step .p { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold); margin-top: 6px; }
+
+    /* KPI */
+    .section-title {
+      font-family: 'Orbitron', sans-serif; font-size: 12px; letter-spacing: .18em;
+      color: var(--accent2); margin: 18px 0 10px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--border2), transparent);
+    }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
     .kpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 14px 16px; position: relative; overflow: hidden;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, border-color .2s, box-shadow .2s;
+      animation: fadeUp .5s ease both;
     }
-    .kpi .label { font-size: 11px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
-    .kpi .value { font-size: 26px; font-weight: 800; margin-top: 4px; font-family: 'Comfortaa', cursive; }
-    .kpi .hint { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .kpi.accent .value { color: var(--accent); }
+    .kpi:hover {
+      transform: translateY(-3px);
+      border-color: var(--border2);
+      box-shadow: 0 12px 32px rgba(0,245,200,.12);
+    }
+    .kpi .scan {
+      position: absolute; top: 8px; right: 10px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: rgba(0,245,200,.35);
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    .kpi .value {
+      font-family: 'Orbitron', sans-serif; font-size: 22px; margin-top: 6px;
+      color: var(--text);
+    }
+    .kpi.accent .value { color: var(--accent); text-shadow: var(--glow); }
     .kpi.gold .value { color: var(--gold); }
-    .kpi.blue .value { color: var(--blue); }
-    .kpi.purple .value { color: var(--purple); }
     .kpi.danger .value { color: var(--danger); }
-    .highlight { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    @media (max-width: 800px) { .highlight { grid-template-columns: 1fr; } }
-    .big-stat {
-      background: linear-gradient(135deg, #14382e, #0d2b22);
-      border: 1px solid var(--border); border-radius: 16px; padding: 20px; text-align: center;
-    }
-    .big-stat .pct { font-size: 42px; font-weight: 800; font-family: 'Comfortaa', cursive; line-height: 1; }
-    .big-stat .desc { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.4; }
-    .charts { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .charts3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    @media (max-width: 960px) { .charts, .charts3 { grid-template-columns: 1fr; } }
+    .kpi.blue .value { color: var(--accent2); }
+    .kpi.purple .value { color: var(--purple); }
+    .kpi.orange .value { color: var(--orange); }
+    .kpi .hint { font-size: 11px; color: var(--muted); margin-top: 4px; opacity: .85; }
+
+    /* CARDS / CHARTS */
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 40px rgba(0,0,0,.25);
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
     }
-    .card h2 {
-      font-family: 'Comfortaa', cursive; font-size: 14px; color: var(--accent); margin-bottom: 12px;
+    .card h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px; letter-spacing: .12em; color: var(--muted);
+      margin-bottom: 12px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
     }
-    .chart-box { position: relative; height: 250px; }
-    .chart-box.sm { height: 210px; }
-    .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .card h3::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+    .charts { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; }
+    .charts3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    @media (max-width: 960px) {
+      .charts, .charts3 { grid-template-columns: 1fr; }
+    }
+    .chart-box { position: relative; height: 280px; }
+    .chart-box.sm { height: 230px; }
+
+    /* STONKS */
+    .stonks-wrap { position: relative; }
+    .stonks-meme {
+      position: absolute;
+      right: -6px; bottom: -4px;
+      width: min(120px, 22%);
+      opacity: .55;
+      filter: drop-shadow(0 8px 16px rgba(0,0,0,.4));
+      pointer-events: none;
+      z-index: 2;
+      animation: stonksBob 3.2s ease-in-out infinite, stonksIn 1s cubic-bezier(.2,.9,.2,1) both;
+      transform-origin: 70% 90%;
+    }
+    .chart-box canvas { position: relative; z-index: 3; }
+    .stonks-wrap .chart-box { z-index: 3; }
+    @keyframes stonksBob {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    @keyframes stonksIn {
+      from { opacity: 0; transform: scale(.6) translateY(40px); }
+      to { opacity: .92; }
+    }
+    .stonks-badge {
+      position: absolute; left: 12px; top: 8px; z-index: 1;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px; font-weight: 800;
+      color: rgba(124,255,107,.7);
+      letter-spacing: .12em;
+      pointer-events: none;
+      opacity: .8;
+    }
+    @keyframes stonkFlash {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .85; transform: scale(1.06); }
+    }
+    .arrow-up {
+      position: absolute; right: 42%; top: 20%; z-index: 4;
+      font-size: 48px; color: #7CFF6B; opacity: .5;
+      animation: arrowRise 2.4s ease-in-out infinite;
+      pointer-events: none; filter: drop-shadow(0 0 12px #7CFF6B);
+    }
+    @keyframes arrowRise {
+      0%,100% { transform: translateY(8px); opacity: .35; }
+      50% { transform: translateY(-12px); opacity: .7; }
+    }
+
+    .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 900px) { .tables { grid-template-columns: 1fr; } }
-    .scroll { max-height: 320px; overflow: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-size: 10px; text-transform: uppercase; position: sticky; top: 0; background: var(--card); }
-    .tag {
-      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 10px; font-weight: 800;
-      background: rgba(45,212,168,.15); color: var(--accent);
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid rgba(0,245,200,.08); }
+    th {
+      color: var(--muted); font-size: 10px; text-transform: uppercase;
+      letter-spacing: .08em; font-weight: 800;
     }
-    .tag.gold { background: rgba(245,197,66,.15); color: var(--gold); }
-    .tag.muted { background: rgba(125,184,164,.12); color: var(--muted); }
-    .err { color: var(--danger); margin-top: 8px; font-size: 13px; }
-    .footer { text-align: center; color: var(--muted); font-size: 12px; margin: 18px 0 8px; }
+    tr:hover td { background: rgba(0,245,200,.04); }
+    .uid { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); }
+    .scroll { max-height: 320px; overflow: auto; }
+    .scroll::-webkit-scrollbar { width: 5px; }
+    .scroll::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+    .rank {
+      display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center;
+      border-radius: 6px; font-size: 11px; font-weight: 800; background: rgba(0,245,200,.1); color: var(--muted);
+    }
+    .rank.t1 { background: linear-gradient(135deg,#ffd166,#f5a623); color: #1a1000; box-shadow: 0 0 12px rgba(255,209,102,.4); }
+    .rank.t2 { background: linear-gradient(135deg,#cfd8dc,#90a4ae); color: #102; }
+    .rank.t3 { background: linear-gradient(135deg,#ff8a65,#e64a19); color: #fff; }
+
+    .seg {
+      display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .seg button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .seg button.on {
+      background: rgba(0,245,200,.15); color: var(--accent);
+    }
+
+    .footer {
+      text-align: center; margin-top: 28px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      color: rgba(110,184,168,.45); letter-spacing: .2em;
+    }
+
+
+    .kpi .value { transition: color .3s; }
+    .kpi.pop .value { animation: popNum .45s ease; }
+    @keyframes popNum {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .card.glow-border {
+      animation: borderGlow 4s ease-in-out infinite;
+    }
+    @keyframes borderGlow {
+      0%,100% { border-color: rgba(0,255,200,.18); }
+      50% { border-color: rgba(0,255,200,.4); }
+    }
+    .ticker {
+      overflow: hidden; white-space: nowrap;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: rgba(0,20,28,.55); margin-bottom: 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--accent);
+    }
+    .ticker-track {
+      display: inline-block; padding: 8px 0;
+      animation: ticker 28s linear infinite;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    #app { display: none; }
   </style>
 </head>
 <body>
-  <div id="login" class="login-card">
-    <h1 style="font-size:20px;margin-bottom:6px;">Аналитика бота</h1>
-    <p style="color:var(--muted);font-size:13px;">Пароль админки / деканата</p>
-    <input type="password" id="pass" placeholder="Пароль" autofocus>
-    <button style="width:100%" onclick="login()">Войти</button>
-    <div id="loginErr" class="err"></div>
+  <div id="fx"></div>
+  <canvas id="particles"></canvas>
+  <div class="scanline"></div>
+
+  <div id="login">
+    <div class="login-card">
+      <h1>STONKS PANEL</h1>
+      <p>АкадемБот · внутренняя аналитика КГСХА</p>
+      <input type="password" id="pass" placeholder="WEB_DEAN_PASSWORD" autocomplete="current-password">
+      <button type="button" onclick="login()">ВОЙТИ В МАТРИЦУ</button>
+      <div id="loginErr"></div>
+    </div>
   </div>
 
-  <div id="app" class="wrap">
-    <div class="toolbar">
+  <div class="wrap" id="app">
+    <div class="top">
       <div>
-        <h1>АкадемБот · Аналитика</h1>
-        <div class="subtitle" id="generatedAt">—</div>
+        <div class="brand">ACADEMBOT STONKS<span>REAL-TIME ANALYTICS // KGSXA</span></div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <select id="days" onchange="load()">
+      <div class="controls">
+        <span class="live"><i></i> LIVE · <span id="genAt">—</span></span>
+        <select id="daysSel" onchange="load()">
           <option value="7">7 дней</option>
-          <option value="14" selected>14 дней</option>
-          <option value="30">30 дней</option>
+          <option value="14">14 дней</option>
+          <option value="30" selected>30 дней</option>
+          <option value="90">90 дней</option>
         </select>
-        <button class="ghost" onclick="load()">Обновить</button>
+        <button class="btn btn-accent" type="button" onclick="load({force:true})">↻ Обновить</button>
+        <button class="btn" type="button" onclick="cleanupOpens()">Чистка opens</button>
+        <button class="btn" type="button" onclick="logout()">Выйти</button>
       </div>
     </div>
 
-    <div class="grid" id="kpiGrid"></div>
+    <div class="funnel" id="funnel"></div>
+    <div class="ticker"><div class="ticker-track" id="ticker">STONKS · loading…</div></div>
 
-    <div class="highlight">
-      <div class="big-stat">
-        <div class="pct" id="ludomanPct" style="color:var(--gold)">—%</div>
-        <div class="desc"><b style="color:var(--gold)">Лудоманы</b> — доля крутивших колесо среди авторизованных<br>
-          <span id="ludomanDetail" style="color:var(--accent)"></span>
-        </div>
-      </div>
-      <div class="big-stat">
-        <div class="pct" id="miniPct" style="color:var(--accent)">—%</div>
-        <div class="desc">Охват мини-приложения среди авторизованных<br>
-          <span id="miniDetail" style="color:var(--gold)"></span>
-        </div>
-      </div>
-      <div class="big-stat">
-        <div class="pct" id="authPct" style="color:var(--blue)">—%</div>
-        <div class="desc">Доля авторизованных от всех записей в базе<br>
-          <span id="authDetail" style="color:var(--muted)"></span>
-        </div>
-      </div>
+    <div class="section-title">АУДИТОРИЯ</div>
+    <div class="kpis" id="kpiAudience"></div>
+
+    <div class="section-title">МИНИАПП</div>
+    <div class="kpis" id="kpiMini"></div>
+
+    <div class="section-title">КОЛЕСО / ЛУДОМАНЫ
+      <span class="seg" id="ludoBase" style="margin-left:auto;letter-spacing:0;font-family:Nunito,sans-serif">
+        <button type="button" data-base="authorized" class="on" onclick="setLudoBase('authorized')">от авториз.</button>
+        <button type="button" data-base="miniapp" onclick="setLudoBase('miniapp')">от миниаппа</button>
+        <button type="button" data-base="total" onclick="setLudoBase('total')">от всех</button>
+      </span>
     </div>
+    <div class="kpis" id="kpiWheel"></div>
+
+    <div class="section-title">ЭКОНОМИКА АК</div>
+    <div class="kpis" id="kpiEco"></div>
+
+    <div class="section-title">RETENTION · GROWTH <span style="font-family:Nunito,sans-serif;font-weight:600;letter-spacing:0;color:var(--muted);font-size:11px;text-transform:none">WAU = неделя · MAU = месяц · DAU = день</span></div>
+    <div class="kpis" id="kpiGrowth"></div>
+
+    <div class="section-title">КОНВЕРСИИ</div>
+    <div class="kpis" id="kpiConv"></div>
 
     <div class="charts">
-      <div class="card">
-        <h2>Активность и миниапп</h2>
+      <div class="card stonks-wrap glow-border">
+        <h3>Активность · to the moon</h3>
+        <div class="stonks-badge">STONKS ↑</div>
+                <img class="stonks-meme" src="/stonks.png" alt="stonks" onerror="this.style.display='none'">
         <div class="chart-box"><canvas id="chartActivity"></canvas></div>
       </div>
-      <div class="card" style="margin-top:14px;">
-        <h3 style="margin:0 0 8px;color:var(--gold);font-size:14px;">Онлайн по часам (сегодня)</h3>
-        <div class="chart-box"><canvas id="chartConcurrent"></canvas></div>
-      </div>
       <div class="card">
-        <h2>Лудоманы: спины колеса</h2>
-        <div class="chart-box sm"><canvas id="chartWheel"></canvas></div>
+        <h3>Онлайн по часам · сегодня</h3>
+        <div class="chart-box"><canvas id="chartConcurrent"></canvas></div>
       </div>
     </div>
 
-    <div class="charts3">
+    <div class="charts3" style="margin-top:12px">
       <div class="card">
-        <h2>Регистрации и покупки</h2>
+        <h3>Регистрации</h3>
         <div class="chart-box sm"><canvas id="chartReg"></canvas></div>
       </div>
       <div class="card">
-        <h2>Что выпадает на колесе</h2>
+        <h3>Призы колеса</h3>
         <div class="chart-box sm"><canvas id="chartPrizes"></canvas></div>
       </div>
       <div class="card">
-        <h2>Покупки по категориям</h2>
+        <h3>Категории покупок</h3>
         <div class="chart-box sm"><canvas id="chartCats"></canvas></div>
       </div>
     </div>
 
-    <div class="tables">
+    <div class="charts" style="margin-top:12px">
       <div class="card">
-        <h2>🏆 Топ лудоманов</h2>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>#</th><th>Кто</th><th>Спинов</th><th>АК</th></tr></thead>
-            <tbody id="ludomanTable"></tbody>
-          </table>
-        </div>
+        <h3>Факультеты · авторизованные</h3>
+        <div class="chart-box"><canvas id="chartFaculty"></canvas></div>
       </div>
       <div class="card">
-        <h2>💰 Топ по АкадемКоинам</h2>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>#</th><th>Кто</th><th>Группа</th><th>АК</th></tr></thead>
-            <tbody id="topTable"></tbody>
-          </table>
-        </div>
+        <h3>Открытия миниаппа по часам · 7д</h3>
+        <div class="chart-box"><canvas id="chartHourly"></canvas></div>
       </div>
     </div>
 
-    <div class="tables">
-      <div class="card">
-        <h2>📱 История заходов в миниапп</h2>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>Когда</th><th>Кто</th><th>Группа</th></tr></thead>
-            <tbody id="visitTable"></tbody>
-          </table>
+    <div class="card" style="margin-top:12px">
+      <h3>🔥 Heatmap открытий (день × час, 28д)</h3>
+        
+      <div class="card" id="pollAdmin">
+        <h3>📊 Опросы миниаппа</h3>
+        <div style="display:grid;gap:8px;margin-bottom:12px">
+          <input id="pollQ" placeholder="Вопрос опроса" style="padding:10px;border-radius:10px;border:1px solid var(--border,#234);background:#0a1a18;color:#e8faf3">
+          <textarea id="pollOpts" placeholder="Варианты (каждый с новой строки)" rows="3" style="padding:10px;border-radius:10px;border:1px solid var(--border,#234);background:#0a1a18;color:#e8faf3"></textarea>
+          <button type="button" onclick="createPoll()" style="padding:10px;border-radius:10px;border:none;background:linear-gradient(135deg,#2dd4a8,#1a8f7a);color:#061612;font-weight:800;cursor:pointer">Создать и активировать</button>
+        </div>
+        <div id="pollList" style="font-size:13px;color:#9bb"></div>
+      </div>
+      <div class="card" id="chessStatsBox">
+        <h3>♟️ Статистика шахмат</h3>
+        <div id="chessStatsSummary" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <h4 style="margin:0 0 6px;color:#3dffc5">Топ по победам</h4>
+            <div id="chessTopWins" style="font-size:12px;max-height:220px;overflow:auto"></div>
+          </div>
+          <div>
+            <h4 style="margin:0 0 6px;color:#3dffc5">Топ по партиям</h4>
+            <div id="chessTopGames" style="font-size:12px;max-height:220px;overflow:auto"></div>
+          </div>
+        </div>
+        <h4 style="margin:12px 0 6px;color:#3dffc5">Последние партии</h4>
+        <div id="chessRecent" style="font-size:11px;max-height:280px;overflow:auto;font-family:JetBrains Mono,monospace"></div>
+      </div>
+      <div class="card" id="chessThemeAdmin">
+        <h3>♟️ Скин шахмат</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <label>Доска
+            <select id="chessBoardSel">
+              <option value="classic">Classic</option>
+              <option value="winter">Winter</option>
+              <option value="neon">Neon</option>
+              <option value="wood">Wood</option>
+              <option value="emerald">Emerald</option>
+              <option value="midnight">Midnight</option>
+              <option value="rose">Rose</option>
+              <option value="sand">Sand</option>
+              <option value="lava">Lava</option>
+              <option value="ice">Ice</option>
+              <option value="matrix">Matrix</option>
+              <option value="royal">Royal</option>
+              <option value="auto">Auto (сезон)</option>
+            </select>
+          </label>
+          <label>Фигуры
+            <select id="chessPiecesSel">
+              <option value="classic">Classic</option>
+              <option value="gold">Gold</option>
+              <option value="winter">Winter / ice</option>
+              <option value="neon">Neon</option>
+              <option value="ruby">Ruby</option>
+              <option value="silver">Silver</option>
+              <option value="bronze">Bronze</option>
+              <option value="shadow">Shadow</option>
+              <option value="candy">Candy</option>
+              <option value="toxic">Toxic</option>
+              <option value="ocean">Ocean</option>
+              <option value="mono">Mono</option>
+            </select>
+          </label>
+          <button type="button" onclick="saveChessTheme()">Сохранить</button>
         </div>
       </div>
-      <div class="card">
-        <h2>🎰 История спинов колеса</h2>
-        <div class="scroll">
-          <table>
-            <thead><tr><th>Когда</th><th>Кто</th><th>Приз</th></tr></thead>
-            <tbody id="spinTable"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
 
-    <div class="card" style="margin-bottom:12px;">
-      <h2>👁 Последняя активность в боте (last_seen)</h2>
-      <div class="scroll">
+        <div id="heatMap" style="overflow:auto;padding:8px 0"></div>
+      </div>
+      <div class="card">
+        <h3>Топ групп</h3>
+      <div class="scroll" style="max-height:220px">
         <table>
-          <thead><tr><th>Когда</th><th>Кто</th><th>Группа</th><th>АК</th><th>Статус</th></tr></thead>
-          <tbody id="seenTable"></tbody>
+          <thead><tr><th>#</th><th>Группа</th><th>Человек</th></tr></thead>
+          <tbody id="groupTopTable"></tbody>
         </table>
       </div>
     </div>
 
-    <div class="footer">Внутренняя аналитика · КГСХА · АкадемБот · не для публичной витрины</div>
-  </div>
+    <div class="tables" style="margin-top:12px">
+      <div class="card">
+        <h3>Топ по АК</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>#</th><th>ID</th><th>Кто</th><th>АК</th></tr></thead>
+            <tbody id="topCoins"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Топ лудоманов</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>#</th><th>ID</th><th>Кто</th><th>Круток</th></tr></thead>
+            <tbody id="topLudo"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
 
-  
-    <div class="card" style="margin-bottom:12px;">
-      <h2>История покупок</h2>
-      <div class="scroll" style="max-height:320px;overflow:auto;">
+    <div class="card">
+      <h3>Открытия миниаппа</h3>
+      <div class="scroll">
         <table>
-          <thead><tr><th>Когда</th><th>Кто</th><th>Товар</th><th>Цена</th><th>Кат.</th></tr></thead>
+          <thead><tr><th>Когда</th><th>ID</th><th>Кто</th><th>Группа</th></tr></thead>
+          <tbody id="visitTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Крутки</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Когда</th><th>ID</th><th>Кто</th><th>Приз</th></tr></thead>
+          <tbody id="spinTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Покупки</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Когда</th><th>ID</th><th>Кто</th><th>Товар</th><th>Цена</th><th>Кат.</th></tr></thead>
           <tbody id="purchaseTable"></tbody>
         </table>
       </div>
     </div>
 
+    <div class="card">
+      <h3>История баланса</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">
+        <input type="text" id="balUserId" placeholder="user_id" style="width:160px;padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(0,0,0,.35);color:var(--text);">
+        <button class="btn btn-accent" type="button" onclick="loadBalanceHistory()">Показать</button>
+        <span id="balUserHint" style="color:var(--muted);font-size:13px"></span>
+      </div>
+      <div id="balSummary" style="color:var(--muted);font-size:13px;margin-bottom:8px;"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Когда</th><th>Сумма</th><th>За что</th></tr></thead>
+          <tbody id="balanceHistoryTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>last_seen в боте</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Когда</th><th>ID</th><th>Кто</th><th>Группа</th><th>АК</th><th>Авт.</th></tr></thead>
+          <tbody id="seenTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer">KGSXA // ACADEMBOT // STONKS ONLY // NOT FINANCIAL ADVICE</div>
+  </div>
+
   <script>
     let password = '';
     let charts = {};
+    let lastData = null;
+    let ludoBase = 'authorized';
     const fmt = n => n == null ? '—' : Number(n).toLocaleString('ru-RU');
-    const fmtDT = s => {
-      if (!s) return '—';
-      const d = new Date(s.includes('T') || s.includes('Z') ? s : s.replace(' ', 'T') + 'Z');
-      if (isNaN(d)) return s;
-      return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    };
-    const shortDate = s => {
-      if (!s) return '';
-      const p = String(s).split('-');
-      return (p[2] || '') + '.' + (p[1] || '');
+
+    function kpiHtml(items) {
+      return items.map((it, idx) => `
+        <div class="kpi ${it.cls || ''}">
+          <div class="scan">0${idx + 1}</div>
+          <div class="label">${it.label}</div>
+          <div class="value">${it.value}</div>
+          ${it.hint ? `<div class="hint">${it.hint}</div>` : ''}
+        </div>`).join('');
+    }
+
+    function setLudoBase(base) {
+      ludoBase = base;
+      document.querySelectorAll('#ludoBase button').forEach(b => {
+        b.classList.toggle('on', b.dataset.base === base);
+      });
+      if (lastData) renderWheelKpis(lastData.summary);
+    }
+
+    function ludomanPct(s) {
+      if (ludoBase === 'miniapp') return s.ludomanPctOfMiniapp ?? s.conversionWheelFromMini ?? 0;
+      if (ludoBase === 'total') return s.ludomanPctOfTotal ?? 0;
+      return s.ludomanPctOfAuthorized ?? s.ludomanPct ?? 0;
+    }
+    function ludomanHint(s) {
+      if (ludoBase === 'miniapp') return `база: ${fmt(s.miniappAll)} открывавших миниапп`;
+      if (ludoBase === 'total') return `база: ${fmt(s.totalUsers)} всех в боте`;
+      return `база: ${fmt(s.authorized)} авторизованных`;
+    }
+
+    function renderFunnel(s) {
+      const steps = [
+        { n: s.totalUsers, t: 'В боте', p: '100%' },
+        { n: s.authorized, t: 'Авторизованы', p: (s.conversionAuth ?? 0) + '%' },
+        { n: s.miniappAll, t: 'Миниапп', p: (s.conversionMiniapp ?? 0) + '% от авт.' },
+        { n: s.wheelUnique, t: 'Колесо', p: (s.conversionWheelFromMini ?? 0) + '% от мини' },
+      ];
+      document.getElementById('funnel').innerHTML = steps.map(x => `
+        <div class="funnel-step">
+          <div class="n">${fmt(x.n)}</div>
+          <div class="t">${x.t}</div>
+          <div class="p">${x.p}</div>
+        </div>`).join('');
+    }
+
+    function renderAudience(s) {
+      document.getElementById('kpiAudience').innerHTML = kpiHtml([
+        { label: 'Всего в боте', value: fmt(s.totalUsers), cls: 'accent' },
+        { label: 'Авторизованы', value: fmt(s.authorized), hint: (s.conversionAuth ?? 0) + '% от всех', cls: 'gold' },
+        { label: 'Без авторизации', value: fmt(s.unauthorized), cls: 'danger' },
+        { label: 'DAU · бот сегодня', value: fmt(s.dauToday), hint: 'Daily Active Users — уникальные за сегодня', cls: 'blue' },
+        { label: 'С chat_id', value: fmt(s.withChat) },
+        { label: 'Рефералы', value: fmt(s.refCount), hint: 'по коду / ссылке', cls: 'purple' },
+        { label: 'Онлайн миниапп', value: fmt(s.onlineNow), hint: 'presence · 5 мин', cls: 'accent' },
+        { label: 'Покупок сегодня', value: fmt(s.purchasesToday), cls: 'orange' },
+      ]);
+    }
+
+    function renderMini(s) {
+      document.getElementById('kpiMini').innerHTML = kpiHtml([
+        { label: 'Уники миниаппа', value: fmt(s.miniappAll), hint: (s.conversionMiniapp ?? 0) + '% от авторизованных', cls: 'accent' },
+        { label: 'Уники сегодня', value: fmt(s.miniappToday), cls: 'blue' },
+        { label: 'Открытий всего', value: fmt(s.miniappOpensAll), hint: 'с кулдауном' },
+        { label: 'Онлайн сейчас', value: fmt(s.onlineNow), cls: 'gold' },
+      ]);
+    }
+
+    function renderWheelKpis(s) {
+      document.getElementById('kpiWheel').innerHTML = kpiHtml([
+        { label: '% лудоманов', value: ludomanPct(s) + '%', hint: ludomanHint(s), cls: 'danger' },
+        { label: 'Крутили ≥1 раз', value: fmt(s.wheelUnique), cls: 'purple' },
+        { label: 'Круток всего', value: fmt(s.wheelTotal) },
+        { label: 'Круток сегодня', value: fmt(s.wheelToday), hint: 'уников: ' + fmt(s.wheelUniqueToday), cls: 'orange' },
+      ]);
+    }
+
+    
+    function renderGrowth(s) {
+      const el = document.getElementById('kpiGrowth');
+      if (!el) return;
+      el.innerHTML = kpiHtml([
+        { label: 'WAU · неделя', value: fmt(s.wau), hint: 'Weekly Active Users — уникальные активные за 7 дней', cls: 'blue' },
+        { label: 'MAU · месяц', value: fmt(s.mau), hint: 'Monthly Active Users — уникальные активные за 30 дней', cls: 'accent' },
+        { label: 'Stickiness', value: (s.stickiness ?? 0) + '%', hint: 'DAU÷MAU — насколько «липкий» продукт (доля месячных, что заходят каждый день)', cls: 'gold' },
+        { label: 'DAU · сегодня', value: fmt(s.dauToday), hint: 'Daily Active Users — заходили в бота сегодня', cls: 'blue' },
+        { label: 'Новые · 7д', value: fmt(s.new7), hint: 'новые регистрации за неделю', cls: 'purple' },
+        { label: 'Новые · 30д', value: fmt(s.new30), hint: 'новые регистрации за месяц', cls: 'orange' },
+        { label: 'Ср. круток / лудоман', value: fmt(s.avgSpins), hint: 'среднее число спинов у тех, кто крутил ≥1 раз', cls: 'danger' },
+        { label: 'Медиана АК', value: fmt(s.medianCoins), hint: 'середина распределения балансов (не среднее)', cls: 'gold' },
+        { label: 'Открытий / уник', value: fmt(s.opensPerUser), hint: 'сколько раз в среднем один человек открывал миниапп', cls: 'blue' },
+      ]);
+      el.querySelectorAll('.kpi').forEach((k,i) => { k.style.animationDelay = (i*0.04)+'s'; k.classList.add('pop'); });
+    }
+
+    function renderConv(s) {
+      const el = document.getElementById('kpiConv');
+      if (!el) return;
+      el.innerHTML = kpiHtml([
+        { label: 'Бот → авторизация', value: (s.conversionAuth ?? 0) + '%', cls: 'accent' },
+        { label: 'Авт. → миниапп', value: (s.conversionMiniapp ?? 0) + '%', cls: 'blue' },
+        { label: 'Миниапп → колесо', value: (s.conversionWheelFromMini ?? 0) + '%', cls: 'purple' },
+        { label: 'Онлайн сейчас', value: fmt(s.onlineNow), cls: 'gold' },
+        { label: 'С chat_id', value: fmt(s.withChat), hint: 'можно писать в MAX' },
+        { label: 'Рефералы', value: fmt(s.refCount), cls: 'orange' },
+      ]);
+    }
+
+    function updateTicker(s) {
+      const el = document.getElementById('ticker');
+      if (!el) return;
+      const parts = [
+        'STONKS',
+        'USERS ' + fmt(s.totalUsers),
+        'AUTH ' + fmt(s.authorized),
+        'DAU ' + fmt(s.dauToday),
+        'MINI ' + fmt(s.miniappAll),
+        'WHEEL ' + fmt(s.wheelTotal),
+        'AK Σ ' + fmt(s.coinsSum),
+        'ONLINE ' + fmt(s.onlineNow),
+        'LUDO ' + (ludomanPct(s)) + '%',
+        'WAU ' + fmt(s.wau),
+        'NEW7 ' + fmt(s.new7),
+      ];
+      const line = parts.join('  ·  ') + '  ·  ';
+      el.innerHTML = line + line;
+    }
+
+    const FAC_NAMES = {
+      '2':'Экономический','3':'Архитектурно-строительный','4':'Агробизнес',
+      '5':'ВМиЗ','6':'Инженерно-технологический','7':'Электроэнергетический','8':'Аспирантура'
     };
 
+
+    function renderEco(s) {
+      document.getElementById('kpiEco').innerHTML = kpiHtml([
+        { label: 'Сумма АК в системе', value: fmt(s.coinsSum), cls: 'gold' },
+        { label: 'Средний баланс', value: fmt(s.coinsAvg), hint: 'авторизованные' },
+        { label: 'Покупок всего', value: fmt(s.purchasesAll), cls: 'accent' },
+        { label: 'Покупок сегодня', value: fmt(s.purchasesToday), cls: 'blue' },
+      ]);
+    }
+
     async function login() {
-      password = document.getElementById('pass').value;
+      password = document.getElementById('pass').value || '';
       const res = await fetch('/api/admin/analytics?days=7', { headers: { 'X-Admin-Pass': password } });
       if (!res.ok) {
-        document.getElementById('loginErr').textContent = 'Неверный пароль или ошибка сервера';
+        document.getElementById('loginErr').textContent = res.status === 401 ? 'Неверный пароль' : 'Ошибка входа';
         return;
       }
       document.getElementById('login').style.display = 'none';
       document.getElementById('app').style.display = 'block';
+      try { sessionStorage.setItem('ak_admin_pass', password); } catch (_) {}
       await load();
       startAutoRefresh();
-      const daysEl = document.getElementById('days');
-      if (daysEl && !daysEl._bound) {
-        daysEl._bound = true;
-        daysEl.addEventListener('change', () => load({ silent: false }));
-      }
     }
-    document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
-
-    function destroyCharts() {
-      Object.values(charts).forEach(c => { try { c && c.destroy(); } catch(_){} });
-      charts = {};
+    function logout() {
+      password = '';
+      try { sessionStorage.removeItem('ak_admin_pass'); } catch (_) {}
+      location.reload();
     }
-
     function baseOpts() {
-      const grid = { color: 'rgba(122,184,164,0.12)' };
       return {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { labels: { color: '#e8faf3', boxWidth: 12, font: { size: 11 } } } },
+        responsive: true, maintainAspectRatio: false, animation: { duration: 900, easing: 'easeOutQuart' },
+        plugins: { legend: { labels: { color: '#7db8a4', boxWidth: 12, font: { family: 'Nunito' } } } },
         scales: {
-          x: { grid, ticks: { color: '#7db8a4', font: { size: 10 } } },
-          y: { grid, ticks: { color: '#7db8a4', font: { size: 10 } }, beginAtZero: true }
+          x: { ticks: { color: '#7db8a4', maxRotation: 0 }, grid: { color: 'rgba(26,74,60,0.45)' } },
+          y: { ticks: { color: '#7db8a4' }, grid: { color: 'rgba(26,74,60,0.45)' }, beginAtZero: true }
         }
       };
     }
-
-
     let refreshTimer = null;
-
     function startAutoRefresh() {
-      if (refreshTimer) clearInterval(refreshTimer);
-      refreshTimer = setInterval(() => { load({ silent: true }); }, 3000);
+      clearInterval(refreshTimer);
+      refreshTimer = setInterval(() => load({ silent: true }), 15000);
+    }
+    function rowPerson(u) {
+      return escapeHtml(u.nickname || u.full_name || u.name || ('ID ' + u.user_id));
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function rankCls(i) {
+      if (i === 0) return 't1';
+      if (i === 1) return 't2';
+      if (i === 2) return 't3';
+      return '';
+    }
+    function uidCell(u) {
+      const id = u.user_id ?? u.id ?? '';
+      return id !== '' ? `<span class="uid">${escapeHtml(String(id))}</span>` : '—';
     }
 
-    function setText(id, text) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const v = String(text);
-      if (el.textContent !== v) el.textContent = v;
+    
+    function renderHeatmap(rows) {
+      const hm = document.getElementById('heatMap');
+      if (!hm) return;
+      const grid = {};
+      let max = 1;
+      (rows || []).forEach(r => {
+        const k = (r.dow|0) + '-' + (r.hour|0);
+        grid[k] = r.c || 0;
+        if (grid[k] > max) max = grid[k];
+      });
+      const days = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+      let s = '<div style="display:grid;grid-template-columns:28px repeat(24,14px);gap:2px;align-items:center">';
+      s += '<div></div>';
+      for (let hr = 0; hr < 24; hr++) s += '<div style="color:#6eb8a8;font-size:9px;text-align:center">' + hr + '</div>';
+      for (let d = 0; d < 7; d++) {
+        s += '<div style="color:#6eb8a8;font-size:11px">' + days[d] + '</div>';
+        for (let hr = 0; hr < 24; hr++) {
+          const c = grid[d + '-' + hr] || 0;
+          const a = c / max;
+          s += '<div title="' + days[d] + ' ' + hr + ':00 — ' + c + '" style="width:14px;height:14px;border-radius:3px;background:rgba(0,245,200,' + (0.07 + a * 0.9).toFixed(2) + ')"></div>';
+        }
+      }
+      s += '</div>';
+      hm.innerHTML = s;
+    }
+    async function loadPolls() {
+      const box = document.getElementById('pollList');
+      if (!box) return;
+      try {
+        const r = await fetch('/api/admin/polls', { headers: authHeaders() });
+        const rows = await r.json();
+        if (!r.ok) { box.textContent = rows.error || 'Ошибка'; return; }
+        box.innerHTML = (rows || []).map(p => {
+          const opts = (p.options || []).join(' · ');
+          const act = p.active ? '🟢 ACTIVE' : '○';
+          return '<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)"><b>' + act + ' #' + p.id + '</b> ' + (p.question || '') + '<br><span style="opacity:.7">' + opts + '</span>' +
+            (p.active ? '' : ' <button type="button" onclick="activatePoll(' + p.id + ')">Включить</button>') + '</div>';
+        }).join('') || 'Пока нет опросов';
+      } catch (e) { box.textContent = e.message; }
+    }
+    async function createPoll() {
+      const question = document.getElementById('pollQ').value.trim();
+      const options = document.getElementById('pollOpts').value;
+      const r = await fetch('/api/admin/polls', {
+        method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, options, active: true })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) return alert(j.error || 'Ошибка');
+      document.getElementById('pollQ').value = '';
+      document.getElementById('pollOpts').value = '';
+      loadPolls();
+    }
+    async function activatePoll(id) {
+      await fetch('/api/admin/polls/' + id + '/active', { method: 'POST', headers: authHeaders() });
+      loadPolls();
+    }
+    async function saveChessTheme() {
+      const board = document.getElementById('chessBoardSel').value;
+      const pieces = document.getElementById('chessPiecesSel').value;
+      const r = await fetch('/api/admin/chess-theme', {
+        method: 'POST', headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ board, pieces })
+      });
+      const j = await r.json().catch(() => ({}));
+      alert(r.ok ? ('Сохранено: ' + board + ' / ' + pieces) : (j.error || 'Ошибка'));
+      if (r.ok) loadChessTheme();
+    }
+    async function loadChessStats() {
+      try {
+        const r = await fetch('/api/admin/chess-stats', { headers: authHeaders() });
+        if (!r.ok) return;
+        const d = await r.json();
+        const sum = document.getElementById('chessStatsSummary');
+        if (sum) {
+          const st = (d.byStatus || []).map(x => x.status + ': ' + x.c).join(' · ');
+          const md = (d.byMode || []).map(x => x.mode + ': ' + x.c).join(' · ');
+          sum.innerHTML =
+            '<div class="kpi"><div class="n">' + (d.total||0) + '</div><div class="l">Всего партий</div></div>' +
+            '<div style="font-size:12px;color:#9bb;align-self:center">Статусы: ' + st + '<br>Режимы: ' + md + '</div>';
+        }
+        const tw = document.getElementById('chessTopWins');
+        if (tw) tw.innerHTML = (d.topWins||[]).map((u,i) =>
+          (i+1) + '. <b>' + (u.name||u.user_id) + '</b> — ' + u.wins + ' побед'
+        ).join('<br>') || 'Пока пусто';
+        const tg = document.getElementById('chessTopGames');
+        if (tg) tg.innerHTML = (d.topGames||[]).map((u,i) =>
+          (i+1) + '. <b>' + (u.name||u.user_id) + '</b> — ' + u.games + ' партий'
+        ).join('<br>') || 'Пока пусто';
+        const rc = document.getElementById('chessRecent');
+        if (rc) rc.innerHTML = (d.recent||[]).map(g => {
+          const vs = (g.mode === 'pvp') ? (g.black_name || 'соперник') : (g.black_name || 'бот');
+          return '#' + g.id + ' ' + (g.white_name||'') + ' vs ' + vs +
+            ' · ' + (g.status||'') + (g.difficulty ? ' [' + g.difficulty + ']' : '') +
+            ' · ' + (g.created_at||'');
+        }).join('<br>') || 'Нет партий';
+      } catch (e) { console.warn(e); }
+    }
+    async function loadChessTheme() {
+      try {
+        const r = await fetch('/api/admin/chess-theme', { headers: authHeaders() });
+        if (!r.ok) return;
+        const j = await r.json();
+        const b = document.getElementById('chessBoardSel');
+        const p = document.getElementById('chessPiecesSel');
+        if (b && j.board) b.value = j.board;
+        if (p && j.pieces) p.value = j.pieces;
+      } catch {}
     }
 
-    function updateKpis(s) {
-      setText('kpiTotal', fmt(s.totalUsers));
-      setText('kpiAuth', fmt(s.authorized));
-      setText('kpiAuthHint', 'неавторизованы: ' + fmt(s.unauthorized));
-      setText('kpiDau', fmt(s.dauToday));
-      setText('kpiMiniToday', fmt(s.miniappToday));
-      setText('kpiMiniHint', 'уники · открытий: ' + fmt(s.miniappOpensAll) + ' (КД 10 мин)');
-      setText('kpiOnline', fmt(s.onlineNow));
-      setText('kpiMiniAll', fmt(s.miniappAll));
-      setText('kpiLudoman', fmt(s.wheelUnique));
-      setText('kpiLudomanHint', fmt(s.wheelTotal) + ' спинов суммарно');
-      setText('kpiSpinsToday', fmt(s.wheelToday));
-      setText('kpiSpinsHint', 'лудоманов сегодня: ' + fmt(s.wheelUniqueToday));
-      setText('kpiBuy', fmt(s.purchasesAll));
-      setText('kpiBuyHint', 'сегодня ' + fmt(s.purchasesToday) + ' · реф. ' + fmt(s.refCount) + ' · ср. АК ' + fmt(s.coinsAvg));
-
-      setText('ludomanPct', (s.ludomanPct ?? 0) + '%');
-      setText('ludomanDetail', fmt(s.wheelUnique) + ' из ' + fmt(s.authorized) + ' авторизованных');
-      const miniPct = s.authorized ? Math.round((s.miniappAll / s.authorized) * 1000) / 10 : 0;
-      setText('miniPct', miniPct + '%');
-      setText('miniDetail', fmt(s.miniappAll) + ' из ' + fmt(s.authorized));
-      const authPct = s.totalUsers ? Math.round((s.authorized / s.totalUsers) * 1000) / 10 : 0;
-      setText('authPct', authPct + '%');
-      setText('authDetail', fmt(s.authorized) + ' / ' + fmt(s.totalUsers));
+    function authHeaders() {
+      const p = document.getElementById('pass')?.value || localStorage.getItem('dean_pass') || '';
+      return { 'X-Admin-Password': p, 'X-Dean-Password': p };
     }
-
-    async function load(opts = {}) {
-      const days = document.getElementById('days').value;
+    async function load() {
+      const days = document.getElementById('daysSel').value;
       const res = await fetch('/api/admin/analytics?days=' + days, { headers: { 'X-Admin-Pass': password } });
-      if (!res.ok) { if (!(opts && opts.silent)) alert('Ошибка загрузки'); return; }
+      if (!res.ok) {
+        if (res.status === 401) return logout();
+        return;
+      }
       const data = await res.json();
-      const s = data.summary;
+      lastData = data;
+      const s = data.summary || {};
+      document.getElementById('genAt').textContent = data.generatedAt
+        ? new Date(data.generatedAt).toLocaleString('ru-RU') : '—';
 
-      document.getElementById('generatedAt').textContent =
-        'Снято: ' + new Date(data.generatedAt).toLocaleString('ru-RU');
+      renderFunnel(s);
+      renderAudience(s);
+      renderMini(s);
+      renderWheelKpis(s);
+      renderEco(s);
+      renderGrowth(s);
+      renderConv(s);
+      updateTicker(s);
 
-      if (!document.getElementById('kpiTotal')) {
-        document.getElementById('kpiGrid').innerHTML = `
-          <div class="kpi accent"><div class="label">Всего в боте</div><div class="value" id="kpiTotal">—</div><div class="hint">записей в БД</div></div>
-          <div class="kpi blue"><div class="label">Авторизованы</div><div class="value" id="kpiAuth">—</div><div class="hint" id="kpiAuthHint"></div></div>
-          <div class="kpi gold"><div class="label">Активны сегодня</div><div class="value" id="kpiDau">—</div><div class="hint">по last_seen</div></div>
-          <div class="kpi purple"><div class="label">Миниапп сегодня</div><div class="value" id="kpiMiniToday">—</div><div class="hint" id="kpiMiniHint"></div></div>
-          <div class="kpi accent"><div class="label">Онлайн сейчас</div><div class="value" id="kpiOnline">—</div><div class="hint">активность ≤ 5 мин</div></div>
-          <div class="kpi"><div class="label">Миниапп (уник.)</div><div class="value" id="kpiMiniAll">—</div><div class="hint">за всё время</div></div>
-          <div class="kpi danger"><div class="label">Лудоманы</div><div class="value" id="kpiLudoman">—</div><div class="hint" id="kpiLudomanHint"></div></div>
-          <div class="kpi gold"><div class="label">Спинов сегодня</div><div class="value" id="kpiSpinsToday">—</div><div class="hint" id="kpiSpinsHint"></div></div>
-          <div class="kpi accent"><div class="label">Покупки / рефералы</div><div class="value" id="kpiBuy">—</div><div class="hint" id="kpiBuyHint"></div></div>
-        `;
-      }
-      updateKpis(s);
+      document.getElementById('topCoins').innerHTML = (data.topCoins || []).map((u, i) =>
+        `<tr><td><span class="rank ${rankCls(i)}">${i + 1}</span></td><td>${uidCell(u)}</td><td>${rowPerson(u)}</td><td><b>${fmt(u.coins)}</b></td></tr>`
+      ).join('') || '<tr><td colspan="4">Пусто</td></tr>';
 
-      document.getElementById('ludomanTable').innerHTML = (data.topLudomans || []).map((u, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${u.name || u.user_id}<br><span class="tag muted">${u.user_id}</span></td>
-          <td><span class="tag gold">${fmt(u.spins)}</span></td>
-          <td style="color:var(--accent);font-weight:800">${fmt(u.coins)}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="4">Пока тихо…</td></tr>';
+      document.getElementById('topLudo').innerHTML = (data.topLudomans || []).map((u, i) =>
+        `<tr><td><span class="rank ${rankCls(i)}">${i + 1}</span></td><td>${uidCell(u)}</td><td>${rowPerson(u)}</td><td><b>${fmt(u.spins || u.c)}</b></td></tr>`
+      ).join('') || '<tr><td colspan="4">Пусто</td></tr>';
 
-      document.getElementById('topTable').innerHTML = (data.topCoins || []).map((u, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td>${u.name || u.user_id}</td>
-          <td>${u.group_name || '—'}</td>
-          <td style="color:var(--accent);font-weight:800">${fmt(u.coins)}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="4">Нет данных</td></tr>';
+      document.getElementById('visitTable').innerHTML = (data.visitHistory || []).map(r =>
+        `<tr><td>${escapeHtml(r.created_at || r.at || '')}</td><td>${uidCell(r)}</td><td>${rowPerson(r)}</td><td>${escapeHtml(r.group_name || '—')}</td></tr>`
+      ).join('') || '<tr><td colspan="4">Пусто</td></tr>';
 
-      document.getElementById('visitTable').innerHTML = (data.visitHistory || []).map(v => `
-        <tr>
-          <td>${fmtDT(v.created_at)}</td>
-          <td>${v.name || v.user_id}<br><span class="tag muted">${v.user_id || ''}</span></td>
-          <td>${v.group_name || '—'}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="3">Заходов ещё не зафиксировано (появятся после деплоя трекинга)</td></tr>';
+      document.getElementById('spinTable').innerHTML = (data.spinHistory || []).map(r =>
+        `<tr><td>${escapeHtml(r.spun_at || r.created_at || '')}</td><td>${uidCell(r)}</td><td>${rowPerson(r)}</td><td>${escapeHtml(r.prize_name || r.prize || '—')}</td></tr>`
+      ).join('') || '<tr><td colspan="4">Пусто</td></tr>';
 
-      const pt = document.getElementById('purchaseTable');
-      if (pt) {
-        pt.innerHTML = (data.purchaseHistory || []).map(p => {
-          const who = p.nickname || p.full_name || p.name || ('ID ' + p.user_id);
-          const when = p.purchased_at ? new Date(p.purchased_at).toLocaleString('ru-RU') : '—';
-          return `<tr>
-            <td style="white-space:nowrap;font-size:11px;">${when}</td>
-            <td>${who}<div style="font-size:10px;color:var(--muted);">${p.group_name||''}</div></td>
-            <td>${p.icon||''} ${p.item_name || p.item_id || '—'}</td>
-            <td>${p.price != null ? p.price : '—'}</td>
-            <td style="font-size:11px;color:var(--muted);">${p.category||''}</td>
-          </tr>`;
-        }).join('') || '<tr><td colspan="5">Пока пусто</td></tr>';
-      }
+      document.getElementById('purchaseTable').innerHTML = (data.purchaseHistory || []).map(r =>
+        `<tr><td>${escapeHtml(r.purchased_at || '')}</td><td>${uidCell(r)}</td><td>${rowPerson(r)}</td><td>${escapeHtml(r.item_name || r.name || '')}</td><td>${fmt(r.price)}</td><td>${escapeHtml(r.category || '')}</td></tr>`
+      ).join('') || '<tr><td colspan="6">Пусто</td></tr>';
 
+      document.getElementById('seenTable').innerHTML = (data.recentSeen || []).map(r =>
+        `<tr><td>${escapeHtml(r.last_seen || '')}</td><td>${uidCell(r)}</td><td>${rowPerson(r)}</td><td>${escapeHtml(r.group_name || '—')}</td><td>${fmt(r.coins)}</td><td>${r.dekant_authorized ? '✓' : '—'}</td></tr>`
+      ).join('') || '<tr><td colspan="6">Пусто</td></tr>';
 
-      document.getElementById('spinTable').innerHTML = (data.spinHistory || []).map(v => `
-        <tr>
-          <td>${fmtDT(v.spun_at)}</td>
-          <td>${v.name || v.user_id}</td>
-          <td><span class="tag gold">${v.prize_name || '—'}</span></td>
-        </tr>
-      `).join('') || '<tr><td colspan="3">Спинов нет</td></tr>';
-
-      document.getElementById('seenTable').innerHTML = (data.recentSeen || []).map(v => `
-        <tr>
-          <td>${fmtDT(v.last_seen)}</td>
-          <td>${v.name || v.user_id}<br><span class="tag muted">${v.user_id}</span></td>
-          <td>${v.group_name || '—'}</td>
-          <td style="color:var(--accent);font-weight:700">${fmt(v.coins)}</td>
-          <td>${v.dekant_authorized ? '<span class="tag">auth</span>' : '<span class="tag muted">guest</span>'}</td>
-        </tr>
-      `).join('') || '<tr><td colspan="5">Нет данных</td></tr>';
-
-      
-      // ---- графики: create once, дальше только update('none') без анимации ----
-      const labels = (data.series || []).map(r => shortDate(r.date));
+      const series = data.series || [];
+      const labels = series.map(r => r.day || r.d || r.date);
       const chartOpts = baseOpts();
-      chartOpts.animation = false;
 
       if (!charts.activity) {
         charts.activity = new Chart(document.getElementById('chartActivity'), {
@@ -427,72 +1020,49 @@
           data: {
             labels,
             datasets: [
-              { label: 'Активные', data: data.series.map(r => r.active), borderColor: '#2dd4a8', tension: .35, pointRadius: 2 },
-              { label: 'Миниапп (уник.)', data: data.series.map(r => r.miniapp), borderColor: '#5b8def', tension: .35, pointRadius: 2 },
-              { label: 'Открытия', data: data.series.map(r => r.miniOpens), borderColor: '#f5c542', tension: .35, pointRadius: 2 }
+              { label: 'Активные', data: series.map(r => r.active), borderColor: '#2dd4a8', backgroundColor: 'rgba(45,212,168,.12)', tension: 0.35, fill: true, pointRadius: 2 },
+              { label: 'Миниапп', data: series.map(r => r.miniapp), borderColor: '#5b8def', tension: 0.35, fill: false, pointRadius: 2 },
+              { label: 'Открытия', data: series.map(r => r.miniOpens), borderColor: '#c084fc', tension: 0.35, fill: false, pointRadius: 2 },
             ]
           },
           options: chartOpts
         });
       } else {
         charts.activity.data.labels = labels;
-        charts.activity.data.datasets[0].data = data.series.map(r => r.active);
-        if (charts.activity.data.datasets[1]) charts.activity.data.datasets[1].data = data.series.map(r => r.miniapp);
-        if (charts.activity.data.datasets[2]) charts.activity.data.datasets[2].data = data.series.map(r => r.miniOpens);
+        charts.activity.data.datasets[0].data = series.map(r => r.active);
+        if (charts.activity.data.datasets[1]) charts.activity.data.datasets[1].data = series.map(r => r.miniapp);
+        if (charts.activity.data.datasets[2]) charts.activity.data.datasets[2].data = series.map(r => r.miniOpens);
         charts.activity.update('none');
       }
 
+      const conc = data.concurrentToday || [];
       if (!charts.concurrent) {
-        const conc = data.concurrentToday || [];
         charts.concurrent = new Chart(document.getElementById('chartConcurrent'), {
           type: 'bar',
           data: {
-            labels: conc.map(r => r.label),
-            datasets: [{ label: 'Уникальные за час', data: conc.map(r => r.users), backgroundColor: 'rgba(56,189,248,.7)', borderRadius: 4 }]
+            labels: conc.map(r => r.label || (r.hour + ':00')),
+            datasets: [{ label: 'Онлайн', data: conc.map(r => r.users), backgroundColor: 'rgba(45,212,168,0.55)', borderRadius: 4 }]
           },
-          options: { ...chartOpts, plugins: { ...(chartOpts.plugins || {}), legend: { display: false } } }
-        });
-      } else if (data.concurrentToday) {
-        charts.concurrent.data.labels = data.concurrentToday.map(r => r.label);
-        charts.concurrent.data.datasets[0].data = data.concurrentToday.map(r => r.users);
-        charts.concurrent.update('none');
-      }
-
-      if (!charts.wheel) {
-        charts.wheel = new Chart(document.getElementById('chartWheel'), {
-          type: 'bar',
-          data: {
-            labels,
-            datasets: [
-              { label: 'Спины', data: data.series.map(r => r.spins), backgroundColor: 'rgba(245,197,66,.75)', borderRadius: 5 },
-              { label: 'Лудоманы (уник.)', data: data.series.map(r => r.spinUsers), backgroundColor: 'rgba(239,107,107,.55)', borderRadius: 5 }
-            ]
-          },
-          options: chartOpts
+          options: { ...chartOpts, plugins: { ...chartOpts.plugins, legend: { display: false } } }
         });
       } else {
-        charts.wheel.data.labels = labels;
-        charts.wheel.data.datasets[0].data = data.series.map(r => r.spins);
-        if (charts.wheel.data.datasets[1]) charts.wheel.data.datasets[1].data = data.series.map(r => r.spinUsers);
-        charts.wheel.update('none');
+        charts.concurrent.data.labels = conc.map(r => r.label || (r.hour + ':00'));
+        charts.concurrent.data.datasets[0].data = conc.map(r => r.users);
+        charts.concurrent.update('none');
       }
 
       if (!charts.reg) {
         charts.reg = new Chart(document.getElementById('chartReg'), {
-          type: 'line',
+          type: 'bar',
           data: {
             labels,
-            datasets: [
-              { label: 'Регистрации', data: data.series.map(r => r.registrations), borderColor: '#c084fc', tension: .35, pointRadius: 2 },
-              { label: 'Покупки', data: data.series.map(r => r.purchases), borderColor: '#2dd4a8', tension: .35, pointRadius: 2 }
-            ]
+            datasets: [{ label: 'Новые', data: series.map(r => r.regs || r.registrations || r.registered || 0), backgroundColor: 'rgba(91,141,239,0.55)', borderRadius: 4 }]
           },
-          options: chartOpts
+          options: { ...chartOpts, plugins: { ...chartOpts.plugins, legend: { display: false } } }
         });
       } else {
         charts.reg.data.labels = labels;
-        charts.reg.data.datasets[0].data = data.series.map(r => r.registrations);
-        if (charts.reg.data.datasets[1]) charts.reg.data.datasets[1].data = data.series.map(r => r.purchases);
+        charts.reg.data.datasets[0].data = series.map(r => r.regs || r.registrations || r.registered || 0);
         charts.reg.update('none');
       }
 
@@ -501,35 +1071,162 @@
         charts.prizes = new Chart(document.getElementById('chartPrizes'), {
           type: 'doughnut',
           data: {
-            labels: prizes.map(p => p.prize_name || '—'),
-            datasets: [{ data: prizes.map(p => p.c), backgroundColor: ['#f5c542','#2dd4a8','#5b8def','#c084fc','#ef6b6b','#7db8a4','#38bdf8','#a3e635','#f472b6','#fb923c','#94a3b8','#eab308'] }]
+            labels: prizes.map(p => p.name || p.prize_name || p.id),
+            datasets: [{ data: prizes.map(p => p.c || p.count), backgroundColor: ['#2dd4a8','#5b8def','#c084fc','#f5c542','#fb923c','#ef6b6b','#7db8a4'], borderWidth: 0 }]
           },
-          options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: 'right', labels: { color: '#e8faf3', boxWidth: 10, font: { size: 10 } } } } }
+          options: { responsive: true, maintainAspectRatio: false, animation: { duration: 900, easing: 'easeOutQuart' }, plugins: { legend: { position: 'bottom', labels: { color: '#7db8a4', boxWidth: 10 } } } }
         });
       } else {
-        charts.prizes.data.labels = prizes.map(p => p.prize_name || '—');
-        charts.prizes.data.datasets[0].data = prizes.map(p => p.c);
+        charts.prizes.data.labels = prizes.map(p => p.name || p.prize_name || p.id);
+        charts.prizes.data.datasets[0].data = prizes.map(p => p.c || p.count);
         charts.prizes.update('none');
       }
 
       const cats = data.buyCats || [];
-      const catNames = { merch: 'Мерч', mrs_points: 'МРС', walk_ticket: 'Билеты', paid_hour: 'Часы', prefix: 'Префиксы', frame: 'Рамки', nick_style: 'Ники', other: 'Другое' };
       if (!charts.cats) {
         charts.cats = new Chart(document.getElementById('chartCats'), {
           type: 'doughnut',
           data: {
-            labels: cats.map(c => catNames[c.category] || c.category),
-            datasets: [{ data: cats.map(c => c.c), backgroundColor: ['#2dd4a8','#5b8def','#c084fc','#f5c542','#ef6b6b','#38bdf8','#a3e635','#fb923c'] }]
+            labels: cats.map(c => c.category || c.name),
+            datasets: [{ data: cats.map(c => c.c || c.count), backgroundColor: ['#f5c542','#2dd4a8','#5b8def','#c084fc','#fb923c'], borderWidth: 0 }]
           },
-          options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: 'right', labels: { color: '#e8faf3', boxWidth: 10, font: { size: 10 } } } } }
+          options: { responsive: true, maintainAspectRatio: false, animation: { duration: 900, easing: 'easeOutQuart' }, plugins: { legend: { position: 'bottom', labels: { color: '#7db8a4', boxWidth: 10 } } } }
         });
       } else {
-        charts.cats.data.labels = cats.map(c => catNames[c.category] || c.category);
-        charts.cats.data.datasets[0].data = cats.map(c => c.c);
+        charts.cats.data.labels = cats.map(c => c.category || c.name);
+        charts.cats.data.datasets[0].data = cats.map(c => c.c || c.count);
         charts.cats.update('none');
       }
 
+      // faculty
+      const fac = data.facultyDist || [];
+      const facLabels = fac.map(f => FAC_NAMES[String(f.faculty_id)] || ('Фак. ' + f.faculty_id));
+      const facData = fac.map(f => f.c || f.count || 0);
+      if (document.getElementById('chartFaculty')) {
+        if (!charts.faculty) {
+          charts.faculty = new Chart(document.getElementById('chartFaculty'), {
+            type: 'bar',
+            data: { labels: facLabels, datasets: [{ label: 'Студенты', data: facData, backgroundColor: 'rgba(0,194,255,0.55)', borderRadius: 6 }] },
+            options: { ...baseOpts(), plugins: { ...baseOpts().plugins, legend: { display: false } } }
+          });
+        } else {
+          charts.faculty.data.labels = facLabels;
+          charts.faculty.data.datasets[0].data = facData;
+          charts.faculty.update();
+        }
+      }
+
+      // hourly opens
+      const hr = data.hourlyOpens || [];
+      const hrLabels = Array.from({length:24}, (_,i) => String(i).padStart(2,'0'));
+      const hrMap = Object.fromEntries(hr.map(x => [Number(x.hour), x.c || x.count || 0]));
+      const hrData = hrLabels.map((_,i) => hrMap[i] || 0);
+      if (document.getElementById('chartHourly')) {
+        if (!charts.hourly) {
+          charts.hourly = new Chart(document.getElementById('chartHourly'), {
+            type: 'line',
+            data: { labels: hrLabels, datasets: [{ label: 'Открытия', data: hrData, borderColor: '#c77dff', backgroundColor: 'rgba(199,125,255,.15)', fill: true, tension: 0.35, pointRadius: 0 }] },
+            options: baseOpts()
+          });
+        } else {
+          charts.hourly.data.datasets[0].data = hrData;
+          charts.hourly.update();
+        }
+      }
+
+      renderHeatmap(data.heatmap);
+      loadPolls();
+      loadChessTheme();
+      loadChessStats();
+      const gt = document.getElementById('groupTopTable');
+      if (gt) {
+        gt.innerHTML = (data.groupTop || []).map((g,i) =>
+          `<tr><td><span class="rank ${rankCls(i)}">${i+1}</span></td><td>${escapeHtml(g.group_name)}</td><td><b>${fmt(g.c)}</b></td></tr>`
+        ).join('') || '<tr><td colspan="3">Пусто</td></tr>';
+      }
     }
+
+    async function cleanupOpens() {
+      if (!confirm('Схлопнуть дубли miniapp_open (1 раз / 10 мин на пользователя)? Старые «шипы» на графике уйдут.')) return;
+      const res = await fetch('/api/admin/cleanup-miniapp-opens', {
+        method: 'POST', headers: { 'X-Admin-Pass': password }
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) return alert(j.error || 'Ошибка');
+      alert('Готово: оставлено ' + j.kept + ', удалено ' + j.deleted);
+      load({ force: true });
+    }
+
+    async function loadBalanceHistory() {
+      const uid = (document.getElementById('balUserId').value || '').trim();
+      if (!uid) return;
+      const res = await fetch('/api/admin/user-balance-history?user_id=' + encodeURIComponent(uid), {
+        headers: { 'X-Admin-Pass': password }
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        document.getElementById('balUserHint').textContent = j.error || 'Ошибка';
+        return;
+      }
+      document.getElementById('balUserHint').textContent = j.user
+        ? (j.user.full_name || j.user.nickname || ('ID ' + uid)) : '';
+      document.getElementById('balSummary').textContent = j.summary
+        ? `Баланс: ${fmt(j.summary.balance)} · +${fmt(j.summary.income)} · −${fmt(j.summary.spent)}`
+        : '';
+      document.getElementById('balanceHistoryTable').innerHTML = (j.history || j.rows || []).map(r =>
+        `<tr><td>${escapeHtml(r.created_at || '')}</td><td style="color:${Number(r.amount)>0?'var(--accent)':'var(--danger)'};font-family:'JetBrains Mono',monospace">${fmt(r.amount)}</td><td>${escapeHtml(r.reason || '')}</td></tr>`
+      ).join('') || '<tr><td colspan="3">Пусто</td></tr>';
+    }
+
+    try {
+      const saved = sessionStorage.getItem('ak_admin_pass');
+      if (saved) { document.getElementById('pass').value = saved; login(); }
+    } catch (_) {}
+    document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  </script>
+  <script>
+    // particles
+    (function(){
+      const c = document.getElementById('particles');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      let w, h, pts = [];
+      function resize() {
+        w = c.width = window.innerWidth;
+        h = c.height = window.innerHeight;
+        pts = Array.from({length: 48}, () => ({
+          x: Math.random()*w, y: Math.random()*h,
+          vx: (Math.random()-.5)*.35, vy: (Math.random()-.5)*.35,
+          r: Math.random()*1.8+.4
+        }));
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      function tick() {
+        ctx.clearRect(0,0,w,h);
+        for (const p of pts) {
+          p.x += p.vx; p.y += p.vy;
+          if (p.x<0||p.x>w) p.vx*=-1;
+          if (p.y<0||p.y>h) p.vy*=-1;
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+          ctx.fillStyle = 'rgba(0,245,200,0.35)';
+          ctx.fill();
+        }
+        for (let i=0;i<pts.length;i++){
+          for (let j=i+1;j<pts.length;j++){
+            const a=pts[i],b=pts[j];
+            const dx=a.x-b.x, dy=a.y-b.y, d=Math.hypot(dx,dy);
+            if (d<120) {
+              ctx.strokeStyle = 'rgba(0,245,200,'+(0.12*(1-d/120))+')';
+              ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
   </script>
 </body>
 </html>

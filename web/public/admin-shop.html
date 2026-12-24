@@ -245,7 +245,29 @@
         <div id="ctor-prefix" class="tab-pane">
           <div class="form-row">
             <input type="text" id="prefixText" placeholder="Текст" value="PRO" oninput="updatePrefixPreview()" style="flex:1;">
+          </div>
+          <div class="form-row">
+            <label style="font-size:13px;color:var(--muted);">Заливка</label>
+            <select id="prefixFillMode" onchange="updatePrefixPreview();document.getElementById('prefixSolidOpts').style.display=this.value==='solid'?'flex':'none';document.getElementById('prefixGradOpts').style.display=this.value==='gradient'?'block':'none';">
+              <option value="solid">Один цвет</option>
+              <option value="gradient">Градиент / перелив</option>
+            </select>
+          </div>
+          <div class="form-row" id="prefixSolidOpts">
+            <label style="font-size:13px;color:var(--muted);">Цвет</label>
             <input type="color" id="prefixColor" value="#2dd4a8" oninput="updatePrefixPreview()">
+          </div>
+          <div id="prefixGradOpts" style="display:none;">
+            <div class="form-row">
+              <label style="font-size:12px;color:var(--muted);">Цвета (2–4)</label>
+              <input type="color" id="prefixG1" value="#2dd4a8" oninput="updatePrefixPreview()">
+              <input type="color" id="prefixG2" value="#5b8def" oninput="updatePrefixPreview()">
+              <input type="color" id="prefixG3" value="#c084fc" oninput="updatePrefixPreview()">
+              <input type="color" id="prefixG4" value="#f472b6" oninput="updatePrefixPreview()">
+            </div>
+            <div class="form-row">
+              <label style="font-size:12px;color:var(--muted);"><input type="checkbox" id="prefixGAnim" checked onchange="updatePrefixPreview()"> анимация перелива</label>
+            </div>
           </div>
           <div class="preview-box">
             <small>Как будет выглядеть</small>
@@ -320,7 +342,14 @@
         </div>
         <div id="ctor-nick" class="tab-pane">
           <div class="form-row">
-            <label style="font-size:13px;color:var(--muted);">Стиль ника</label>
+            <label style="font-size:13px;color:var(--muted);">Режим</label>
+            <select id="nickMode" onchange="onNickModeChange()">
+              <option value="preset">Готовый стиль</option>
+              <option value="custom">Свой градиент</option>
+            </select>
+          </div>
+          <div id="nickPresetOpts" class="form-row">
+            <label style="font-size:13px;color:var(--muted);">Пресет</label>
             <select id="nickStyle" onchange="updateNickPreview()">
               <option value="gradient">Переливание (радуга)</option>
               <option value="gold">Золотой блеск</option>
@@ -329,6 +358,29 @@
               <option value="neon">Неон</option>
             </select>
           </div>
+          <div id="nickCustomOpts" style="display:none;">
+            <div class="form-row">
+              <label style="font-size:12px;color:var(--muted);">Цвета (2–5)</label>
+              <input type="color" id="nickC1" value="#2dd4a8" oninput="updateNickPreview()">
+              <input type="color" id="nickC2" value="#5b8def" oninput="updateNickPreview()">
+              <input type="color" id="nickC3" value="#c084fc" oninput="updateNickPreview()">
+              <input type="color" id="nickC4" value="#f472b6" oninput="updateNickPreview()">
+              <input type="color" id="nickC5" value="#fbbf24" oninput="updateNickPreview()">
+            </div>
+            <div class="form-row">
+              <label style="font-size:12px;color:var(--muted);">Сколько цветов</label>
+              <select id="nickColorCount" onchange="updateNickPreview()">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+              </select>
+              <label style="font-size:12px;color:var(--muted);"><input type="checkbox" id="nickAnim" checked onchange="updateNickPreview()"> анимация</label>
+            </div>
+            <div class="form-row">
+              <input type="text" id="nickCustomCss" placeholder="или свой CSS: linear-gradient(90deg,#f00,#0f0,#00f)" style="flex:1;" oninput="updateNickPreview()">
+            </div>
+          </div>
           <div class="form-row">
             <input type="text" id="nickPreviewText" value="КрутойНик" oninput="updateNickPreview()" style="flex:1;">
           </div>
@@ -336,7 +388,7 @@
             <small>Как будет выглядеть ник</small>
             <div id="nickStylePreview" style="margin-top:12px;font-size:20px;font-weight:800;">КрутойНик</div>
           </div>
-          <p style="font-size:12px;color:var(--muted);margin-top:8px;">Товар категории nick_style. После покупки ник в профиле и топе переливается выбранным стилем.</p>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;">Можно взять пресет или собрать свой градиент из цветов / вставить CSS.</p>
         </div>
 
         <div style="margin-top:14px;text-align:right;">
@@ -538,13 +590,14 @@
 
     <div id="pane-coins" class="pane">
       <div class="card">
-        <h2>Начислить / забрать АК</h2>
+                <h2>Начислить / забрать АК</h2>
         <div class="form-row">
-          <input type="number" id="awardUserId" placeholder="User ID (MAX)" style="flex:1;">
-          <input type="number" id="awardAmount" placeholder="+100 или -50" style="flex:1;">
-          <input type="text" id="awardReason" placeholder="Причина" style="flex:2;">
-          <button onclick="awardCoins()">Выдать</button>
+          <input type="text" id="coinUserId" placeholder="User ID (MAX)" style="flex:1;">
+          <input type="number" id="coinAmount" placeholder="+100 или -50" style="flex:1;">
+          <input type="text" id="coinReason" placeholder="Причина" style="flex:2;">
+          <button type="button" onclick="awardCoins()">Выдать</button>
         </div>
+        <div id="coinAwardMsg" style="margin-top:8px;font-size:13px;color:#7db8a4;"></div>
       </div>
     </div>
   </div>
@@ -567,8 +620,11 @@
       if (res.ok) {
         document.getElementById('loginBlock').style.display = 'none';
         document.getElementById('mainApp').style.display = 'block';
+        try { localStorage.setItem('adminPass', password); } catch (_) {}
+        window.__adminPass = password;
         loadItems();
         loadWheel();
+        try { loadChessBotsAdmin(); } catch (_) {}
       } else {
         const msg = document.getElementById('loginMsg');
         msg.textContent = 'Неверный пароль';
@@ -607,25 +663,82 @@
       document.getElementById('ctor-' + id).classList.add('active');
     }
 
+    function buildLinearGradient(colors) {
+      const cols = (colors || []).filter(Boolean);
+      if (cols.length < 2) return null;
+      // замыкаем цикл для плавного перелива
+      const loop = cols.concat(cols[0]);
+      return 'linear-gradient(90deg, ' + loop.join(', ') + ')';
+    }
     function updatePrefixPreview() {
       const text = document.getElementById('prefixText').value || 'PREFIX';
-      const color = document.getElementById('prefixColor').value;
+      const mode = document.getElementById('prefixFillMode')?.value || 'solid';
       const el = document.getElementById('prefixPreview');
       el.textContent = text;
-      el.style.color = color;
-      el.style.borderColor = color;
+      el.style.background = '';
+      el.style.webkitBackgroundClip = '';
+      el.style.backgroundClip = '';
+      el.style.webkitTextFillColor = '';
+      el.style.animation = '';
+      if (mode === 'gradient') {
+        const g = buildLinearGradient([
+          document.getElementById('prefixG1').value,
+          document.getElementById('prefixG2').value,
+          document.getElementById('prefixG3').value,
+          document.getElementById('prefixG4').value
+        ]);
+        const anim = document.getElementById('prefixGAnim')?.checked ? 'nickShine 2.8s linear infinite' : '';
+        el.style.border = '1.5px solid transparent';
+        el.style.background = `linear-gradient(rgba(10,61,50,0.92),rgba(10,61,50,0.92)) padding-box, ${g} border-box`;
+        el.style.backgroundSize = '100% 100%, 200% auto';
+        el.style.animation = anim;
+        el.innerHTML = `<span style="background:${g};background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;font-weight:800;animation:${anim}">${text}</span>`;
+      } else {
+        const color = document.getElementById('prefixColor').value;
+        el.textContent = text;
+        el.style.color = color;
+        el.style.border = '1.5px solid ' + color;
+        el.style.background = '';
+        el.style.animation = '';
+      }
     }
 
     let frameUploadedUrl = null;
 
+    async function uploadDataUrlToServer(dataUrl, subdir) {
+      const res = await fetch('/api/admin/upload-icon', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+        body: JSON.stringify({ dataUrl, subdir: subdir || 'frames' })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.url) throw new Error(j.error || 'Ошибка загрузки на сервер');
+      return j.url;
+    }
+
     function handleFrameImage(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showMsg('Файл больше 2.5 МБ — сожми PNG', true);
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        frameUploadedUrl = ev.target.result;
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target.result;
+        frameUploadedUrl = dataUrl; // превью сразу
         document.getElementById('frameImageUrl').value = '';
         updateFramePreview();
+        try {
+          showMsg('Загрузка рамки на сервер…');
+          const url = await uploadDataUrlToServer(dataUrl, 'frames');
+          frameUploadedUrl = url; // теперь постоянный URL
+          document.getElementById('frameImageUrl').value = url;
+          updateFramePreview();
+          showMsg('Рамка залита: ' + url);
+        } catch (err) {
+          showMsg('Не удалось залить файл: ' + (err.message || err) + ' — сохраню как dataURL (топ может глючить)', true);
+        }
       };
       reader.readAsDataURL(file);
     }
@@ -682,12 +795,60 @@
       }
     }
 
+    function onNickModeChange() {
+      const mode = document.getElementById('nickMode')?.value || 'preset';
+      document.getElementById('nickPresetOpts').style.display = mode === 'preset' ? 'flex' : 'none';
+      document.getElementById('nickCustomOpts').style.display = mode === 'custom' ? 'block' : 'none';
+      updateNickPreview();
+    }
     function updateNickPreview() {
-      const style = document.getElementById('nickStyle').value;
-      const text = document.getElementById('nickPreviewText').value || 'Ник';
+      const mode = document.getElementById('nickMode')?.value || 'preset';
+      const text = document.getElementById('nickPreviewText')?.value || 'КрутойНик';
       const el = document.getElementById('nickStylePreview');
+      if (!el) return;
       el.textContent = text;
-      el.className = 'nick-s-' + style;
+      el.className = '';
+      el.style.background = '';
+      el.style.backgroundSize = '';
+      el.style.webkitBackgroundClip = '';
+      el.style.backgroundClip = '';
+      el.style.webkitTextFillColor = '';
+      el.style.color = '';
+      el.style.animation = '';
+      let grad = null;
+      let anim = true;
+      if (mode === 'custom') {
+        const customCss = (document.getElementById('nickCustomCss')?.value || '').trim();
+        if (customCss.includes('gradient')) {
+          grad = customCss;
+        } else {
+          const n = parseInt(document.getElementById('nickColorCount')?.value || '4', 10);
+          const ids = ['nickC1','nickC2','nickC3','nickC4','nickC5'].slice(0, Math.max(2, Math.min(5, n)));
+          grad = buildLinearGradient(ids.map(id => document.getElementById(id)?.value));
+        }
+        anim = !!document.getElementById('nickAnim')?.checked;
+      } else {
+        const style = document.getElementById('nickStyle')?.value || 'gradient';
+        const map = {
+          gradient: 'linear-gradient(90deg, #2dd4a8, #5b8def, #c084fc, #f472b6, #2dd4a8)',
+          gold: 'linear-gradient(90deg, #b45309, #fbbf24, #fef3c7, #fbbf24, #b45309)',
+          fire: 'linear-gradient(90deg, #7f1d1d, #ef4444, #fbbf24, #ef4444, #7f1d1d)',
+          ocean: 'linear-gradient(90deg, #0e7490, #22d3ee, #2dd4a8, #22d3ee, #0e7490)',
+          neon: 'linear-gradient(90deg, #a3e635, #2dd4a8, #38bdf8, #a3e635)'
+        };
+        grad = map[style] || map.gradient;
+        el.className = 'nick-s-' + style;
+      }
+      if (grad) {
+        el.style.background = grad;
+        el.style.backgroundSize = '200% auto';
+        el.style.webkitBackgroundClip = 'text';
+        el.style.backgroundClip = 'text';
+        el.style.color = 'transparent';
+        el.style.webkitTextFillColor = 'transparent';
+        el.style.fontWeight = '800';
+        if (anim) el.style.animation = 'nickShine 2.8s linear infinite';
+      }
     }
 
     updatePrefixPreview();
@@ -724,22 +885,50 @@
         image_url = uploadedBase64 || document.getElementById('stdImageUrl').value.trim() || null;
       } else if (currentCtor === 'prefix') {
         category = 'prefix';
-        icon = '✨';
-        metadata = JSON.stringify({
-          text: document.getElementById('prefixText').value || 'PRO',
-          color: document.getElementById('prefixColor').value
-        });
+        icon = '⭐';
+        const pText = document.getElementById('prefixText').value || 'PRO';
+        const pMode = document.getElementById('prefixFillMode')?.value || 'solid';
+        if (pMode === 'gradient') {
+          const g = buildLinearGradient([
+            document.getElementById('prefixG1').value,
+            document.getElementById('prefixG2').value,
+            document.getElementById('prefixG3').value,
+            document.getElementById('prefixG4').value
+          ]);
+          metadata = JSON.stringify({
+            text: pText,
+            color: document.getElementById('prefixG1').value,
+            gradient: g,
+            animated: !!document.getElementById('prefixGAnim')?.checked
+          });
+        } else {
+          metadata = JSON.stringify({
+            text: pText,
+            color: document.getElementById('prefixColor').value
+          });
+        }
       } else if (currentCtor === 'frame') {
         category = 'frame';
         icon = '🖼️';
         const mode = document.getElementById('frameMode').value;
         const animated = document.getElementById('frameAnimated').checked;
         if (mode === 'image') {
-          const src = frameUploadedUrl || document.getElementById('frameImageUrl').value.trim();
+          let src = frameUploadedUrl || document.getElementById('frameImageUrl').value.trim();
           if (!src) return showMsg('Укажи PNG для рамки', true);
+          if (src.startsWith('data:image/')) {
+            try {
+              showMsg('Заливаю PNG на сервер…');
+              src = await uploadDataUrlToServer(src, 'frames');
+              frameUploadedUrl = src;
+              document.getElementById('frameImageUrl').value = src;
+            } catch (err) {
+              return showMsg('Не удалось залить PNG: ' + (err.message || err), true);
+            }
+          }
           image_url = src;
           metadata = JSON.stringify({
             type: 'overlay',
+            image_url: src,
             scale: parseInt(document.getElementById('frameScale').value) || 130,
             offsetX: parseInt(document.getElementById('frameOffsetX').value) || 0,
             offsetY: parseInt(document.getElementById('frameOffsetY').value) || 0,
@@ -767,8 +956,24 @@
       if (currentCtor === 'nick') {
         category = 'nick_style';
         icon = '✨';
-        const style = document.getElementById('nickStyle').value;
-        metadata = JSON.stringify({ style });
+        const mode = document.getElementById('nickMode')?.value || 'preset';
+        if (mode === 'custom') {
+          const customCss = (document.getElementById('nickCustomCss')?.value || '').trim();
+          let gradient = customCss.includes('gradient') ? customCss : null;
+          if (!gradient) {
+            const n = parseInt(document.getElementById('nickColorCount')?.value || '4', 10);
+            const ids = ['nickC1','nickC2','nickC3','nickC4','nickC5'].slice(0, Math.max(2, Math.min(5, n)));
+            gradient = buildLinearGradient(ids.map(id => document.getElementById(id)?.value));
+          }
+          metadata = JSON.stringify({
+            style: 'custom',
+            gradient,
+            animated: !!document.getElementById('nickAnim')?.checked
+          });
+        } else {
+          const style = document.getElementById('nickStyle').value;
+          metadata = JSON.stringify({ style });
+        }
         // name hint
         if (!name) return showMsg('Укажи название', true);
       }
@@ -833,18 +1038,28 @@
     }
 
     async function awardCoins() {
-      const userId = document.getElementById('awardUserId').value;
-      const amount = document.getElementById('awardAmount').value;
-      const reason = document.getElementById('awardReason').value;
-      const res = await fetch('/api/admin/award', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
-        body: JSON.stringify({ userId, amount, reason })
-      });
-      if (res.ok) {
-        const d = await res.json();
-        showMsg(`Готово. Новый баланс: ${d.newBalance} АК`);
-      } else showMsg('Ошибка', true);
+      const userId = (document.getElementById('coinUserId') || document.getElementById('awardUserId'))?.value?.trim();
+      const amount = (document.getElementById('coinAmount') || document.getElementById('awardAmount'))?.value;
+      const reason = (document.getElementById('coinReason') || document.getElementById('awardReason'))?.value || 'Начисление вручную';
+      if (!userId) return showMsg('Укажи User ID', true);
+      if (amount === undefined || amount === null || String(amount).trim() === '') return showMsg('Укажи сумму', true);
+      try {
+        const res = await fetch('/api/admin/award', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': password },
+          body: JSON.stringify({ userId, amount: Number(amount), reason })
+        });
+        const d = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showMsg('Готово. Новый баланс: ' + d.newBalance + ' АК');
+          const msg = document.getElementById('coinAwardMsg');
+          if (msg) msg.textContent = 'user ' + userId + ' → ' + d.newBalance + ' АК';
+        } else {
+          showMsg(d.error || ('Ошибка ' + res.status), true);
+        }
+      } catch (e) {
+        showMsg(e.message || 'Сеть / ошибка запроса', true);
+      }
     }
 
     // ===== КОЛЕСО =====
@@ -1242,28 +1457,94 @@
   </script>
 
 <div class="card" style="margin:20px;padding:16px;background:#0d2b22;border-radius:12px;border:1px solid #1a4a3c;max-width:480px;">
-  <h3 style="color:#f5c542;margin:0 0 10px;">🎰 Выдать доп. спины</h3>
+  <h3 style="color:#f5c542;margin:0 0 10px;">🎰 Доп. спины (+ выдать / − снять)</h3>
+  <p style="font-size:12px;color:#7db8a4;margin:0 0 8px;">Сумма: <b>3</b> — добавить, <b>-2</b> — снять. Ниже нуля не уйдёт.</p>
   <input id="grantSpinUser" placeholder="user_id" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;">
-  <input id="grantSpinAmt" type="number" min="1" value="1" placeholder="сколько" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;">
-  <button type="button" onclick="grantSpins()" style="padding:10px 16px;border:none;border-radius:8px;background:#2dd4a8;color:#06241c;font-weight:800;cursor:pointer;">Выдать</button>
+  <input id="grantSpinAmt" type="number" value="1" placeholder="+3 или -2" style="width:100%;padding:10px;margin-bottom:8px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" onclick="grantSpins()" style="padding:10px 16px;border:none;border-radius:8px;background:#2dd4a8;color:#06241c;font-weight:800;cursor:pointer;">Применить</button>
+    <button type="button" onclick="grantSpins(true)" style="padding:10px 16px;border:none;border-radius:8px;background:#f5c542;color:#06241c;font-weight:800;cursor:pointer;">Поставить ровно N</button>
+  </div>
   <div id="grantSpinMsg" style="margin-top:8px;font-size:13px;color:#7db8a4;"></div>
 </div>
 <script>
-async function grantSpins() {
+async function grantSpins(setAbsolute) {
   const userId = document.getElementById('grantSpinUser').value.trim();
-  const amount = document.getElementById('grantSpinAmt').value || 1;
-  const pass = localStorage.getItem('adminPass') || prompt('Пароль админа');
-  if (pass) localStorage.setItem('adminPass', pass);
+  const amount = Number(document.getElementById('grantSpinAmt').value);
+  if (!userId) {
+    document.getElementById('grantSpinMsg').textContent = 'Укажи user_id';
+    return;
+  }
+  if (!Number.isFinite(amount) || amount === 0) {
+    document.getElementById('grantSpinMsg').textContent = 'Сумма: число ≠ 0';
+    return;
+  }
+  const pass = (typeof password === 'string' && password) || window.__adminPass || localStorage.getItem('adminPass') || prompt('Пароль админа');
+  if (pass) { try { localStorage.setItem('adminPass', pass); window.__adminPass = pass; } catch(_){} }
   const res = await fetch('/api/admin/grant-spins', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': pass },
-    body: JSON.stringify({ userId: parseInt(userId,10), amount: parseInt(amount,10) })
+    body: JSON.stringify({ userId, amount, setAbsolute: !!setAbsolute })
   });
   const d = await res.json().catch(()=>({}));
   document.getElementById('grantSpinMsg').textContent = res.ok
-    ? `OK: ${d.user?.name || userId} → спинов: ${d.user?.extra_spins}`
+    ? `OK: ${d.user?.name || userId} → доп. спинов: ${d.user?.extra_spins}`
     : (d.error || 'Ошибка');
 }
+</script>
+
+
+<div class="card" style="margin:20px;padding:16px;background:#0d2b22;border-radius:12px;border:1px solid #1a4a3c;max-width:560px;">
+  <h3 style="color:#f5c542;margin:0 0 10px;">♟️ Сложность шахматных ботов</h3>
+  <p style="font-size:13px;color:#7db8a4;margin-bottom:12px;">Elo — для отображения. Reward — АК за мат. Movetime — для hard (мс на клиенте).</p>
+  <div id="chessBotsAdmin"></div>
+  <div id="chessBotsMsg" style="margin-top:8px;font-size:13px;color:#7db8a4;"></div>
+</div>
+<script>
+async function loadChessBotsAdmin() {
+  const pass = (typeof password === 'string' && password) || window.__adminPass || localStorage.getItem('adminPass') || sessionStorage.getItem('adminPass') || '';
+  const box = document.getElementById('chessBotsAdmin');
+  if (!box) return;
+  if (!pass) { box.innerHTML = '<div style="color:#ef6b6b">Сначала нажми «Войти» вверху страницы</div>'; return; }
+  try {
+    const r = await fetch('/api/admin/chess-bots', { headers: { 'X-Admin-Pass': pass } });
+    if (!r.ok) {
+      const j = await r.json().catch(()=>({}));
+      box.innerHTML = '<div style="color:#ef6b6b">' + (j.message || j.error || ('Ошибка ' + r.status)) + '</div>';
+      return;
+    }
+    const j = await r.json();
+    box.innerHTML = (j.bots || []).map(b => `
+      <div style="border:1px solid #1a4a3c;border-radius:10px;padding:12px;margin-bottom:10px;">
+        <div style="font-weight:800;color:#2dd4a8;margin-bottom:8px;">${b.id}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <label style="font-size:12px;">Elo <input data-id="${b.id}" data-f="elo" type="number" value="${b.elo||0}" style="width:80px;padding:6px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;"></label>
+          <label style="font-size:12px;">АК <input data-id="${b.id}" data-f="reward" type="number" value="${b.reward||0}" style="width:70px;padding:6px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;"></label>
+          <label style="font-size:12px;">Имя <input data-id="${b.id}" data-f="botName" value="${(b.botName||'').replace(/"/g,'&quot;')}" style="width:140px;padding:6px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;"></label>
+          <label style="font-size:12px;">Label <input data-id="${b.id}" data-f="label" value="${(b.label||'').replace(/"/g,'&quot;')}" style="width:120px;padding:6px;border-radius:8px;border:1px solid #1a4a3c;background:#06241c;color:#e8faf3;"></label>
+          <button type="button" onclick="saveChessBot('${b.id}')" style="padding:8px 12px;border:none;border-radius:8px;background:#2dd4a8;color:#06241c;font-weight:800;cursor:pointer;">Сохранить</button>
+        </div>
+      </div>`).join('');
+  } catch (e) {
+    box.innerHTML = e.message;
+  }
+}
+async function saveChessBot(id) {
+  const pass = (typeof password === 'string' && password) || window.__adminPass || localStorage.getItem('adminPass') || prompt('Пароль');
+  if (pass) { try { localStorage.setItem('adminPass', pass); window.__adminPass = pass; } catch(_){} }
+  const inputs = document.querySelectorAll('[data-id="'+id+'"]');
+  const body = { id };
+  inputs.forEach(inp => { body[inp.getAttribute('data-f')] = inp.value; });
+  const r = await fetch('/api/admin/chess-bots', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': pass },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(()=>({}));
+  document.getElementById('chessBotsMsg').textContent = r.ok ? ('Сохранено: ' + id + ' Elo ' + (j.bot&&j.bot.elo)) : (j.error || 'Ошибка');
+  if (r.ok) loadChessBotsAdmin();
+}
+// loadChessBotsAdmin after login
 </script>
 
 </body>

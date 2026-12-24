@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ops — АкадемБот</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Comfortaa:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#061612; --panel:#0d2b22; --card:#12352b; --border:#1a4a3c; --border2:#2a6b56;
+      --text:#e8faf3; --muted:#7db8a4; --accent:#2dd4a8; --gold:#f5c542; --danger:#ef6b6b; --blue:#5b8def;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:Nunito,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:18px;
+      background-image:radial-gradient(ellipse at 10% 0%,rgba(45,212,168,.14),transparent 50%),
+        linear-gradient(180deg,#071a15,#061612);
+    }
+    .wrap{max-width:1100px;margin:0 auto}
+    h1{font-family:Comfortaa,cursive;color:var(--accent);font-size:24px}
+    .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+    .login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--border2);border-radius:16px;padding:28px;text-align:center}
+    input,textarea,select{
+      width:100%;padding:11px 12px;margin:8px 0;border-radius:10px;border:1px solid var(--border);
+      background:#0a1f19;color:var(--text);font:inherit
+    }
+    textarea{min-height:120px;resize:vertical;font-family:Nunito,sans-serif}
+    button{
+      background:linear-gradient(180deg,#3de0b5,#1faa86);color:#041a14;border:none;padding:10px 14px;
+      border-radius:10px;font-weight:800;font-family:inherit;cursor:pointer
+    }
+    button.ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+    button.danger{background:linear-gradient(180deg,#f08787,#c44);color:#1a0505}
+    button:disabled{opacity:.5;cursor:not-allowed}
+    #app{display:none}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media(max-width:860px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
+    .card h2{font-size:14px;color:var(--gold);margin-bottom:10px;font-family:Comfortaa,cursive}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px;border-bottom:1px solid var(--border);text-align:left}
+    th{color:var(--muted);font-size:11px;text-transform:uppercase}
+    .status{font-family:JetBrains Mono,monospace;font-size:12px}
+    .on{color:var(--accent)}.off{color:var(--danger)}.unk{color:var(--gold)}
+    .logs{
+      background:#07140f;border:1px solid var(--border);border-radius:10px;padding:10px;
+      font-family:JetBrains Mono,monospace;font-size:11px;line-height:1.45;
+      max-height:320px;overflow:auto;white-space:pre-wrap;color:#9fd9c4
+    }
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+    .hint{font-size:12px;color:var(--muted)}
+    .preview{max-width:220px;max-height:160px;border-radius:10px;border:1px solid var(--border);margin-top:8px}
+    .prog{height:8px;background:#0a1f19;border-radius:99px;overflow:hidden;margin-top:8px}
+    .prog>i{display:block;height:100%;background:var(--accent);width:0%}
+  
+    .logs-grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;
+    }
+    @media(max-width:900px){.logs-grid{grid-template-columns:1fr}}
+    .log-panel{
+      background:#07140f;border:1px solid var(--border);border-radius:10px;overflow:hidden;
+      display:flex;flex-direction:column;min-height:180px;max-height:280px;
+    }
+    .log-panel head,.log-head{
+      display:flex;justify-content:space-between;align-items:center;gap:8px;
+      padding:8px 10px;border-bottom:1px solid var(--border);
+      background:rgba(45,212,168,.06);
+    }
+    .log-head b{font-family:JetBrains Mono,monospace;font-size:12px;color:var(--accent)}
+    .log-head span{font-size:10px;color:var(--muted);font-family:JetBrains Mono,monospace}
+    .log-panel .logs{
+      flex:1;max-height:none;margin:0;border:none;border-radius:0;
+      font-size:10.5px;line-height:1.4;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="login" id="login">
+    <h1>Ops Panel</h1>
+    <p class="sub">Процессы · логи · рассылка</p>
+    <input type="password" id="pass" placeholder="OPS-пароль">
+    <button style="width:100%;margin-top:8px" onclick="login()">Войти</button>
+    <p id="err" style="color:var(--danger);font-size:13px;margin-top:8px"></p>
+  </div>
+
+  <div class="wrap" id="app">
+    <div class="toolbar">
+      <div>
+        <h1>Command Ops</h1>
+        <div class="sub">Отдельный доступ · не путать с аналитикой</div>
+      </div>
+      <div class="row">
+        <button class="ghost" onclick="refreshAll()">Обновить</button>
+        <button class="ghost" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Процессы pm2</h2>
+        <div class="row">
+          <button class="ghost" onclick="loadProcs()">Статус</button>
+          <button class="ghost" onclick="restartAllSafe()">Restart miniapp</button>
+        </div>
+        <div style="overflow:auto">
+          <table>
+            <thead><tr><th>Имя</th><th>Статус</th><th>CPU</th><th>RAM</th><th>Uptime</th><th></th></tr></thead>
+            <tbody id="procBody"><tr><td colspan="6">—</td></tr></tbody>
+          </table>
+        </div>
+        <p class="hint" id="procHint"></p>
+      </div>
+
+      <div class="card">
+        <h2>Логи · live</h2>
+        <div class="row">
+          <select id="logLines" style="width:auto">
+            <option value="40">40 строк</option>
+            <option value="60" selected>60 строк</option>
+            <option value="100">100 строк</option>
+          </select>
+          <label class="hint" style="display:flex;gap:6px;align-items:center">
+            <input type="checkbox" id="logLive" checked> авто 3 сек
+          </label>
+          <button class="ghost" onclick="loadAllLogs()">Обновить логи</button>
+          <span class="hint" id="logsAt">—</span>
+        </div>
+        <div id="logsGrid" class="logs-grid"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>Рассылка в MAX</h2>
+      <p class="hint">Уйдёт всем, у кого есть user_id (и авторизованным, и просто зашедшим в бот). Картинка опциональна.</p>
+      <div class="row">
+        <label class="hint"><input type="checkbox" id="onlyAuth"> только авторизованные</label>
+        <label class="hint"><input type="checkbox" id="onlyNoAuth"> только неавторизованные</label>
+      </div>
+      <textarea id="msg" placeholder="Текст сообщения… Можно с эмодзи."></textarea>
+      <div class="row">
+        <input type="file" id="img" accept="image/*" style="width:auto">
+        <button class="ghost" type="button" onclick="clearImg()">Без картинки</button>
+      </div>
+      <img id="imgPrev" class="preview" style="display:none" alt="">
+      <div class="row">
+        <button onclick="previewBroadcast()">Оценка аудитории</button>
+        <button class="danger" onclick="sendBroadcast()">Отправить рассылку</button>
+      </div>
+      <div class="prog"><i id="bar"></i></div>
+      <p class="hint" id="bcastHint"></p>
+    </div>
+  </div>
+
+<script>
+let pass = '';
+let imgData = null;
+const ALLOWED = ['gateway','queue','miniapp','max-bot','max-graffiti-bot','bot','stop-graffiti','max-web'];
+
+function headers(){ return { 'X-Ops-Pass': pass, 'Content-Type': 'application/json' }; }
+
+async function login(){
+  pass = document.getElementById('pass').value || '';
+  const errEl = document.getElementById('err');
+  errEl.textContent = '';
+  let r, j = {};
+  try {
+    r = await fetch('/api/ops/auth-check', { headers: headers() });
+    j = await r.json().catch(() => ({}));
+  } catch (e) {
+    errEl.textContent = 'Сеть: ' + (e.message || 'нет ответа');
+    return;
+  }
+  if (!r.ok) {
+    if (r.status === 401) errEl.textContent = 'Неверный пароль';
+    else if (r.status === 503) errEl.textContent = j.message || 'OPS_PASSWORD не задан в .env процесса';
+    else errEl.textContent = j.message || j.error || ('Ошибка ' + r.status);
+    return;
+  }
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  try { sessionStorage.setItem('ak_ops_pass', pass); } catch (_) {}
+  refreshAll();
+}
+function logout(){ pass=''; try{sessionStorage.removeItem('ak_ops_pass')}catch(_){} location.reload(); }
+
+async function refreshAll(){ await loadProcs(); await loadAllLogs(); startLogLive(); }
+document.getElementById('logLive')?.addEventListener('change', startLogLive);
+document.getElementById('logLines')?.addEventListener('change', loadAllLogs);
+
+function fmtBytes(b){
+  if(b==null) return '—';
+  const n=Number(b); if(n<1024) return n+' B';
+  if(n<1048576) return (n/1024).toFixed(1)+' KB';
+  return (n/1048576).toFixed(1)+' MB';
+}
+function fmtUp(ms){
+  if(!ms) return '—';
+  const s=Math.floor(ms/1000);
+  if(s<60) return s+'s';
+  if(s<3600) return Math.floor(s/60)+'m';
+  if(s<86400) return Math.floor(s/3600)+'h';
+  return Math.floor(s/86400)+'d';
+}
+
+async function loadProcs(){
+  const r = await fetch('/api/ops/status', { headers: headers() });
+  if(r.status===401) return logout();
+  const j = await r.json();
+  const list = j.processes || [];
+  document.getElementById('procBody').innerHTML = list.map(p=>{
+    const st = (p.status||'').toLowerCase();
+    const cls = st==='online'?'on':(st==='stopped'||st==='errored'?'off':'unk');
+    return `<tr>
+      <td><b>${p.name}</b></td>
+      <td class="status ${cls}">${p.status||'—'}</td>
+      <td class="status">${p.cpu!=null?p.cpu+'%':'—'}</td>
+      <td class="status">${fmtBytes(p.memory)}</td>
+      <td class="status">${fmtUp(p.uptime)}</td>
+      <td><button class="ghost" onclick="restartOne('${p.name}')">restart</button></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6">pm2 не ответил</td></tr>';
+  document.getElementById('procHint').textContent = j.error || (j.pm2 ? 'pm2 ok · '+new Date().toLocaleTimeString('ru-RU') : '');
+}
+
+async function restartOne(name){
+  if(!confirm('Перезапустить '+name+'?')) return;
+  const r = await fetch('/api/ops/restart', { method:'POST', headers: headers(), body: JSON.stringify({ name }) });
+  const j = await r.json().catch(()=>({}));
+  alert(r.ok ? ('OK: '+name) : (j.error||'Ошибка'));
+  setTimeout(loadProcs, 1200);
+}
+async function restartAllSafe(){ restartOne('miniapp'); }
+
+let logTimer = null;
+function esc(s){
+  return String(s||'').replace(/[&<>]/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+}
+function renderLogPanels(map, at){
+  const grid = document.getElementById('logsGrid');
+  if(!grid) return;
+  const names = Object.keys(map||{}).sort();
+  if(!names.length){ grid.innerHTML = '<div class="hint">Нет процессов</div>'; return; }
+  // preserve scroll positions
+  const scrolls = {};
+  grid.querySelectorAll('.log-panel').forEach(p=>{
+    const pre = p.querySelector('.logs');
+    if(pre) scrolls[p.dataset.name] = pre.scrollTop;
+  });
+  grid.innerHTML = names.map(name=>{
+    const body = esc(map[name] || '(пусто)');
+    return `<div class="log-panel" data-name="${esc(name)}">
+      <div class="log-head"><b>${esc(name)}</b><span>${esc(at||'')}</span></div>
+      <div class="logs" id="log-${esc(name)}">${body}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.log-panel').forEach(p=>{
+    const pre = p.querySelector('.logs');
+    if(!pre) return;
+    const prev = scrolls[p.dataset.name];
+    if(prev!=null && prev>0) pre.scrollTop = prev;
+    else pre.scrollTop = pre.scrollHeight;
+  });
+}
+async function loadAllLogs(){
+  const lines = document.getElementById('logLines')?.value || 60;
+  try{
+    const r = await fetch('/api/ops/logs-all?lines='+lines, { headers: headers() });
+    if(r.status===401) return logout();
+    const j = await r.json().catch(()=>({}));
+    const at = j.at || new Date().toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
+    document.getElementById('logsAt').textContent = 'обновлено '+at;
+    renderLogPanels(j.logs||{}, at);
+  }catch(e){
+    document.getElementById('logsAt').textContent = 'ошибка логов';
+  }
+}
+function startLogLive(){
+  clearInterval(logTimer);
+  if(document.getElementById('logLive')?.checked){
+    logTimer = setInterval(loadAllLogs, 3000);
+  }
+}
+
+document.getElementById('img').addEventListener('change', ev=>{
+  const f = ev.target.files?.[0];
+  if(!f) return;
+  if(f.size > 4*1024*1024){ alert('Макс 4 МБ'); return; }
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    imgData = rd.result;
+    const prev = document.getElementById('imgPrev');
+    prev.src = imgData; prev.style.display='block';
+  };
+  rd.readAsDataURL(f);
+});
+function clearImg(){ imgData=null; document.getElementById('img').value=''; document.getElementById('imgPrev').style.display='none'; }
+
+async function previewBroadcast(){
+  const r = await fetch('/api/ops/broadcast/preview', {
+    method:'POST', headers: headers(),
+    body: JSON.stringify({
+      onlyAuth: document.getElementById('onlyAuth').checked,
+      onlyNoAuth: document.getElementById('onlyNoAuth').checked
+    })
+  });
+  const j = await r.json();
+  document.getElementById('bcastHint').textContent = r.ok
+    ? `Получателей: ${j.count} (auth ${j.authorized}, no-auth ${j.unauthorized})`
+    : (j.error||'ошибка');
+}
+
+async function sendBroadcast(){
+  const text = document.getElementById('msg').value.trim();
+  if(!text && !imgData){ alert('Нужен текст или картинка'); return; }
+  if(!confirm('Точно отправить рассылку?')) return;
+  document.getElementById('bcastHint').textContent = 'Отправка…';
+  document.getElementById('bar').style.width = '5%';
+  const r = await fetch('/api/ops/broadcast', {
+    method:'POST', headers: headers(),
+    body: JSON.stringify({
+      text,
+      image: imgData,
+      onlyAuth: document.getElementById('onlyAuth').checked,
+      onlyNoAuth: document.getElementById('onlyNoAuth').checked
+    })
+  });
+  const j = await r.json().catch(()=>({}));
+  document.getElementById('bar').style.width = '100%';
+  document.getElementById('bcastHint').textContent = r.ok
+    ? `Готово: ok ${j.ok}, fail ${j.fail}, всего ${j.total}`
+    : (j.error||'Ошибка');
+}
+
+try{
+  const s = sessionStorage.getItem('ak_ops_pass');
+  if(s){ document.getElementById('pass').value=s; login(); }
+}catch(_){}
+document.getElementById('pass').addEventListener('keydown', e=>{ if(e.key==='Enter') login(); });
+</script>
+</body>
+</html>

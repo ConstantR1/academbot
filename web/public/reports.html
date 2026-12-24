@@ -1,189 +1,333 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Жалобы и ошибки</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Репорты — АкадемБот</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Comfortaa:wght@600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background: #f2f4f8;
-      color: #1a1a1a;
-      padding: 2rem;
-      display: flex;
-      justify-content: center;
+    :root {
+      --bg:#061612; --card:#12352b; --border:#1a4a3c; --border2:#2a6b56;
+      --text:#e8faf3; --muted:#7db8a4; --accent:#2dd4a8; --gold:#f5c542; --danger:#ef6b6b; --ok:#3ddc97;
     }
-    .container { max-width: 1000px; width: 100%; }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 2rem;
-      padding-bottom: 1rem;
-      border-bottom: 2px solid #d0d4dc;
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:Nunito,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:18px;
+      background-image:radial-gradient(ellipse at 20% 0%,rgba(45,212,168,.12),transparent 50%),
+        linear-gradient(180deg,#071a15,#061612);
     }
-    h1 { font-size: 1.8rem; color: #1e2a3a; }
-    .login-panel {
-      background: white; padding: 1.5rem; border-radius: 8px; border: 1px solid #d0d4dc;
-      display: flex; gap: 1rem; align-items: center; margin-bottom: 2rem;
+    .wrap{max-width:920px;margin:0 auto}
+    h1{font-family:Comfortaa,cursive;color:var(--accent);font-size:22px}
+    .sub{color:var(--muted);font-size:13px;margin-top:4px}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .login{
+      max-width:400px;margin:12vh auto;background:var(--card);border:1px solid var(--border2);
+      border-radius:16px;padding:28px;text-align:center;
     }
-    .login-panel input { padding: 0.5rem 1rem; border-radius: 4px; border: 1px solid #b0b8c4; font-size: 1rem; flex: 1; max-width: 300px; }
-    .btn {
-      background: #1e2a3a; color: white; border: none; padding: 0.5rem 1.5rem;
-      border-radius: 4px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    input,textarea{
+      width:100%;padding:11px 12px;margin:8px 0;border-radius:10px;border:1px solid var(--border);
+      background:#0a1f19;color:var(--text);font:inherit
     }
-    .btn:hover { background: #0f1a2a; }
-    
-    .report-card {
-      background: white; border-radius: 8px; padding: 1.5rem;
-      margin-bottom: 1rem; border-left: 4px solid #b8860b;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    textarea{min-height:72px;resize:vertical}
+    button{
+      background:linear-gradient(180deg,#3de0b5,#1faa86);color:#041a14;border:none;padding:10px 14px;
+      border-radius:10px;font-weight:800;font-family:inherit;cursor:pointer
     }
-    .report-card.replied { border-left-color: #0f7b3a; opacity: 0.7; }
-    
-    .report-header { display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 0.9rem; color: #4a5a6a; }
-    .report-text { font-size: 1.1rem; color: #1a2a3a; margin-bottom: 1rem; line-height: 1.5; background: #f8f9fb; padding: 1rem; border-radius: 6px; }
-    
-    .reply-form { display: flex; gap: 10px; margin-top: 1rem; }
-    .reply-form input { flex: 1; padding: 0.6rem 1rem; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem; }
-    .reply-form button { background: #2c4b1e; }
-    
-    .status-badge { padding: 2px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; }
-    .status-badge.new { background: #fff3e0; color: #b86b0a; }
-    .status-badge.replied { background: #e4f5e8; color: #0f7b3a; }
+    button.ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+    button.danger{background:linear-gradient(180deg,#f08787,#c44);color:#1a0505}
+    #app{display:none}
+    .stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .pill{
+      background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 12px;
+      font-size:12px;color:var(--muted)
+    }
+    .pill b{color:var(--gold);font-family:JetBrains Mono,monospace}
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;
+      margin-bottom:12px;border-left:4px solid var(--gold);
+    }
+    .card.done{border-left-color:var(--ok);opacity:.85}
+    .meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12px;color:var(--muted);margin-bottom:10px}
+    .meta .id{font-family:JetBrains Mono,monospace;color:var(--accent)}
+    .body{
+      background:#0a1f19;border:1px solid var(--border);border-radius:10px;padding:12px;
+      line-height:1.5;margin-bottom:10px;white-space:pre-wrap
+    }
+    .reply-box{background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.25);border-radius:10px;padding:10px;font-size:13px;margin-bottom:10px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+    .err{color:var(--danger);font-size:13px;margin-top:8px}
+    a.back{color:var(--muted);text-decoration:none;font-size:13px}
+    a.back:hover{color:var(--accent)}
+    .empty{text-align:center;color:var(--muted);padding:40px 10px}
   </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
-    <h1>🐛 Сообщения об ошибках</h1>
-    <a href="/dean-window/1" class="btn" style="text-decoration:none;">← Назад в деканат</a>
+  <div class="login" id="login">
+    <h1>Репорты</h1>
+    <p class="sub">Сообщения об ошибках от студентов</p>
+    <input type="password" id="pass" placeholder="Пароль админки (WEB_DEAN_PASSWORD)" />
+    <button style="width:100%;margin-top:8px" onclick="login()">Войти</button>
+    <p class="err" id="err"></p>
   </div>
 
-  <div id="authPanel" class="login-panel">
-    <input type="password" id="password" placeholder="Пароль администратора">
-    <button class="btn" onclick="login()">Войти</button>
-    <span id="error" style="color:red;"></span>
+  <div class="wrap" id="app">
+    <div class="toolbar">
+      <div>
+        <h1>Сообщения об ошибках</h1>
+        <div class="sub">Ответы уходят студенту в MAX</div>
+      </div>
+      <div class="row">
+        <a class="back" href="/admin-stats">Аналитика</a>
+        <button class="ghost" onclick="loadReports()">Обновить</button>
+        <button class="ghost" onclick="logout()">Выйти</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="pill">Всего: <b id="nAll">0</b></div>
+      <div class="pill">Открыто: <b id="nOpen">0</b></div>
+      <div class="pill">Отвечено: <b id="nDone">0</b></div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <button type="button" id="tabRep" onclick="showTab('rep')">Репорты</button>
+      <button type="button" class="ghost" id="tabChat" onclick="showTab('chat')">Модерация чата</button>
+      <button type="button" class="ghost" onclick="loadChatMod()">Обновить чат</button>
+    </div>
+    <div id="chatModFilters" class="row" style="display:none;margin-bottom:12px;gap:8px;flex-wrap:wrap;align-items:center">
+      <label style="font-size:13px;opacity:.85">Фильтр:
+        <select id="chatModMode" onchange="loadChatMod()" style="margin-left:6px;padding:6px 10px;border-radius:8px;border:1px solid #333;background:#111;color:#eee">
+          <option value="all">Все</option>
+          <option value="active">Только в чате (не удалённые)</option>
+          <option value="deleted">Только удалённые</option>
+          <option value="flagged" selected>Только на модерации</option>
+        </select>
+      </label>
+    </div>
+    <div id="list"></div>
+    <div id="chatModList" style="display:none"></div>
   </div>
-
-  <div id="reportsList" style="display:none;">
-    <!-- Сюда будут загружаться карточки -->
-  </div>
-</div>
 
 <script>
-  let apiKey = '';
+let pass = '';
+function headers(){
+  return { 'Content-Type': 'application/json', 'X-Admin-Pass': pass };
+}
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
 
-  async function loadApiKey() {
-    const res = await fetch('/api/test-config');
-    const data = await res.json();
-    apiKey = data.apiKey;
+function formatReportBody(raw) {
+  const text = String(raw || '—');
+  // [скрин] /uploads/reports/xxx.jpg  or full URL
+  const re = /\[скрин\]\s*(\S+)/gi;
+  let html = '';
+  let last = 0;
+  let m;
+  const srcs = [];
+  while ((m = re.exec(text))) {
+    html += esc(text.slice(last, m.index));
+    const path = m[1].replace(/[.,;)]+$/, '');
+    srcs.push(path);
+    last = m.index + m[0].length;
+  }
+  html += esc(text.slice(last));
+  if (!srcs.length && /\/uploads\/reports\//.test(text)) {
+    const m2 = text.match(/(\/uploads\/reports\/\S+)/);
+    if (m2) srcs.push(m2[1].replace(/[.,;)]+$/, ''));
+  }
+  const imgs = srcs.map(src => {
+    const url = src.startsWith('http') ? src : src;
+    return `<div style="margin-top:10px"><a href="${esc(url)}" target="_blank" rel="noopener">
+      <img src="${esc(url)}" alt="скрин" style="max-width:100%;max-height:320px;border-radius:10px;border:1px solid var(--border);display:block;background:#0a1f19"/>
+    </a>
+    <div class="meta" style="margin-top:4px"><a class="back" href="${esc(url)}" target="_blank">открыть файл</a></div></div>`;
+  }).join('');
+  // убрать из текста служебную строку скрина для читаемости
+  let clean = html.replace(/\[скрин\]\s*\/uploads\/reports\/\S+/gi, '').trim();
+  if (!clean) clean = srcs.length ? '<span class="meta">Приложен скрин</span>' : esc('—');
+  return clean + imgs;
+}
+
+function fmtTime(t){
+  if(!t) return '—';
+  try {
+    let s = String(t).trim();
+    if (/^\d{4}-\d{2}-\d{2} /.test(s)) s = s.replace(' ','T')+'Z';
+    const d = new Date(s);
+    if (isNaN(d)) return esc(t);
+    return d.toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', hour12: false });
+  } catch(_) { return esc(t); }
+}
+
+async function login(){
+  pass = document.getElementById('pass').value || '';
+  document.getElementById('err').textContent = '';
+  const r = await fetch('/api/reports', { headers: headers() });
+  const data = await r.json().catch(()=>null);
+  if (r.status === 401) {
+    document.getElementById('err').textContent = 'Неверный пароль';
+    return;
+  }
+  if (!r.ok) {
+    document.getElementById('err').textContent = (data && data.message) || (data && data.error) || ('Ошибка '+r.status);
+    return;
+  }
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  try { sessionStorage.setItem('ak_reports_pass', pass); } catch(_){}
+  render(Array.isArray(data) ? data : []);
+}
+function logout(){
+  pass = '';
+  try { sessionStorage.removeItem('ak_reports_pass'); } catch(_){}
+  location.reload();
+}
+
+async function loadReports(){
+  const r = await fetch('/api/reports', { headers: headers() });
+  if (r.status === 401) return logout();
+  const data = await r.json().catch(()=>[]);
+  if (!r.ok) {
+    document.getElementById('list').innerHTML = '<div class="empty">' + esc(data.error || 'Ошибка загрузки') + '</div>';
+    return;
+  }
+  render(Array.isArray(data) ? data : []);
+}
+
+function render(reports){
+  const open = reports.filter(x => !x.reply_text && !x.replied_at);
+  const done = reports.filter(x => x.reply_text || x.replied_at);
+  document.getElementById('nAll').textContent = reports.length;
+  document.getElementById('nOpen').textContent = open.length;
+  document.getElementById('nDone').textContent = done.length;
+
+  const list = document.getElementById('list');
+  if (!reports.length) {
+    list.innerHTML = '<div class="empty">Пока нет сообщений</div>';
+    return;
   }
 
-  async function login() {
-    const pass = document.getElementById('password').value;
-    const err = document.getElementById('error');
-    
-    // Проверяем пароль (используем эндпоинт проверки пароля редактора)
-    const res = await fetch('/api/queue-config/verify', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: pass })
-    });
+  const sorted = [...reports].sort((a,b) => {
+    const ao = (a.reply_text || a.replied_at) ? 1 : 0;
+    const bo = (b.reply_text || b.replied_at) ? 1 : 0;
+    if (ao !== bo) return ao - bo;
+    return String(b.created_at||'').localeCompare(String(a.created_at||''));
+  });
 
-    if (res.ok) {
-      sessionStorage.setItem('dean_pass', pass);
-      document.getElementById('authPanel').style.display = 'none';
-      document.getElementById('reportsList').style.display = 'block';
-      await loadApiKey();
-      loadReports();
-    } else {
-      err.textContent = 'Неверный пароль';
-    }
+  list.innerHTML = sorted.map(r => {
+    const doneFlag = !!(r.reply_text || r.replied_at);
+    const who = r.user_name || r.name || r.full_name || ('ID ' + (r.user_id || '—'));
+    return `<div class="card ${doneFlag?'done':''}">
+      <div class="meta">
+        <span class="id">#${esc(r.id)}</span>
+        <span>${fmtTime(r.created_at || r.date)}</span>
+        <span>${esc(who)}</span>
+        ${r.user_id ? `<span class="id">${esc(r.user_id)}</span>` : ''}
+        ${r.group_name ? `<span>${esc(r.group_name)}</span>` : ''}
+        <span>${doneFlag ? '✅ отвечено' : '🟡 открыто'}</span>
+      </div>
+      <div class="body">${formatReportBody(r.report_text || r.message || r.text || r.report || r.pair_info || '')}</div>
+      ${doneFlag ? `<div class="reply-box"><b>Ответ:</b> ${esc(r.reply_text || '—')}<div class="meta" style="margin:6px 0 0">${fmtTime(r.replied_at)}</div></div>` : ''}
+      ${!doneFlag ? `<div class="row">
+        <textarea id="reply-${esc(r.id)}" placeholder="Ответ студенту в MAX…"></textarea>
+        <button onclick="sendReply(${Number(r.id)})">Ответить</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+async function sendReply(id){
+  const el = document.getElementById('reply-'+id);
+  const replyText = (el && el.value || '').trim();
+  if (!replyText) return alert('Введите текст ответа');
+  const r = await fetch('/api/reports/'+id+'/reply', {
+    method: 'POST',
+    headers: headers(),
+    body: JSON.stringify({ replyText })
+  });
+  const j = await r.json().catch(()=>({}));
+  if (!r.ok) return alert(j.error || 'Ошибка');
+  await loadReports();
+}
+
+try {
+  const s = sessionStorage.getItem('ak_reports_pass');
+  if (s) { document.getElementById('pass').value = s; login(); }
+} catch(_){}
+
+function showTab(which) {
+  const list = document.getElementById('list');
+  const chat = document.getElementById('chatModList');
+  const filters = document.getElementById('chatModFilters');
+  const tabRep = document.getElementById('tabRep');
+  const tabChat = document.getElementById('tabChat');
+  if (which === 'chat') {
+    if (list) list.style.display = 'none';
+    if (chat) chat.style.display = 'block';
+    if (filters) filters.style.display = 'flex';
+    if (tabRep) tabRep.className = 'ghost';
+    if (tabChat) tabChat.className = '';
+    loadChatMod();
+  } else {
+    if (list) list.style.display = 'block';
+    if (chat) chat.style.display = 'none';
+    if (filters) filters.style.display = 'none';
+    if (tabRep) tabRep.className = '';
+    if (tabChat) tabChat.className = 'ghost';
   }
-
-  async function loadReports() {
-    const res = await fetch('/api/reports', {
-      headers: { 'X-API-Key': apiKey }
-    });
-    const reports = await res.json();
-    const container = document.getElementById('reportsList');
-    container.innerHTML = '';
-
-    if (reports.length === 0) {
-      container.innerHTML = '<p style="text-align:center; color:#666;">Нет сообщений об ошибках.</p>';
-      return;
-    }
-
-    reports.forEach(rep => {
-      const isReplied = rep.status === 'replied';
-      const date = new Date(rep.created_at).toLocaleString('ru-RU');
-      
-      const div = document.createElement('div');
-      div.className = `report-card ${isReplied ? 'replied' : ''}`;
-      div.innerHTML = `
-        <div class="report-header">
-          <div>
-            <strong>Студент:</strong> ${rep.full_name || 'Неизвестный'} 
-            (${rep.user_group || 'нет группы'}) | 
-            <strong>Дата:</strong> ${date}
-          </div>
-          <div>
-            <span class="status-badge ${isReplied ? 'replied' : 'new'}">
-              ${isReplied ? '✅ Отвечено' : '🆕 Новое'}
-            </span>
-          </div>
-        </div>
-        <div class="report-text">${rep.report_text}</div>
-        ${isReplied ? `
-          <div style="color:#0f7b3a; font-weight:500;">
-            <strong>Ваш ответ:</strong> ${rep.reply_text}
-          </div>
-        ` : `
-          <div class="reply-form">
-            <input type="text" id="reply-input-${rep.id}" placeholder="Введите ответ студенту...">
-            <button class="btn" onclick="sendReply(${rep.id})">Отправить</button>
-          </div>
-        `}
-      `;
-      container.appendChild(div);
-    });
+}
+async function loadChatMod() {
+  const box = document.getElementById('chatModList');
+  box.innerHTML = '<div class="empty">Загрузка…</div>';
+  const mode = document.getElementById('chatModMode')?.value || 'all';
+  const r = await fetch('/api/reports/chat-mod?mode=' + encodeURIComponent(mode) + '&limit=200', { headers: headers() });
+  if (r.status === 401) return logout();
+  const j = await r.json().catch(()=>({}));
+  const messages = Array.isArray(j.messages) ? j.messages : [];
+  if (!messages.length) {
+    box.innerHTML = '<div class="empty">Пусто</div>';
+    return;
   }
+  box.innerHTML = messages.map(m => {
+    const who = (m.user && m.user.name) || m.user_id || '—';
+    const del = m.deleted;
+    const flag = m.needs_mod && !del;
+    const quote = m.reply_to ? `<div class="meta">↩ ${esc((m.reply_to.name||'')+': '+(m.reply_to.text||''))}</div>` : '';
+    return `<div class="card ${del?'done':''}">
+      <div class="meta">
+        <span class="id">#${esc(m.id)}</span>
+        <span>${fmtTime(m.created_at)}</span>
+        <span>${esc(who)}</span>
+        <span class="id">${esc((m.user&&m.user.user_id)||'')}</span>
+        ${flag ? `<span>⚠ ${esc(m.flagged_reason || 'флаг')}</span>` : ''}
+        ${del ? `<span>🗑 удалено${m.delete_reason ? ': '+esc(m.delete_reason) : ''}</span>` : '<span>✅ в чате</span>'}
+      </div>
+      ${quote}
+      <div class="body">${esc(m.text)}</div>
+      ${!del ? `<div class="row">
+        ${flag ? `<button onclick="chatApprove(${Number(m.id)})">Снять флаг</button>` : ''}
+        <input id="delReason-${Number(m.id)}" placeholder="Причина удаления (необязательно)" style="flex:1;min-width:140px" />
+        <button class="danger" onclick="chatDelete(${Number(m.id)})">Удалить</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+async function chatApprove(id) {
+  const r = await fetch('/api/reports/chat-mod/'+id+'/approve', { method:'POST', headers: headers(), body:'{}' });
+  if (!r.ok) { const j=await r.json().catch(()=>({})); return alert(j.error||'err'); }
+  loadChatMod();
+}
+async function chatDelete(id) {
+  const reason = document.getElementById('delReason-'+id)?.value || '';
+  if (!confirm('Удалить сообщение #'+id+'?')) return;
+  const r = await fetch('/api/reports/chat-mod/'+id+'/delete', {
+    method:'POST', headers: headers(),
+    body: JSON.stringify({ reason })
+  });
+  if (!r.ok) { const j=await r.json().catch(()=>({})); return alert(j.error||'err'); }
+  loadChatMod();
+}
 
-  async function sendReply(id) {
-    const input = document.getElementById(`reply-input-${id}`);
-    const text = input.value.trim();
-    if (!text) return alert('Введите текст ответа');
-
-    const btn = input.nextElementSibling;
-    btn.disabled = true;
-    btn.textContent = 'Отправка...';
-
-    const res = await fetch(`/api/reports/${id}/reply`, {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'X-API-Key': apiKey
-      },
-      body: JSON.stringify({ replyText: text })
-    });
-
-    if (res.ok) {
-      loadReports(); // Перезагружаем список
-    } else {
-      alert('Ошибка при отправке. Проверьте подключение бота.');
-      btn.disabled = false;
-      btn.textContent = 'Отправить';
-    }
-  }
-
-  // Автовход, если пароль сохранен
-  const savedPass = sessionStorage.getItem('dean_pass');
-  if (savedPass) {
-    document.getElementById('password').value = savedPass;
-    login();
-  }
+document.getElementById('pass').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 </script>
 </body>
 </html>
